@@ -1,15 +1,5 @@
 import SwiftUI
 
-/// Pictogramme SF Symbols d'un mode de transport
-func Lucide.mode(_ mode: String?) -> String {
-    switch mode {
-    case Mode.tram: return "tram.fill"
-    case Mode.metro: return "lightrail.fill"
-    case Mode.train: return "train.side.front.car"
-    default: return "bus.fill"
-    }
-}
-
 /// Badge de ligne aux couleurs de la ligne (transport.tsx).
 struct LineBadge: View {
     let line: LineInfo
