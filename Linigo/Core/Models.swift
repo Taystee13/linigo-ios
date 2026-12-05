@@ -108,6 +108,20 @@ struct StopDetailResponse: Codable {
     let stop: Stop
     let lines: [StopLine]?
     let alerts: [TrafficAlert]?
+    /// Services sur place et accessibilité (guichets, ascenseurs, parking…)
+    let services: [StopServiceGroup]?
+}
+
+struct StopServiceValues: Codable, Hashable {
+    let platformHeightCm: Int?
+    let disabledParkingSpots: Int?
+    /// Lundi → dimanche, « 06:15–20:00 » ou vide si fermé
+    let ticketOfficeHours: [String]?
+}
+
+struct StopServiceGroup: Codable, Hashable {
+    let kinds: [String]?
+    let values: StopServiceValues?
 }
 
 struct StopsResponse: Codable { let stops: [Stop] }

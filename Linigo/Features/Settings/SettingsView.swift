@@ -42,6 +42,21 @@ struct SettingsView: View {
                     settings.rerunSetup()
                 }
 
+                // Sources des données : licence CC BY 4.0 des opérateurs, mentionnée ici plutôt que sous chaque tableau
+                section(t("footer.sources")).padding(.top, 20)
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(DATA_SOURCES.indices, id: \.self) { i in
+                        let s = DATA_SOURCES[i]
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(s.0).font(lf(14, 600)).foregroundStyle(C.text)
+                            Text(s.1).font(T.tiny).foregroundStyle(C.text2)
+                        }
+                    }
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .card()
+
                 Text(t("app.settings.privacy")).font(T.small).foregroundStyle(C.text2).padding(.top, 28)
                 let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
                 let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
@@ -58,3 +73,13 @@ struct SettingsView: View {
         Text(title).font(lf(16, 600)).foregroundStyle(C.text).padding(.bottom, 8)
     }
 }
+
+/// Sources des données affichées par linigo (noms propres, identiques dans les quatre langues)
+private let DATA_SOURCES: [(String, String)] = [
+    ("SNCB · TEC · STIB · De Lijn", "Open Data, via Belgian Mobility Company — CC BY 4.0"),
+    ("MobilityTwin", "Belgian Mobility Company — CC BY 4.0"),
+    ("iRail", "SNCB — api.irail.be"),
+    ("Eurostar · SNCF · Deutsche Bahn · NS", "GTFS.DE · OVapi · SNCF Open Data"),
+    ("Photon · OpenStreetMap", "© OpenStreetMap contributors — ODbL"),
+    ("Apple Plans", "MapKit"),
+]

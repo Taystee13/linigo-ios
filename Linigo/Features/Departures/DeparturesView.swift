@@ -9,7 +9,6 @@ struct DeparturesView: View {
     @State private var model = DeparturesModel()
     @State private var picking = false
     @State private var now = Date()
-    @State private var showInfo = false
     @State private var demoDone = false
     @Environment(\.scenePhase) private var phase
     @Environment(\.dismiss) private var dismiss
@@ -78,7 +77,6 @@ struct DeparturesView: View {
                     AlertsGroup(alerts: alerts).padding(.top, 12)
                 }
                 if model.stopId != nil { stopInfo }
-                Attribution(lines: (model.data?.sources ?? []).map(\.attribution))
                 Spacer().frame(height: 16)
             }
         }
@@ -205,46 +203,20 @@ struct DeparturesView: View {
         }
     }
 
-    /// Infos de l'arrêt, repliées : arrêts du pôle et lignes
+    /// Bas de page : arrêts du pôle et services principaux sur place
     @ViewBuilder private var stopInfo: some View {
-        VStack(spacing: 0) {
-            Rectangle().fill(C.line).frame(height: 1).padding(.top, 8)
-            Button { withAnimation(.easeOut(duration: 0.2)) { showInfo.toggle() } } label: {
-                HStack(spacing: 10) {
-                    LucideIcon(name: "info", size: 20, tint: C.text2)
-                    Text(t("app.home.stopInfo")).font(lf(16, 600)).foregroundStyle(C.text)
-                    Spacer()
-                    LucideIcon(name: showInfo ? "chevronUp" : "chevronDown", size: 18, tint: C.text2)
+        if let detail = model.detail {
+            VStack(alignment: .leading, spacing: 8) {
+                let members = detail.stop.members ?? []
+                if members.count > 1 {
+                    Text(t("departures.hubMembers") + " : " + members.map { t("departures.hubMember", ["name": $0.name, "meters": $0.meters]) }.joined(separator: ", "))
+                        .font(T.small).foregroundStyle(C.text2)
                 }
-                .padding(.horizontal, 16)
-                .frame(minHeight: 52)
-                .contentShape(Rectangle())
+                StopServices(groups: detail.services ?? [])
             }
-            .buttonStyle(.plain)
-            if showInfo, let detail = model.detail {
-                VStack(alignment: .leading, spacing: 8) {
-                    let members = detail.stop.members ?? []
-                    if members.count > 1 {
-                        Text(t("departures.hubMembers") + " : " + members.map { t("departures.hubMember", ["name": $0.name, "meters": $0.meters]) }.joined(separator: ", "))
-                            .font(T.small).foregroundStyle(C.text2)
-                    }
-                    let lines = detail.lines ?? []
-                    if !lines.isEmpty {
-                        Text(t("lines.title")).font(lf(16, 600)).foregroundStyle(C.text).padding(.top, 4)
-                        ForEach(Array(lines.enumerated()), id: \.offset) { _, l in
-                            HStack(spacing: 10) {
-                                ModeIcon(mode: l.mode, size: 18)
-                                LineBadge(line: l.line, small: true)
-                                Text(l.headsign).font(T.small).foregroundStyle(C.text).lineLimit(1)
-                                Spacer(minLength: 0)
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 8)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
+            .padding(.horizontal, 12)
+            .padding(.top, 16)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

@@ -118,7 +118,6 @@ struct CourseView: View {
                 if let p = d.punctuality {
                     PunctualityCard(p: p).padding(.horizontal, 12).padding(.top, 12)
                 }
-                Attribution(lines: (d.sources ?? []).map(\.attribution))
                 Spacer().frame(height: 24)
             }
         }

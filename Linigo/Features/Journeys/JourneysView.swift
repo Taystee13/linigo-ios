@@ -241,7 +241,6 @@ struct JourneysView: View {
                 OutlineButton(title: model.status == .more ? t("journeys.searching") : t("journeys.later"), icon: "chevronDown") { model.more() }
                     .padding(12)
             }
-            Attribution(lines: (data.sources ?? []).map(\.attribution))
         }
     }
 }
