@@ -31,6 +31,8 @@ jobs:
         run: |
           sed -i '' "s/CURRENT_PROJECT_VERSION: \"1\"/CURRENT_PROJECT_VERSION: \"${GITHUB_RUN_NUMBER}\"/" project.yml
           xcodegen generate
+          # Contrôle : l'icône Icon Composer doit être reconnue comme telle par Xcode
+          grep -n "AppIcon.icon" Linigo.xcodeproj/project.pbxproj || true
 
       - name: IPA non signée
         run: |
@@ -43,6 +45,9 @@ jobs:
           cp -R build/Build/Products/Release-iphoneos/linigo.app out/Payload/
           (cd out && zip -qry linigo.ipa Payload)
           ls -la out/linigo.ipa
+          # Contrôle de l'icône compilée (iOS 26 : CFBundleIconName et Assets.car)
+          plutil -p build/Build/Products/Release-iphoneos/linigo.app/Info.plist | grep -A6 -i icon || true
+          xcrun assetutil --info build/Build/Products/Release-iphoneos/linigo.app/Assets.car | grep -i -E '"(Name|RenditionName|AssetType|Appearance)"' | sort | uniq -c | head -40 || true
 
       - uses: actions/upload-artifact@v4
         with:

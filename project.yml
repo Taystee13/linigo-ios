@@ -20,6 +20,12 @@ targets:
       - path: Linigo
         excludes:
           - "Resources/messages"
+          - "Resources/AppIcon.icon"
+      # Icône iOS 26 à couches (Icon Composer) : claire, sombre, teintée et transparente ;
+      # l'ancien AppIcon.appiconset reste pour iOS 17 et 18
+      - path: Linigo/Resources/AppIcon.icon
+        type: file
+        buildPhase: resources
       # Traductions du site et de l'app, copiées telles quelles (messages/web, messages/app)
       - path: Linigo/Resources/messages
         type: folder
