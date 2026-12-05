@@ -4,26 +4,34 @@ import UIKit
 @main
 struct LinigoApp: App {
     init() {
-        // Barre d'onglets et fonds sombres de la charte
-        let tab = UITabBarAppearance()
-        tab.configureWithOpaqueBackground()
-        tab.backgroundColor = UIColor(C.surface)
-        tab.shadowColor = UIColor(C.line)
-        let item = UITabBarItemAppearance()
-        let font = UIFont.systemFont(ofSize: 11, weight: .semibold)
-        item.normal.iconColor = UIColor(C.text2)
-        item.normal.titleTextAttributes = [.foregroundColor: UIColor(C.text2), .font: font]
-        item.selected.iconColor = UIColor(C.violet)
-        item.selected.titleTextAttributes = [.foregroundColor: UIColor(C.violet), .font: font]
-        tab.stackedLayoutAppearance = item
-        UITabBar.appearance().standardAppearance = tab
-        UITabBar.appearance().scrollEdgeAppearance = tab
+        // iOS 26 : barre d'onglets en verre (Liquid Glass) du système, teintée en violet.
+        // Avant iOS 26 : barre pleine aux couleurs de la charte.
+        if #unavailable(iOS 26) {
+            let tab = UITabBarAppearance()
+            tab.configureWithOpaqueBackground()
+            tab.backgroundColor = C.ui(0x191D23, 0xFFFFFF)
+            tab.shadowColor = C.ui(0x2C323B, 0xD9DEE5)
+            let item = UITabBarItemAppearance()
+            let font = UIFont.systemFont(ofSize: 11, weight: .semibold)
+            let text2 = C.ui(0xAEB8C4, 0x546170), violet = C.ui(0xB6A6FF, 0x654CC4)
+            item.normal.iconColor = text2
+            item.normal.titleTextAttributes = [.foregroundColor: text2, .font: font]
+            item.selected.iconColor = violet
+            item.selected.titleTextAttributes = [.foregroundColor: violet, .font: font]
+            tab.stackedLayoutAppearance = item
+            UITabBar.appearance().standardAppearance = tab
+            UITabBar.appearance().scrollEdgeAppearance = tab
+        }
+        // Dessins du matériel : le moteur JavaScript et les pictos sont prêts avant la première course
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            Illustrations.shared.warmUp()
+        }
     }
 
     var body: some Scene {
         WindowGroup {
             AppRoot()
-                .preferredColorScheme(.dark)
                 .tint(C.violet)
         }
     }
@@ -42,6 +50,7 @@ struct AppRoot: View {
             }
         }
         .id(settings.lang)
+        .onAppear { settings.applyTheme() }
     }
 }
 

@@ -46,7 +46,6 @@ targets:
         UILaunchScreen:
           UIColorName: ""
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        UIUserInterfaceStyle: Dark
         NSLocationWhenInUseUsageDescription: "linigo utilise votre position pour afficher l'arrêt le plus proche et partir de là où vous êtes."
         ITSAppUsesNonExemptEncryption: false
         LinigoApiKey: $(LINIGO_API_KEY)

@@ -34,7 +34,15 @@ final class CourseModel {
         }
         tasks.append(Task {
             while !Task.isCancelled {
-                if let r = try? await Api.shared.trainSiblings(ref, date: date, stop: stop), key == k { siblings = r.trips }
+                if let r = try? await Api.shared.trainSiblings(ref, date: date, stop: stop), key == k {
+                    siblings = r.trips
+                    // Départs voisins préchargés : un toucher dans le bandeau les affiche sans attente
+                    if let c = r.trips.firstIndex(where: { $0.current == true }) {
+                        for i in max(0, c - 2)...min(r.trips.count - 1, c + 3) where i != c {
+                            CourseCache.prefetch(r.trips[i].train.ref, r.trips[i].train.serviceDate, stop)
+                        }
+                    }
+                }
                 try? await Task.sleep(nanoseconds: 60_000_000_000)
             }
         })
@@ -45,6 +53,7 @@ final class CourseModel {
                 guard ev.type == "train", let d = try? Api.shared.decoder.decode(TrainDetailResponse.self, from: ev.data), key == k else { continue }
                 lastUpdate = Date()
                 CourseCache.put(k, d)
+                prefetchLinked(d, stop)
                 detail = d
                 error = false
             }
@@ -75,6 +84,13 @@ final class CourseModel {
                 try? await Task.sleep(nanoseconds: UInt64(min(30, max(10, next)) * 1_000_000_000))
             }
         })
+    }
+
+    /// Même véhicule avant / après : préchargé pour s'ouvrir sans attente
+    private func prefetchLinked(_ d: TrainDetailResponse, _ stop: String?) {
+        for l in [d.continuesAs, d.continuedFrom].compactMap({ $0 }) {
+            CourseCache.prefetch(l.train.ref, l.train.serviceDate, stop)
+        }
     }
 
     func onBackground() {

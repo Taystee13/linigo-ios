@@ -64,6 +64,11 @@ final class Store {
         save("favoriteTrips.v1", favoriteTrips)
     }
 
+    func clearRecent() {
+        recent = []
+        save("recent.v1", recent)
+    }
+
     func remember(_ stop: SavedStop) {
         recent = Array(([stop] + recent.filter { $0.id != stop.id }).prefix(Self.maxRecent))
         save("recent.v1", recent)

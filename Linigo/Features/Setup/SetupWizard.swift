@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import CoreLocation
 import Observation
 
@@ -9,10 +10,48 @@ final class AppSettings {
 
     var lang: String = Messages.shared.lang
     var setupDone: Bool = UserDefaults.standard.bool(forKey: "setupDone")
+    /// Langue choisie explicitement (nil : celle de l'appareil)
+    var langChoice: String? = UserDefaults.standard.string(forKey: "lang")
+    /// Sombre par défaut, comme sur Android
+    var theme: ThemeChoice = ThemeChoice(rawValue: UserDefaults.standard.string(forKey: "theme") ?? "") ?? .dark
+
+    @MainActor func setTheme(_ t: ThemeChoice) {
+        UserDefaults.standard.set(t.rawValue, forKey: "theme")
+        theme = t
+        applyTheme()
+    }
+
+    /// Applique le thème à toutes les fenêtres : SwiftUI et UIKit (barre d'onglets) suivent
+    @MainActor func applyTheme() {
+        for scene in UIApplication.shared.connectedScenes {
+            guard let ws = scene as? UIWindowScene else { continue }
+            for w in ws.windows { w.overrideUserInterfaceStyle = theme.style }
+        }
+    }
+
+    /// nil : langue de l'appareil
+    func chooseLanguage(_ code: String?) {
+        if let code {
+            setLanguage(code)
+        } else {
+            UserDefaults.standard.removeObject(forKey: "lang")
+            langChoice = nil
+            let sys = systemLanguage()
+            Messages.shared = Messages.load(sys)
+            lang = sys
+        }
+    }
+
+    /// Relance l'assistant depuis les réglages
+    func rerunSetup() {
+        UserDefaults.standard.set(false, forKey: "setupDone")
+        setupDone = false
+    }
 
     func setLanguage(_ code: String) {
-        guard code != lang else { return }
+        guard code != lang || langChoice != code else { return }
         UserDefaults.standard.set(code, forKey: "lang")
+        langChoice = code
         Messages.shared = Messages.load(code)
         lang = code
     }

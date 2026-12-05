@@ -38,6 +38,7 @@ enum CourseCache {
 
     static func put(_ key: String, _ d: TrainDetailResponse) {
         store[key] = (d, Date())
+        if let c = d.composition { Illustrations.shared.warm(c) }
         if store.count > 40, let oldest = store.min(by: { $0.value.1 < $1.value.1 })?.key { store[oldest] = nil }
     }
 

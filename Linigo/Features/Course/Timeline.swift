@@ -137,7 +137,7 @@ struct SiblingsStrip: View {
             let bg = Color(api: line.color, fallback: C.violet)
             let fg = Color(api: line.textColor, fallback: C.text)
             VStack(alignment: .leading, spacing: 8) {
-                Text(t("app.course.departures")).font(lf(14, 600)).foregroundStyle(C.text2).padding(.horizontal, 12)
+                Text(t("app.course.departures")).font(lf(14, 600)).foregroundStyle(C.text2).padding(.horizontal, 14)
                 ScrollViewReader { proxy in
                     ScrollView(.horizontal) {
                         LazyHStack(spacing: 8) {
@@ -145,7 +145,7 @@ struct SiblingsStrip: View {
                                 chip(s, bg: bg, fg: fg).id(i)
                             }
                         }
-                        .padding(.horizontal, 12)
+                        .padding(.horizontal, 14)
                     }
                     .scrollIndicators(.hidden)
                     .onAppear {
@@ -164,7 +164,11 @@ struct SiblingsStrip: View {
                     }
                 }
             }
-            .padding(.top, 8).padding(.bottom, 6)
+            // Encart comme les autres : fond, filet, 14 pt dedans et 12 pt sur les côtés
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .card()
+            .padding(.horizontal, 12).padding(.vertical, 4)
         }
     }
 

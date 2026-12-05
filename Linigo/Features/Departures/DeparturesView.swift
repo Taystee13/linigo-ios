@@ -84,7 +84,7 @@ struct DeparturesView: View {
         }
         .scrollIndicators(.hidden)
         .refreshable { await model.refresh() }
-        .onChange(of: shown.prefix(3).compactMap(\.train)) { _, refs in
+        .onChange(of: shown.prefix(8).compactMap(\.train)) { _, refs in
             for tr in refs { CourseCache.prefetch(tr.ref, tr.serviceDate, model.stopId) }
             openFirstForDemo()
         }

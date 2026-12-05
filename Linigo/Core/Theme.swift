@@ -2,20 +2,48 @@ import SwiftUI
 import UIKit
 import CoreText
 
-/// Charte graphique linigo v1.0 (globals.css du site), thème sombre.
+/// Charte graphique linigo v1.0 (globals.css du site, Theme.kt d'Android) : sombre par défaut, clair au choix.
+/// Chaque couleur suit le thème de la fenêtre (réglage de l'app ou de l'appareil).
 enum C {
-    static let yellow = Color(hex: 0xFFE45C)
-    static let violet = Color(hex: 0xB6A6FF)
-    static let bg = Color(hex: 0x0E1013)
-    static let surface = Color(hex: 0x191D23)
-    static let surface2 = Color(hex: 0x20252D)
-    static let line = Color(hex: 0x2C323B)
-    static let text = Color(hex: 0xF4F5F7)
-    static let text2 = Color(hex: 0xAEB8C4)
-    static let onYellow = Color(hex: 0x0E1013)
-    static let ok = Color(hex: 0x7EE2A8)
-    static let late = Color(hex: 0xFFB27A)
-    static let cancel = Color(hex: 0xFF8F8F)
+    static let yellow = dyn(0xFFE45C, 0xFFE45C)
+    static let violet = dyn(0xB6A6FF, 0x654CC4)
+    static let bg = dyn(0x0E1013, 0xF5F7F9)
+    static let surface = dyn(0x191D23, 0xFFFFFF)
+    static let surface2 = dyn(0x20252D, 0xEEF1F4)
+    static let line = dyn(0x2C323B, 0xD9DEE5)
+    static let text = dyn(0xF4F5F7, 0x18212B)
+    static let text2 = dyn(0xAEB8C4, 0x546170)
+    static let onYellow = dyn(0x0E1013, 0x18212B)
+    static let ok = dyn(0x7EE2A8, 0x1E7A46)
+    static let late = dyn(0xFFB27A, 0xA63F08)
+    static let cancel = dyn(0xFF8F8F, 0xB42318)
+
+    /// Couleur UIKit qui change avec le thème
+    static func ui(_ dark: UInt32, _ light: UInt32) -> UIColor {
+        UIColor { $0.userInterfaceStyle == .light ? UIColor(rgb: light) : UIColor(rgb: dark) }
+    }
+
+    private static func dyn(_ dark: UInt32, _ light: UInt32) -> Color { Color(uiColor: ui(dark, light)) }
+}
+
+extension UIColor {
+    convenience init(rgb: UInt32) {
+        self.init(red: CGFloat((rgb >> 16) & 0xFF) / 255, green: CGFloat((rgb >> 8) & 0xFF) / 255,
+                  blue: CGFloat(rgb & 0xFF) / 255, alpha: 1)
+    }
+}
+
+/// Thème choisi dans les réglages (ThemeChoice d'Android)
+enum ThemeChoice: String, CaseIterable {
+    case dark, light, system
+
+    var style: UIUserInterfaceStyle {
+        switch self {
+        case .dark: return .dark
+        case .light: return .light
+        case .system: return .unspecified
+        }
+    }
 }
 
 extension Color {

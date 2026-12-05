@@ -411,6 +411,8 @@ private struct RideLeg: View {
                     if leg.cancelled == true { Text(t("journeys.cancelled")).font(lf(14, 600)).foregroundStyle(C.cancel) }
                 }
                 .padding(.vertical, 8)
+                // Itinéraire affiché : sa course est préchargée pour « Voir le trajet »
+                .onAppear { if let tr = leg.train { CourseCache.prefetch(tr.ref, tr.serviceDate, leg.from.place.stopId) } }
                 HStack(spacing: 14) {
                     Button { if !stops.isEmpty { withAnimation { showStops.toggle() } } } label: {
                         Text(t("journeys.stops", ["count": stops.count])).font(lf(14, 600)).foregroundStyle(C.text2).padding(.vertical, 6)

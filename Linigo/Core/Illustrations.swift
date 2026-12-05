@@ -80,6 +80,19 @@ final class Illustrations {
         return r
     }
 
+    /// Au lancement : moteur JavaScript chargé, pictos lus et analysés, pour que la première course s'affiche d'un coup
+    func warmUp() {
+        for svg in icons().values { _ = SVGDocument.parse(svg) }
+        if let b = replacementBus() { _ = SVGDocument.parse(b) }
+    }
+
+    /// Course préchargée : son dessin est calculé et analysé avant même qu'on l'ouvre
+    func warm(_ c: TrainComposition) {
+        guard let r = render(c) else { return }
+        if let svg = r.svg { _ = SVGDocument.parse(svg) }
+        for car in r.cars ?? [] { _ = SVGDocument.parse(car.svg) }
+    }
+
     /// Pictogrammes d'équipement du site (icons/equipment.tsx)
     func icons() -> [String: String] {
         if let i = iconCache { return i }
