@@ -288,30 +288,17 @@ struct Attribution: View {
     }
 }
 
-/// Logo linigo centré, en tête des onglets, avec l'accès aux réglages à droite.
+/// Logo linigo centré, en tête des onglets.
 struct LogoHeader: View {
-    @State private var settingsOpen = false
-
     var body: some View {
         Image("LinigoLogo")
             .resizable()
             .scaledToFit()
             .frame(height: 44)
             .frame(maxWidth: .infinity)
-            .accessibilityLabel("linigo")
-            .overlay(alignment: .trailing) {
-                IconButton(symbol: "settings", label: t("preferences.title"), tint: C.text2) { settingsOpen = true }
-                    .padding(.trailing, 4)
-            }
             .padding(.top, 10)
             .padding(.bottom, 8)
-            .sheet(isPresented: $settingsOpen) {
-                SettingsView().presentationDragIndicator(.visible)
-            }
-            .onAppear {
-                // Captures du CI (argument -demoSettings YES)
-                if UserDefaults.standard.bool(forKey: "demoSettings") { settingsOpen = true }
-            }
+            .accessibilityLabel("linigo")
     }
 }
 

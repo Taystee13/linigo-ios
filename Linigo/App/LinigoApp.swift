@@ -1,8 +1,28 @@
 import SwiftUI
 import UIKit
+import UserNotifications
+
+/// Notifications de descente : affichées même app ouverte, et un appui rouvre la course
+final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
+        return true
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .sound, .list]
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        guard let s = response.notification.request.content.userInfo["url"] as? String, let url = URL(string: s) else { return }
+        await MainActor.run { Router.shared.open(url) }
+    }
+}
 
 @main
 struct LinigoApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+
     init() {
         // iOS 26 : barre d'onglets en verre (Liquid Glass) du système, teintée en violet.
         // Avant iOS 26 : barre pleine aux couleurs de la charte.
@@ -33,6 +53,7 @@ struct LinigoApp: App {
         WindowGroup {
             AppRoot()
                 .tint(C.violet)
+                .onOpenURL { Router.shared.open($0) }
         }
     }
 }
@@ -54,7 +75,7 @@ struct AppRoot: View {
     }
 }
 
-/// Deux onglets pour l'instant : « À proximité » et « Itinéraires ». Chaque onglet garde sa pile de pages.
+/// Trois onglets : « À proximité », « Itinéraires » et « Réglages ». Chaque onglet garde sa pile de pages.
 struct RootView: View {
     @State private var router = Router.shared
 
@@ -73,6 +94,12 @@ struct RootView: View {
             }
             .tabItem { Label { Text(t("nav.routes")) } icon: { lucideTabImage("arrowLeftRight") } }
             .tag(1)
+
+            NavigationStack {
+                SettingsView()
+            }
+            .tabItem { Label { Text(t("app.nav.settings")) } icon: { lucideTabImage("settings") } }
+            .tag(2)
         }
         .onAppear {
             if UserDefaults.standard.string(forKey: "demoTab") == "journeys" { router.tab = 1 }

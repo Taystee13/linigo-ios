@@ -115,6 +115,9 @@
       "linePlaceholder": "Numéro de bus, tram, métro ou train",
       "lineHint": "Tapez un numéro de ligne (1, T1, 71) ou de train (IC 2436).",
       "staySeated": "Restez à bord : le véhicule continue en {line}"
+    },
+    "nav": {
+      "settings": "Réglages"
     }
   }
 }

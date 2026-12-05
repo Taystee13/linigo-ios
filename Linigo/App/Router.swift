@@ -19,7 +19,22 @@ final class Router {
 
     /// Ouvre une page dans l'onglet affiché
     func push(_ r: Route) {
-        if tab == 0 { nearby.append(r) } else { journeys.append(r) }
+        if tab == 1 {
+            journeys.append(r)
+        } else {
+            tab = 0
+            nearby.append(r)
+        }
+    }
+
+    /// Lien linigo://course?ref=…&date=…&stop=… (Live Activity, notification de descente)
+    func open(_ url: URL) {
+        guard url.scheme == "linigo", url.host == "course",
+              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
+              let ref = items.first(where: { $0.name == "ref" })?.value else { return }
+        let date = items.first { $0.name == "date" }?.value.flatMap { Int($0) }
+        let stop = items.first { $0.name == "stop" }?.value
+        push(.course(ref: ref, date: date, stop: stop))
     }
 }
 

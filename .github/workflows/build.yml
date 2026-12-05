@@ -1,6 +1,6 @@
 name: Build iOS
 
-# IPA non signée (à signer au moment du sideload : AltStore, Sideloadly…) et captures du simulateur
+# IPA non signée (à signer au moment du sideload : AltStore, Sideloadly…)
 on:
   push:
     branches: [main]
@@ -49,56 +49,3 @@ jobs:
           name: linigo-ipa
           path: out/linigo.ipa
           retention-days: 30
-
-      - name: Build simulateur
-        id: sim
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          xcodebuild -project Linigo.xcodeproj -scheme Linigo -configuration Debug \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build-sim \
-            CODE_SIGNING_ALLOWED=NO LINIGO_API_KEY="$LINIGO_API_KEY" build | xcbeautify --renderer github-actions
-
-      - name: Captures
-        if: steps.sim.outcome == 'success'
-        continue-on-error: true
-        run: |
-          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices[] | .[] | select(.name | test("^iPhone 1[5-7]( Pro)?$"))][0].udid')
-          echo "Simulateur $UDID"
-          xcrun simctl boot "$UDID"
-          xcrun simctl bootstatus "$UDID" -b
-          APP=build-sim/Build/Products/Debug-iphonesimulator/linigo.app
-          xcrun simctl install "$UDID" "$APP"
-          xcrun simctl privacy "$UDID" grant location app.linigo || true
-          # Gare de Namur
-          xcrun simctl location "$UDID" set 50.4685,4.8621 || true
-          mkdir -p shots
-          shot() { sleep "$2"; xcrun simctl io "$UDID" screenshot "shots/$1.png"; }
-          # Premier lancement : l'assistant de configuration
-          xcrun simctl launch "$UDID" app.linigo -lang fr; shot 0-assistant 8
-          xcrun simctl terminate "$UDID" app.linigo
-          xcrun simctl launch "$UDID" app.linigo -lang fr -setupDone YES; shot 1-proximite 15
-          xcrun simctl terminate "$UDID" app.linigo
-          xcrun simctl launch "$UDID" app.linigo -lang fr -setupDone YES -demoOpenFirst YES; shot 2-course 18
-          xcrun simctl terminate "$UDID" app.linigo
-          xcrun simctl launch "$UDID" app.linigo -lang fr -setupDone YES -demoTab journeys -demoFrom "50.4685,4.8621" -demoTo "50.6713,5.0791"; shot 3-itineraires 20
-          xcrun simctl terminate "$UDID" app.linigo
-          xcrun simctl launch "$UDID" app.linigo -lang fr -setupDone YES -demoTab journeys -demoLine E82; shot 4-ligne 12
-          xcrun simctl terminate "$UDID" app.linigo
-          # Une course de train (dessin de la rame) : premier départ SNCB de Namur
-          xcrun simctl launch "$UDID" app.linigo -lang fr -setupDone YES -demoOpenFirst YES -demoTrain YES; shot 5-train 20
-          xcrun simctl terminate "$UDID" app.linigo
-          # Thème clair et réglages
-          xcrun simctl launch "$UDID" app.linigo -lang fr -setupDone YES -theme light; shot 6-clair 15
-          xcrun simctl terminate "$UDID" app.linigo
-          xcrun simctl launch "$UDID" app.linigo -lang fr -setupDone YES -theme light -demoOpenFirst YES -demoTrain YES; shot 7-train-clair 20
-          xcrun simctl terminate "$UDID" app.linigo
-          xcrun simctl launch "$UDID" app.linigo -lang fr -setupDone YES -demoSettings YES; shot 8-reglages 8
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: captures
-          path: shots/
-          if-no-files-found: ignore
-          retention-days: 7

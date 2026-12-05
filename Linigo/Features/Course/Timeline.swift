@@ -6,14 +6,26 @@ struct StopsFocus: View {
     let stops: [TrainStop]
     let mode: String
     var height: CGFloat = 440
+    /// Mode compagnon : arrêt de descente choisi, et prochain arrêt suivi (centre de la liste)
+    var alightIndex: Int? = nil
+    var nextIndex: Int? = nil
+    /// Choix de la descente en cours : arrêts que l'on peut toucher
+    var pickable: (Int, TrainStop) -> Bool = { _, _ in false }
+    var onPick: (Int) -> Void = { _ in }
 
     var body: some View {
-        let focus = stops.firstIndex(where: { $0.isSelected }) ?? stops.firstIndex(where: { !$0.isPassed }) ?? 0
+        let focus = nextIndex ?? stops.firstIndex(where: { $0.isSelected }) ?? stops.firstIndex(where: { !$0.isPassed }) ?? 0
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: 0) {
                     ForEach(Array(stops.enumerated()), id: \.offset) { i, s in
-                        TimelineRow(s: s, index: i, count: stops.count, mode: mode).id(i)
+                        let canPick = pickable(i, s)
+                        TimelineRow(s: s, index: i, count: stops.count, mode: mode,
+                                    isAlight: i == alightIndex, isNext: i == nextIndex, pickable: canPick)
+                            .contentShape(Rectangle())
+                            .onTapGesture { if canPick { onPick(i) } }
+                            .accessibilityAddTraits(canPick ? .isButton : [])
+                            .id(i)
                     }
                 }
                 .padding(.vertical, 24)
@@ -41,6 +53,9 @@ struct TimelineRow: View {
     let index: Int
     let count: Int
     let mode: String
+    var isAlight = false
+    var isNext = false
+    var pickable = false
 
     var body: some View {
         let isLast = index == count - 1
@@ -69,11 +84,12 @@ struct TimelineRow: View {
             .padding(.leading, 26).padding(.trailing, 4).padding(.vertical, 12)
 
             // Point de l'arrêt sur le rail (le rail lui-même est dessiné en fond, sur toute la hauteur)
-            let size: CGFloat = s.isSelected ? 28 : 20
+            let size: CGFloat = s.isSelected || isAlight ? 28 : 20
             ZStack {
                 Circle().fill(C.bg)
                 Circle().strokeBorder(C.violet, lineWidth: 4)
-                if s.isSelected { Circle().fill(C.violet).frame(width: 8, height: 8) }
+                if s.isSelected || isAlight { Circle().fill(isAlight ? C.yellow : C.violet).frame(width: 8, height: 8) }
+                if isNext && !isAlight { Circle().fill(C.violet).frame(width: 10, height: 10) }
             }
             .frame(width: size, height: size)
             .padding(.top, 24 - size / 2)
@@ -85,11 +101,12 @@ struct TimelineRow: View {
                     .foregroundStyle(C.text)
                     .strikethrough(s.isSkipped)
                 let marks = notes(isFirst: isFirst, isLast: isLast)
-                if !marks.isEmpty {
+                if !marks.isEmpty || pickable {
                     HStack(spacing: 8) {
                         ForEach(Array(marks.enumerated()), id: \.offset) { _, n in
                             Text(n.0).font(lf(15, n.1 == C.text2 ? 400 : 600)).foregroundStyle(n.1)
                         }
+                        if pickable { Text(t("companion.pickHere")).font(lf(15, 700)).foregroundStyle(C.violet) }
                     }
                 }
             }
@@ -104,12 +121,13 @@ struct TimelineRow: View {
             }
             .padding(.leading, 102)
         }
-        .background(s.isSelected ? C.violet.opacity(0.15) : .clear)
+        .background(isAlight ? C.yellow.opacity(0.16) : s.isSelected ? C.violet.opacity(0.15) : .clear)
         .opacity(dim ? 0.6 : 1)
     }
 
     private func notes(isFirst: Bool, isLast: Bool) -> [(String, Color)] {
         var n: [(String, Color)] = []
+        if isAlight { n.append((t("companion.alightLabel"), C.text)) }
         if s.isSelected { n.append((t("train.yourStopLabel"), C.violet)) }
         if s.isSkipped {
             n.append((t("train.skipped"), C.cancel))

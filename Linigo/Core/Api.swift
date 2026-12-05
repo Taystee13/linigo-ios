@@ -105,6 +105,10 @@ final class Api {
         try await get("/trains/\(enc(ref))", [("date", date), ("stop", stop), ("lang", appLang)])
     }
 
+    func trainShape(_ ref: String, date: Int?) async throws -> ShapeResponse {
+        try await get("/trains/\(enc(ref))/shape", [("date", date)])
+    }
+
     func trainSiblings(_ ref: String, date: Int?, stop: String?) async throws -> TripSiblingsResponse {
         try await get("/trains/\(enc(ref))/siblings", [("date", date), ("stop", stop)])
     }

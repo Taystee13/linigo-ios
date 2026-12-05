@@ -24,6 +24,9 @@ targets:
       - path: Linigo/Resources/messages
         type: folder
         buildPhase: resources
+    dependencies:
+      # Live Activity du mode compagnon (écran verrouillé, Dynamic Island)
+      - target: LinigoWidgets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.linigo
@@ -46,7 +49,38 @@ targets:
         UILaunchScreen:
           UIColorName: ""
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSLocationWhenInUseUsageDescription: "linigo utilise votre position pour afficher l'arrêt le plus proche et partir de là où vous êtes."
+        NSLocationWhenInUseUsageDescription: "linigo utilise votre position pour afficher l'arrêt le plus proche, partir de là où vous êtes et, en mode compagnon, vous prévenir avant votre arrêt."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "En mode compagnon, linigo suit votre position écran éteint pour vous prévenir avant votre arrêt. Elle reste sur le téléphone."
+        UIBackgroundModes: [location]
+        NSSupportsLiveActivities: true
+        NSSupportsLiveActivitiesFrequentUpdates: true
+        CFBundleURLTypes:
+          - CFBundleURLName: app.linigo
+            CFBundleURLSchemes: [linigo]
         ITSAppUsesNonExemptEncryption: false
         LinigoApiKey: $(LINIGO_API_KEY)
         LinigoApiUrl: $(LINIGO_API_URL)
+
+  LinigoWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: LinigoWidgets
+      - path: Linigo/Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.linigo.widgets
+        PRODUCT_NAME: LinigoWidgets
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: LinigoWidgets/Info.plist
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES
+    info:
+      path: LinigoWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: linigo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension

@@ -115,6 +115,9 @@
       "linePlaceholder": "Nummer van bus, tram, metro of trein",
       "lineHint": "Typ een lijnnummer (1, T1, 71) of treinnummer (IC 2436).",
       "staySeated": "Blijf zitten: het voertuig rijdt verder als {line}"
+    },
+    "nav": {
+      "settings": "Instellingen"
     }
   }
 }

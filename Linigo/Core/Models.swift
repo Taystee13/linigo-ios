@@ -242,8 +242,23 @@ struct TrainDetailResponse: Codable {
     let nextRefreshAt: String?
     let continuesAs: LinkedTrip?
     let continuedFrom: LinkedTrip?
+    /// Position GPS du véhicule publiée par l'opérateur (secours du mode compagnon)
+    let vehiclePosition: VehiclePosition?
     let generatedAt: String
     let sources: [DataSource]?
+}
+
+struct VehiclePosition: Codable, Hashable {
+    let lat: Double
+    let lon: Double
+    let stopIndex: Int?
+    let status: String?
+    let observedAt: String?
+}
+
+/// Tracé d'une course (/v1/trains/{ref}/shape) : [lon, lat]
+struct ShapeResponse: Codable {
+    let coordinates: [[Double]]?
 }
 
 /// Course de la même ligne, dans le même sens, au même arrêt (/v1/trains/{ref}/siblings).

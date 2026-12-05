@@ -12,6 +12,9 @@ struct CourseView: View {
     @State private var shownRef: String?
     @State private var shownDate: Int?
     @State private var now = Date()
+    /// Choix de l'arrêt de descente (mode compagnon) en cours
+    @State private var picking = false
+    private var companion: CompanionSession { CompanionSession.shared }
     @Environment(\.scenePhase) private var phase
     @Environment(\.dismiss) private var dismiss
 
@@ -66,8 +69,14 @@ struct CourseView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header(d)
-                StatusCard(d: d, now: now, hasStop: stop != nil)
-                    .padding(.horizontal, 12).padding(.vertical, 8)
+                Group {
+                    if companion.isFollowing(currentRef) {
+                        CompanionPanel(d: companion.detail ?? d)
+                    } else {
+                        StatusCard(d: d, now: now, hasStop: stop != nil)
+                    }
+                }
+                .padding(.horizontal, 12).padding(.vertical, 8)
                 AlertsGroup(alerts: d.alerts ?? [])
                 SiblingsStrip(trips: model.siblings, line: d.train.line) { s in
                     model.select(s)
@@ -86,7 +95,20 @@ struct CourseView: View {
                 }
                 .padding(.horizontal, 12).padding(.vertical, 4)
                 Spacer().frame(height: 12)
-                StopsFocus(stops: d.stops, mode: d.train.mode)
+                if picking && !companion.isFollowing(currentRef) { pickBanner }
+                let following = companion.isFollowing(currentRef)
+                let shown = following ? (companion.detail ?? d) : d
+                let board = d.stops.firstIndex { $0.isSelected } ?? -1
+                StopsFocus(
+                    stops: shown.stops, mode: d.train.mode,
+                    alightIndex: following ? companion.alightIndex : nil,
+                    nextIndex: following ? companion.progress?.nextStop : nil,
+                    pickable: { i, st in picking && !following && i > board && !st.isSkipped && st.noAlighting != true },
+                    onPick: { i in
+                        picking = false
+                        companion.start(ref: currentRef, date: currentDate ?? d.train.serviceDate, boardStopId: stop, alightIndex: i, detail: d)
+                    }
+                )
                 if let p = d.punctuality {
                     PunctualityCard(p: p).padding(.horizontal, 12).padding(.top, 12)
                 }
@@ -112,8 +134,47 @@ struct CourseView: View {
                 .background(Color(api: d.train.line.color, fallback: C.surface2), in: square2)
             Destination(headsign: d.train.headsign)
                 .frame(height: 52)
+            if d.progress != "finished" && d.progress != "cancelled" || companion.isFollowing(currentRef) {
+                companionButton
+            }
         }
         .padding(.leading, 4).padding(.trailing, 12).padding(.top, 8).padding(.bottom, 4)
+    }
+}
+
+extension CourseView {
+    /// Mode compagnon : bouton carré à droite, violet quand il est actif ou en cours de choix
+    fileprivate var companionButton: some View {
+        let active = companion.isFollowing(currentRef) || picking
+        return Button {
+            if companion.isFollowing(currentRef) { return }
+            withAnimation(.easeOut(duration: 0.2)) { picking.toggle() }
+        } label: {
+            VStack(spacing: 3) {
+                LucideIcon(name: "bellRing", size: 22, tint: active ? C.bg : C.violet)
+                Text(t(active ? "app.course.companionOn" : "app.course.companionShort"))
+                    .font(lf(11, 600)).lineLimit(1).foregroundStyle(active ? C.bg : C.violet)
+            }
+            .padding(.horizontal, 6)
+            .frame(minWidth: 52, minHeight: 52, maxHeight: 52)
+            .background(active ? C.violet : C.surface, in: square2)
+            .overlay(square2.stroke(active ? C.violet : C.line, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(t("companion.title"))
+    }
+
+    /// Consigne discrète au-dessus de la liste pendant le choix de la descente
+    fileprivate var pickBanner: some View {
+        HStack(spacing: 8) {
+            LucideIcon(name: "bellRing", size: 20, tint: C.violet)
+            Text(t("companion.pickHint")).font(lf(14, 600)).foregroundStyle(C.text)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            IconButton(symbol: "x", label: t("companion.cancel"), tint: C.text2, size: 18) { picking = false }
+        }
+        .padding(.leading, 12)
+        .background(C.violet.opacity(0.16), in: square2)
+        .padding(.horizontal, 12).padding(.bottom, 8)
     }
 }
 

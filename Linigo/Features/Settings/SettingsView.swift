@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Réglages (SettingsScreen.kt d'Android) : thème, langue, arrêts récents, assistant, confidentialité.
+/// Réglages (SettingsScreen.kt d'Android), onglet de la barre du bas : thème, langue, arrêts récents,
+/// assistant, confidentialité.
 struct SettingsView: View {
-    @Environment(\.dismiss) private var dismiss
     private var settings: AppSettings { AppSettings.shared }
     @State private var cleared = false
 
@@ -12,13 +12,9 @@ struct SettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    Text(t("preferences.title")).font(lf(26, 700)).foregroundStyle(C.text)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer()
-                    IconButton(symbol: "x", label: t("map.close"), tint: C.text2) { dismiss() }
-                }
-                .padding(.bottom, 16)
+                Text(t("preferences.title")).font(lf(28, 700)).foregroundStyle(C.text)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 8).padding(.bottom, 20)
 
                 section(t("preferences.theme"))
                 Segmented(
@@ -42,7 +38,7 @@ struct SettingsView: View {
                 section(t("app.settings.setupTitle")).padding(.top, 20)
                 Text(t("app.settings.setupDescription")).font(T.small).foregroundStyle(C.text2).padding(.bottom, 8)
                 OutlineButton(title: t("app.settings.setupAgain"), icon: "sparkles") {
-                    dismiss()
+                    Router.shared.tab = 0
                     settings.rerunSetup()
                 }
 
@@ -55,6 +51,7 @@ struct SettingsView: View {
         }
         .scrollIndicators(.hidden)
         .background(C.bg.ignoresSafeArea())
+        .toolbar(.hidden, for: .navigationBar)
     }
 
     private func section(_ title: String) -> some View {

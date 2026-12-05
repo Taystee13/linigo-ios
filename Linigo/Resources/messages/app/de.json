@@ -115,6 +115,9 @@
       "linePlaceholder": "Bus-, Tram-, Metro- oder Zugnummer",
       "lineHint": "Gib eine Liniennummer (1, T1, 71) oder Zugnummer (IC 2436) ein.",
       "staySeated": "Sitzen bleiben: das Fahrzeug fährt weiter als {line}"
+    },
+    "nav": {
+      "settings": "Einstellungen"
     }
   }
 }
