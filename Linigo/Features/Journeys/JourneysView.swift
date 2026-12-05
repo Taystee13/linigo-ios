@@ -63,7 +63,7 @@ struct JourneysView: View {
                         .accessibilityAddTraits(.isHeader)
                     // Trajet enregistré : l'étoile à la même place que celle de l'arrêt sur l'accueil
                     if !lineMode && model.from != nil && model.to != nil {
-                        IconButton(symbol: saved ? "star.fill" : "star", label: t(saved ? "journeys.unsaveTrip" : "journeys.saveTrip"), tint: saved ? C.yellow : C.text2) {
+                        IconButton(symbol: saved ? "starFilled" : "star", label: t(saved ? "journeys.unsaveTrip" : "journeys.saveTrip"), tint: saved ? C.yellow : C.text2) {
                             model.toggleSaved()
                         }
                     }
@@ -85,7 +85,7 @@ struct JourneysView: View {
                             placeField(0)
                             placeField(1)
                         }
-                        IconButton(symbol: "arrow.up.arrow.down", label: t("journeys.swap"), tint: C.text2) { model.swap() }
+                        IconButton(symbol: "arrowUpDown", label: t("journeys.swap"), tint: C.text2) { model.swap() }
                     }
                     // Réseaux à prendre, comme le filtre de l'accueil
                     NetworkTabs(nets: FILTER_OPERATORS, selected: model.networks) { model.setNetworks($0) }
@@ -101,7 +101,7 @@ struct JourneysView: View {
         let binding = Binding<String>(get: { field == 0 ? model.fromText : model.toText }, set: { model.edit(field, $0) })
         // « Ma position » seulement dans un champ vide : pas d'icône en double à côté d'un lieu choisi
         let locate: AnyView? = text.isEmpty ? AnyView(
-            IconButton(symbol: "location.fill", label: t("journeys.myPosition"), tint: C.violet, size: 16) {
+            IconButton(symbol: "locateFixed", label: t("journeys.myPosition"), tint: C.violet, size: 16) {
                 hideKeyboard()
                 model.myPosition(field)
             }
@@ -109,7 +109,7 @@ struct JourneysView: View {
         return LinigoField(
             text: binding,
             placeholder: t(field == 0 ? "journeys.fromPlaceholder" : "journeys.toPlaceholder"),
-            leading: field == 0 ? "smallcircle.filled.circle" : "mappin.and.ellipse",
+            leading: field == 0 ? "circleDot" : "mapPin",
             trailing: locate,
             onFocus: { on in if on { model.edit(field) } }
         )
@@ -124,8 +124,8 @@ struct JourneysView: View {
                         model.pick(s)
                     } label: {
                         HStack(spacing: 10) {
-                            Image(systemName: s.isAddress ? "mappin.and.ellipse" : modeSymbol(s.operators.contains("sncb") ? Mode.train : Mode.bus))
-                                .font(.system(size: 16)).foregroundStyle(C.text2).frame(width: 22)
+                            LucideIcon(name: s.isAddress ? "mapPin" : Lucide.mode(s.operators.contains("sncb") ? Mode.train : Mode.bus), size: 18, tint: C.text2)
+                                .frame(width: 22)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(s.place.name).font(T.body).foregroundStyle(C.text).lineLimit(1)
                                 let sub = s.isAddress
@@ -160,7 +160,7 @@ struct JourneysView: View {
                 }
             }
             .padding(.top, 8)
-            PrimaryButton(title: t("journeys.search"), icon: "magnifyingglass") {
+            PrimaryButton(title: t("journeys.search"), icon: "search") {
                 hideKeyboard()
                 model.search()
             }
@@ -173,7 +173,7 @@ struct JourneysView: View {
                 ForEach(trips, id: \.self) { trip in
                     Button { model.use(trip) } label: {
                         HStack(spacing: 8) {
-                            Image(systemName: "star.fill").font(.system(size: 14)).foregroundStyle(C.yellow)
+                            LucideIcon(name: "starFilled", size: 18, tint: C.yellow)
                             Text("\(trip.fromName) → \(trip.toName)").font(T.body).foregroundStyle(C.text).lineLimit(1)
                             Spacer(minLength: 0)
                         }
@@ -229,7 +229,7 @@ struct JourneysView: View {
                 .font(lf(14, 600)).foregroundStyle(C.text2)
                 .padding(.leading, 12).padding(.top, 14).padding(.bottom, 8)
             if model.arriveBy && data.earlierArriveBefore != nil {
-                OutlineButton(title: t("journeys.earlier"), icon: "chevron.up") { model.more() }
+                OutlineButton(title: t("journeys.earlier"), icon: "chevronUp") { model.more() }
                     .padding(.horizontal, 12).padding(.vertical, 4)
             }
             ForEach(data.journeys) { j in
@@ -238,7 +238,7 @@ struct JourneysView: View {
                 }
             }
             if !model.arriveBy && data.nextDepartureAfter != nil {
-                OutlineButton(title: model.status == .more ? t("journeys.searching") : t("journeys.later"), icon: "chevron.down") { model.more() }
+                OutlineButton(title: model.status == .more ? t("journeys.searching") : t("journeys.later"), icon: "chevronDown") { model.more() }
                     .padding(12)
             }
             Attribution(lines: (data.sources ?? []).map(\.attribution))
@@ -255,7 +255,7 @@ private struct TimeChip: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                if let icon { Image(systemName: icon).font(.system(size: 14)).foregroundStyle(on ? C.violet : C.text2) }
+                if let icon { LucideIcon(name: icon, size: 18, tint: on ? C.violet : C.text2) }
                 Text(label).font(lf(15, on ? 700 : 500)).monospacedDigit().foregroundStyle(C.text)
             }
             .frame(maxWidth: .infinity, minHeight: 44)
@@ -292,7 +292,7 @@ private struct JourneyCard: View {
                         ScrollView(.horizontal) {
                             HStack(spacing: 4) {
                                 ForEach(Array(rides.enumerated()), id: \.offset) { i, r in
-                                    if i > 0 { Image(systemName: "chevron.right").font(.system(size: 11)).foregroundStyle(C.text2) }
+                                    if i > 0 { LucideIcon(name: "chevronRight", size: 15, tint: C.text2) }
                                     LineBadge(line: r.line, small: true)
                                 }
                             }
@@ -302,7 +302,7 @@ private struct JourneyCard: View {
                         if cancelled { Text(t("journeys.cancelled")).font(lf(14, 600)).foregroundStyle(C.cancel).padding(.leading, 8) }
                         Text(changes == 0 ? t("journeys.direct") : t("journeys.transfers", ["count": changes]))
                             .font(T.small).foregroundStyle(C.text2).padding(.leading, 8).fixedSize()
-                        Image(systemName: open ? "chevron.up" : "chevron.down").font(.system(size: 14)).foregroundStyle(C.text2).padding(.leading, 4)
+                        LucideIcon(name: open ? "chevronUp" : "chevronDown", size: 18, tint: C.text2).padding(.leading, 4)
                     }
                 }
                 .padding(14)
@@ -323,7 +323,7 @@ private struct JourneyCard: View {
                             RideLeg(leg: r)
                         case .walk(let w):
                             HStack(spacing: 8) {
-                                Image(systemName: "figure.walk").font(.system(size: 15)).foregroundStyle(C.text2)
+                                LucideIcon(name: "footprints", size: 19, tint: C.text2)
                                 Text(t("journeys.walk", ["minutes": minutesBetween(w.departureTime, w.arrivalTime), "meters": w.distanceMeters ?? 0]))
                                     .font(T.small).foregroundStyle(C.text2)
                             }
@@ -345,7 +345,7 @@ private struct StaySeated: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: modeSymbol(leg.mode)).font(.system(size: 15, weight: .semibold)).foregroundStyle(C.violet)
+            LucideIcon(name: Lucide.mode(leg.mode), size: 19, tint: C.violet)
             Text(t("app.journeys.staySeated", ["line": leg.line.shortName])).font(lf(14, 600)).foregroundStyle(C.text)
             Spacer(minLength: 0)
         }

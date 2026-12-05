@@ -161,6 +161,74 @@ struct TrainPunctuality: Codable, Hashable {
     let averageDelayMinutes: Double?
 }
 
+/// Valeur JSON quelconque (unités de composition, transmises telles quelles au module de dessin)
+enum JSONValue: Codable, Hashable {
+    case null, bool(Bool), number(Double), string(String), array([JSONValue]), object([String: JSONValue])
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.singleValueContainer()
+        if c.decodeNil() { self = .null }
+        else if let b = try? c.decode(Bool.self) { self = .bool(b) }
+        else if let n = try? c.decode(Double.self) { self = .number(n) }
+        else if let s = try? c.decode(String.self) { self = .string(s) }
+        else if let a = try? c.decode([JSONValue].self) { self = .array(a) }
+        else { self = .object(try c.decode([String: JSONValue].self)) }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.singleValueContainer()
+        switch self {
+        case .null: try c.encodeNil()
+        case .bool(let b): try c.encode(b)
+        case .number(let n): try c.encode(n)
+        case .string(let s): try c.encode(s)
+        case .array(let a): try c.encode(a)
+        case .object(let o): try c.encode(o)
+        }
+    }
+
+    subscript(_ key: String) -> JSONValue? {
+        if case .object(let o) = self { return o[key] }
+        return nil
+    }
+
+    var string: String? {
+        if case .string(let s) = self { return s }
+        return nil
+    }
+}
+
+/// Composition du véhicule (rame voiture par voiture, ou véhicule TEC / STIB / De Lijn)
+struct TrainComposition: Codable {
+    let source: String
+    let estimated: Bool?
+    let units: [JSONValue]?
+    let lengthMeters: Double?
+    let summary: [String: String]?
+    let wheelchairSpaces: Int?
+    let bikeSpaces: Int?
+    let wheelchairArea: String?
+    let bikeArea: String?
+
+    /// Unités avec les valeurs par défaut que le dessin attend (« passenger » vaut vrai si absent)
+    var unitsJSON: String {
+        let list: [JSONValue] = (units ?? []).map { u in
+            guard case .object(var o) = u else { return u }
+            if o["passenger"] == nil { o["passenger"] = .bool(true) }
+            return .object(o)
+        }
+        guard let d = try? JSONEncoder().encode(list) else { return "[]" }
+        return String(decoding: d, as: UTF8.self)
+    }
+}
+
+struct TrainOccupancy: Codable {
+    let stopId: String
+    let stopName: String
+    let value: Occupancy?
+    let canReport: Bool?
+}
+
 struct TrainDetailResponse: Codable {
     let train: TrainInfo
     let progress: String
@@ -168,6 +236,8 @@ struct TrainDetailResponse: Codable {
     let nextStopName: String?
     let stops: [TrainStop]
     let alerts: [TrafficAlert]?
+    let composition: TrainComposition?
+    let occupancy: TrainOccupancy?
     let punctuality: TrainPunctuality?
     let nextRefreshAt: String?
     let continuesAs: LinkedTrip?

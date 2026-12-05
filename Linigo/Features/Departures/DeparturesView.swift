@@ -62,7 +62,7 @@ struct DeparturesView: View {
                 }
                 if fixedId != nil {
                     HStack {
-                        IconButton(symbol: "chevron.left", label: t("train.back")) { dismiss() }
+                        IconButton(symbol: "chevronLeft", label: t("train.back")) { dismiss() }
                         Spacer()
                     }
                     .padding(.leading, 4)
@@ -93,7 +93,7 @@ struct DeparturesView: View {
     /// Captures du CI : ouvre la première course (argument -demoOpenFirst YES)
     private func openFirstForDemo() {
         guard !demoDone, fixedId == nil, UserDefaults.standard.bool(forKey: "demoOpenFirst"),
-              let tr = shown.first(where: { $0.train != nil })?.train else { return }
+              let tr = shown.first(where: { $0.train != nil && (!UserDefaults.standard.bool(forKey: "demoTrain") || $0.mode == Mode.train) })?.train else { return }
         demoDone = true
         Router.shared.push(.course(ref: tr.ref, date: tr.serviceDate, stop: model.stopId))
     }
@@ -138,12 +138,12 @@ struct DeparturesView: View {
                         .id(name)
                         .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
                     HStack(spacing: 0) {
-                        IconButton(symbol: "location.fill", label: t("search.aroundMe"), tint: model.nearestByGps ? C.violet : C.text2) {
+                        IconButton(symbol: "locateFixed", label: t("search.aroundMe"), tint: model.nearestByGps ? C.violet : C.text2) {
                             model.aroundMe()
                         }
                         if model.stopId != nil {
                             IconButton(
-                                symbol: fav ? "star.fill" : "star",
+                                symbol: fav ? "starFilled" : "star",
                                 label: t(fav ? "favorites.removeStop" : "favorites.addStop", ["name": name ?? ""]),
                                 tint: fav ? C.yellow : C.text2
                             ) { model.toggleFavorite() }
@@ -157,7 +157,7 @@ struct DeparturesView: View {
                     Text(members > 0 ? t("app.home.hubSummary", ["count": members]) : name == nil ? t("departures.changeStop") : "")
                         .font(T.small).foregroundStyle(C.text2).lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "magnifyingglass").font(.system(size: 18)).foregroundStyle(C.text2)
+                    LucideIcon(name: "search", size: 22, tint: C.text2)
                 }
                 .padding(.top, 10)
                 if nets.count > 1 {
@@ -211,10 +211,10 @@ struct DeparturesView: View {
             Rectangle().fill(C.line).frame(height: 1).padding(.top, 8)
             Button { withAnimation(.easeOut(duration: 0.2)) { showInfo.toggle() } } label: {
                 HStack(spacing: 10) {
-                    Image(systemName: "info.circle").foregroundStyle(C.text2)
+                    LucideIcon(name: "info", size: 20, tint: C.text2)
                     Text(t("app.home.stopInfo")).font(lf(16, 600)).foregroundStyle(C.text)
                     Spacer()
-                    Image(systemName: showInfo ? "chevron.up" : "chevron.down").font(.system(size: 14)).foregroundStyle(C.text2)
+                    LucideIcon(name: showInfo ? "chevronUp" : "chevronDown", size: 18, tint: C.text2)
                 }
                 .padding(.horizontal, 16)
                 .frame(minHeight: 52)
@@ -260,13 +260,13 @@ struct StopPicker: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 0) {
-                    IconButton(symbol: "chevron.left", label: t("train.back")) { focused = false; close() }
+                    IconButton(symbol: "chevronLeft", label: t("train.back")) { focused = false; close() }
                     LinigoField(
                         text: Binding(get: { model.query }, set: { model.setQuery($0) }),
                         placeholder: t("search.placeholder"),
                         focused: $focused,
                         trailing: model.query.isEmpty ? nil : AnyView(
-                            IconButton(symbol: "xmark", label: t("map.close"), tint: C.text2, size: 16) { model.setQuery("") }
+                            IconButton(symbol: "x", label: t("map.close"), tint: C.text2, size: 16) { model.setQuery("") }
                         )
                     )
                 }
@@ -280,7 +280,7 @@ struct StopPicker: View {
                         Button { choose(s.id, s.name) } label: { SuggestionRow(stop: s) }.buttonStyle(.plain)
                     }
                 } else {
-                    PickerRow(symbol: "location.fill", label: t("search.aroundMe"), tint: C.violet) {
+                    PickerRow(symbol: "locateFixed", label: t("search.aroundMe"), tint: C.violet) {
                         focused = false
                         model.aroundMe()
                         close()
@@ -289,14 +289,14 @@ struct StopPicker: View {
                     if !favs.isEmpty {
                         SectionTitle(text: t("favorites.stops"))
                         ForEach(favs, id: \.id) { f in
-                            PickerRow(symbol: "star.fill", label: f.name, tint: C.yellow) { choose(f.id, f.name) }
+                            PickerRow(symbol: "starFilled", label: f.name, tint: C.yellow) { choose(f.id, f.name) }
                         }
                     }
                     let rec = store.recent.filter { r in !favs.contains { $0.id == r.id } }
                     if !rec.isEmpty {
                         SectionTitle(text: t("search.recent"))
                         ForEach(rec, id: \.id) { r in
-                            PickerRow(symbol: "clock.arrow.circlepath", label: r.name, tint: C.text2) { choose(r.id, r.name) }
+                            PickerRow(symbol: "history", label: r.name, tint: C.text2) { choose(r.id, r.name) }
                         }
                     }
                 }
@@ -330,7 +330,7 @@ private struct PickerRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                Image(systemName: symbol).font(.system(size: 18)).foregroundStyle(tint).frame(width: 24)
+                LucideIcon(name: symbol, size: 22, tint: tint).frame(width: 24)
                 Text(label).font(lf(17)).foregroundStyle(C.text).lineLimit(1)
                 Spacer(minLength: 0)
             }

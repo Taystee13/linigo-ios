@@ -22,10 +22,26 @@ struct LinigoApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            AppRoot()
                 .preferredColorScheme(.dark)
                 .tint(C.violet)
         }
+    }
+}
+
+/// Assistant de configuration au premier lancement, puis les onglets. Tout est redessiné quand la langue change.
+struct AppRoot: View {
+    private var settings: AppSettings { AppSettings.shared }
+
+    var body: some View {
+        ZStack {
+            if settings.setupDone {
+                RootView().transition(.opacity)
+            } else {
+                SetupWizard().transition(.opacity)
+            }
+        }
+        .id(settings.lang)
     }
 }
 
@@ -39,14 +55,14 @@ struct RootView: View {
                 DeparturesView()
                     .navigationDestination(for: Route.self, destination: page)
             }
-            .tabItem { Label(t("nav.nearby"), systemImage: "location.fill") }
+            .tabItem { Label { Text(t("nav.nearby")) } icon: { lucideTabImage("mapPin") } }
             .tag(0)
 
             NavigationStack(path: $router.journeys) {
                 JourneysView()
                     .navigationDestination(for: Route.self, destination: page)
             }
-            .tabItem { Label(t("nav.routes"), systemImage: "point.topleft.down.to.point.bottomright.curvepath.fill") }
+            .tabItem { Label { Text(t("nav.routes")) } icon: { lucideTabImage("arrowLeftRight") } }
             .tag(1)
         }
         .onAppear {

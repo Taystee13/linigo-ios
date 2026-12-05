@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Pictogramme SF Symbols d'un mode de transport
-func modeSymbol(_ mode: String?) -> String {
+func Lucide.mode(_ mode: String?) -> String {
     switch mode {
     case Mode.tram: return "tram.fill"
     case Mode.metro: return "lightrail.fill"
@@ -33,10 +33,8 @@ struct ModeIcon: View {
     var tint: Color = C.text2
 
     var body: some View {
-        Image(systemName: modeSymbol(mode))
-            .font(.system(size: size * 0.85, weight: .semibold))
-            .foregroundStyle(tint)
-            .frame(width: size + 2, height: size + 2)
+        LucideIcon(name: Lucide.mode(mode), size: size, tint: tint)
+            .accessibilityElement()
             .accessibilityLabel(t("modes.\(mode ?? Mode.bus)"))
     }
 }
@@ -76,36 +74,62 @@ struct LiveIcon: View {
     }
 }
 
-/// Véhicule qui entre à quai, en boucle (arriving-vehicle.tsx), simplifié : pictogramme du mode qui glisse.
+/// Petit véhicule vu de côté qui entre à quai, en boucle (arriving-vehicle.tsx, même dessin qu'Android) :
+/// 0–35 % il entre par la gauche, 35–80 % il est à quai, 80–100 % il s'efface.
 struct ArrivingVehicle: View {
     let mode: String?
-    var size: CGFloat = 26
-    @State private var phase = false
+    var size: CGFloat = 28
+
+    private static let side: [String: [String]] = [
+        Mode.bus: ["M 2 4.5 C 2 3.167 2.667 2.5 4 2.5 L 35 2.5 C 36.667 2.5 37.667 3.333 38 5 L 38.5 12.5 L 2 12.5 Z", "M 5 5.5 L 12 5.5 M 15 5.5 L 22 5.5 M 25 5.5 L 31 5.5", "M 33.5 5 L 33.5 12.5"],
+        Mode.tram: ["M 18 2.5 L 20 0.8 L 22 2.5", "M 2 3.5 L 34 3.5 C 36.667 3.5 38.167 5 38.5 8 L 38.5 12.5 L 2 12.5 Z", "M 5 6.5 L 10 6.5 M 13 6.5 L 18 6.5 M 22 6.5 L 27 6.5 M 30 6.5 L 34 6.5"],
+        Mode.metro: ["M 2 3.5 L 34 3.5 C 36.667 3.5 38.167 5 38.5 8 L 38.5 12.5 L 2 12.5 Z", "M 5 6.5 L 10 6.5 M 13 6.5 L 18 6.5 M 22 6.5 L 27 6.5 M 30 6.5 L 34 6.5"],
+        Mode.train: ["M 2 3 L 30 3 C 34.667 3 37.5 5.333 38.5 10 L 38.5 12.5 L 2 12.5 Z", "M 5 6.5 L 11 6.5 M 14 6.5 L 20 6.5 M 23 6.5 L 28 6.5", "M 31 4.5 L 35 8.5"],
+    ]
+    private static let wheels: [String: [(CGFloat, CGFloat, CGFloat)]] = [
+        Mode.bus: [(9, 14, 2), (31, 14, 2)],
+        Mode.tram: [(8, 14.2, 1.7), (32, 14.2, 1.7)],
+        Mode.metro: [(8, 14.2, 1.7), (32, 14.2, 1.7)],
+        Mode.train: [(7, 14.4, 1.6), (11, 14.4, 1.6), (29, 14.4, 1.6), (33, 14.4, 1.6)],
+    ]
 
     var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            Image(systemName: modeSymbol(mode))
-                .font(.system(size: size * 0.8, weight: .semibold))
-                .foregroundStyle(C.violet)
-                .offset(x: phase ? 0 : -size)
-                .opacity(phase ? 1 : 0)
-                .frame(width: size * 1.5, height: size, alignment: .center)
-            Rectangle().fill(C.violet.opacity(0.4)).frame(width: size * 1.5, height: 2)
+        let m = Self.side[mode ?? Mode.bus] != nil ? (mode ?? Mode.bus) : Mode.bus
+        let width = size * 1.6
+        let height = width * 18 / 40
+        let reduce = UIAccessibility.isReduceMotionEnabled
+        TimelineView(.animation(paused: reduce)) { ctx in
+            let p = reduce ? 0.5 : ctx.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2.6) / 2.6
+            let shift = p < 0.35 ? -1.2 * (1 - easeOut(p / 0.35)) : 0
+            let alpha = p < 0.35 ? p / 0.35 : p < 0.8 ? 1 : 1 - (p - 0.8) / 0.2
+            Canvas { g, sz in
+                let s = sz.width / 40
+                g.translateBy(x: CGFloat(shift) * sz.width, y: 0)
+                g.opacity = alpha
+                let t = CGAffineTransform(scaleX: s, y: s)
+                for d in Self.side[m] ?? [] {
+                    g.stroke(svgPath([d]).applying(t), with: .color(C.violet), style: StrokeStyle(lineWidth: 1.6 * s, lineCap: .round, lineJoin: .round))
+                }
+                for (x, y, r) in Self.wheels[m] ?? [] {
+                    g.fill(Path(ellipseIn: CGRect(x: (x - r) * s, y: (y - r) * s, width: 2 * r * s, height: 2 * r * s)), with: .color(C.violet))
+                }
+            }
+            .frame(width: width, height: height)
         }
-        .frame(width: size * 1.5, height: size + 2)
+        .frame(width: width + 4, height: height + 4, alignment: .topLeading)
+        .overlay(alignment: .bottom) { Rectangle().fill(C.violet.opacity(0.4)).frame(height: 2) }
         .clipped()
-        .onAppear {
-            withAnimation(.easeOut(duration: 1.2).repeatForever(autoreverses: false)) { phase = true }
-        }
         .accessibilityLabel(t("departures.atPlatform"))
     }
+
+    private func easeOut(_ t: Double) -> Double { 1 - pow(1 - t, 3) }
 }
 
 /// Champ de saisie du site (.field) : cadre 1 pt, violet au focus.
 struct LinigoField: View {
     @Binding var text: String
     let placeholder: String
-    var leading: String? = "magnifyingglass"
+    var leading: String? = "search"
     var focused: FocusState<Bool>.Binding? = nil
     var onSubmit: () -> Void = {}
     var trailing: AnyView? = nil
@@ -117,7 +141,7 @@ struct LinigoField: View {
         let isFocused = focused?.wrappedValue ?? ownFocus
         HStack(spacing: 10) {
             if let leading {
-                Image(systemName: leading).font(.system(size: 17)).foregroundStyle(isFocused ? C.violet : C.text2)
+                LucideIcon(name: leading, size: 21, tint: isFocused ? C.violet : C.text2)
             }
             field
             if let trailing { trailing }
@@ -188,7 +212,7 @@ struct PrimaryButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                if let icon { Image(systemName: icon).font(.system(size: 17, weight: .semibold)) }
+                if let icon { LucideIcon(name: icon, size: 20, tint: C.onYellow) }
                 Text(title).font(lf(16, 700))
             }
             .foregroundStyle(C.onYellow)
@@ -209,7 +233,7 @@ struct OutlineButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                if let icon { Image(systemName: icon).font(.system(size: 15, weight: .semibold)) }
+                if let icon { LucideIcon(name: icon, size: 18, tint: C.text) }
                 Text(title).font(lf(15, 600))
             }
             .foregroundStyle(C.text)
@@ -231,9 +255,7 @@ struct IconButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: size, weight: .medium))
-                .foregroundStyle(tint)
+            LucideIcon(name: symbol, size: size + 2, tint: tint)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
@@ -452,9 +474,7 @@ struct AlertsGroup: View {
             VStack(alignment: .leading, spacing: 8) {
                 Button { withAnimation(.easeOut(duration: 0.2)) { open.toggle() } } label: {
                     HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: first.severity == "severe" ? "exclamationmark.octagon.fill" : "exclamationmark.triangle.fill")
-                            .foregroundStyle(first.severity == "severe" ? C.cancel : C.late)
-                            .font(.system(size: 18))
+                        LucideIcon(name: first.severity == "severe" ? "octagonAlert" : "triangleAlert", size: 22, tint: first.severity == "severe" ? C.cancel : C.late)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(first.title).font(lf(16, 600)).foregroundStyle(C.text).multilineTextAlignment(.leading)
                             if !first.description.isEmpty {

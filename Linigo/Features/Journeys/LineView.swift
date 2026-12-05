@@ -12,7 +12,7 @@ struct LineView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 12) {
-                    IconButton(symbol: "chevron.left", label: t("train.back")) { dismiss() }
+                    IconButton(symbol: "chevronLeft", label: t("train.back")) { dismiss() }
                         .padding(.trailing, -12)
                     if let l = detail?.line {
                         LineBadge(line: l.info)
@@ -45,7 +45,7 @@ struct LineView: View {
                                     .frame(width: 20)
                                     Text(s.name).font(lf(17, 500)).foregroundStyle(C.text).lineLimit(1)
                                     Spacer(minLength: 0)
-                                    Image(systemName: "chevron.right").font(.system(size: 13)).foregroundStyle(C.text2)
+                                    LucideIcon(name: "chevronRight", size: 17, tint: C.text2)
                                 }
                                 .padding(.horizontal, 20)
                                 .frame(height: 52)

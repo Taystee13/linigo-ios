@@ -26,7 +26,7 @@ struct CourseView: View {
             } else {
                 VStack(spacing: 0) {
                     HStack {
-                        IconButton(symbol: "chevron.left", label: t("train.back")) { dismiss() }
+                        IconButton(symbol: "chevronLeft", label: t("train.back")) { dismiss() }
                         Spacer()
                     }
                     .padding(.leading, 4)
@@ -76,6 +76,15 @@ struct CourseView: View {
                 if d.continuesAs != nil || d.continuedFrom != nil {
                     SameVehicleCard(d: d) { l in show(l.train.ref, l.train.serviceDate) }
                 }
+                // Véhicule : dessin du matériel, équipements, affluence (comme la page du site)
+                Group {
+                    if d.train.operator_ == "sncb" && d.train.mode == Mode.bus {
+                        ReplacementBusCard(d: d)
+                    } else {
+                        CompositionCard(d: d)
+                    }
+                }
+                .padding(.horizontal, 12).padding(.vertical, 4)
                 Spacer().frame(height: 12)
                 StopsFocus(stops: d.stops, mode: d.train.mode)
                 if let p = d.punctuality {
@@ -90,7 +99,7 @@ struct CourseView: View {
 
     private func header(_ d: TrainDetailResponse) -> some View {
         HStack(spacing: 12) {
-            IconButton(symbol: "chevron.left", label: t("train.back")) { dismiss() }
+            IconButton(symbol: "chevronLeft", label: t("train.back")) { dismiss() }
                 .padding(.trailing, -12)
             // Numéro de ligne en grand, destination alignée sur sa hauteur
             Text(d.train.line.shortName)
@@ -207,7 +216,7 @@ private struct SameVehicleCard: View {
         let key = d.train.mode == Mode.tram ? "app.course.sameTram" : d.train.mode == Mode.metro ? "app.course.sameMetro" : "app.course.sameBus"
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-                Image(systemName: modeSymbol(d.train.mode)).font(.system(size: 15, weight: .semibold)).foregroundStyle(C.violet)
+                LucideIcon(name: Lucide.mode(d.train.mode), size: 19, tint: C.violet)
                 Text(t(key)).font(lf(14, 600)).foregroundStyle(C.violet)
             }
             .padding(.horizontal, 14).padding(.top, 10)
@@ -236,7 +245,7 @@ private struct SameVehicleCard: View {
                     }
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.system(size: 14)).foregroundStyle(C.text2)
+                LucideIcon(name: "chevronRight", size: 18, tint: C.text2)
             }
             .padding(.horizontal, 14).padding(.vertical, 8)
             .contentShape(Rectangle())

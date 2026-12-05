@@ -17,7 +17,8 @@ final class Messages {
     let lang: String
     private let flat: [String: String]
 
-    static let shared = Messages.load(systemLanguage())
+    /// Langue choisie dans l'assistant (ou la langue de l'appareil) ; rechargée quand elle change
+    static var shared = Messages.load(UserDefaults.standard.string(forKey: "lang") ?? systemLanguage())
 
     private init(lang: String, flat: [String: String]) {
         self.lang = lang
@@ -42,7 +43,8 @@ final class Messages {
         if let d = o as? [String: Any] {
             for (k, v) in d { flatten(prefix.isEmpty ? k : "\(prefix).\(k)", v, &out) }
         } else if let s = o as? String {
-            out[prefix] = s
+            // Textes partagés avec Android : « réglages Android » devient « réglages iOS »
+            out[prefix] = s.replacingOccurrences(of: "Android", with: "iOS")
         } else if let n = o as? NSNumber {
             out[prefix] = n.stringValue
         }

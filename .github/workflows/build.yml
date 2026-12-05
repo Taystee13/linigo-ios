@@ -71,13 +71,19 @@ jobs:
           xcrun simctl location "$UDID" set 50.4685,4.8621 || true
           mkdir -p shots
           shot() { sleep "$2"; xcrun simctl io "$UDID" screenshot "shots/$1.png"; }
-          xcrun simctl launch "$UDID" app.linigo; shot 1-proximite 15
+          # Premier lancement : l'assistant de configuration
+          xcrun simctl launch "$UDID" app.linigo -lang fr; shot 0-assistant 8
           xcrun simctl terminate "$UDID" app.linigo
-          xcrun simctl launch "$UDID" app.linigo -demoOpenFirst YES; shot 2-course 18
+          xcrun simctl launch "$UDID" app.linigo -lang fr -setupDone YES; shot 1-proximite 15
           xcrun simctl terminate "$UDID" app.linigo
-          xcrun simctl launch "$UDID" app.linigo -demoTab journeys -demoFrom "50.4685,4.8621" -demoTo "50.6713,5.0791"; shot 3-itineraires 20
+          xcrun simctl launch "$UDID" app.linigo -lang fr -setupDone YES -demoOpenFirst YES; shot 2-course 18
           xcrun simctl terminate "$UDID" app.linigo
-          xcrun simctl launch "$UDID" app.linigo -demoTab journeys -demoLine E82; shot 4-ligne 12
+          xcrun simctl launch "$UDID" app.linigo -lang fr -setupDone YES -demoTab journeys -demoFrom "50.4685,4.8621" -demoTo "50.6713,5.0791"; shot 3-itineraires 20
+          xcrun simctl terminate "$UDID" app.linigo
+          xcrun simctl launch "$UDID" app.linigo -lang fr -setupDone YES -demoTab journeys -demoLine E82; shot 4-ligne 12
+          xcrun simctl terminate "$UDID" app.linigo
+          # Une course de train (dessin de la rame) : premier départ SNCB de Namur
+          xcrun simctl launch "$UDID" app.linigo -lang fr -setupDone YES -demoOpenFirst YES -demoTrain YES; shot 5-train 20
 
       - uses: actions/upload-artifact@v4
         if: always()
