@@ -1,0 +1,176 @@
+import Foundation
+
+/// Erreur renvoyée par l'API (`{error:{code,message}}`) ou réseau indisponible (code « network »).
+struct ApiError: Error {
+    let code: String
+    let status: Int
+}
+
+/// Événement du flux continu `/v1/stream` : `departures`, `train`, `journey` ou `gone`.
+struct LiveEvent {
+    let type: String
+    let data: Data
+}
+
+/// Client de l'API linigo, seule source de données de l'app (comme le site et l'app Android).
+final class Api {
+    static let shared = Api()
+
+    let base: String
+    private let key: String
+    private let session: URLSession
+    private let streamSession: URLSession
+    let decoder = JSONDecoder()
+
+    private init() {
+        let info = Bundle.main.infoDictionary ?? [:]
+        let url = (info["LinigoApiUrl"] as? String).flatMap { $0.isEmpty || $0.hasPrefix("$(") ? nil : $0 } ?? "https://api.linigo.be"
+        base = url.hasSuffix("/") ? String(url.dropLast()) : url
+        let k = info["LinigoApiKey"] as? String ?? ""
+        key = k.hasPrefix("$(") ? "" : k.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cfg = URLSessionConfiguration.default
+        cfg.timeoutIntervalForRequest = 15
+        cfg.requestCachePolicy = .reloadIgnoringLocalCacheData
+        session = URLSession(configuration: cfg)
+        // L'API envoie un signe de vie toutes les 15 s : 45 s de silence = connexion morte
+        let sc = URLSessionConfiguration.default
+        sc.timeoutIntervalForRequest = 45
+        sc.timeoutIntervalForResource = 24 * 3600
+        sc.requestCachePolicy = .reloadIgnoringLocalCacheData
+        streamSession = URLSession(configuration: sc)
+    }
+
+    var hasKey: Bool { !key.isEmpty }
+
+    private var version: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0" }
+
+    func url(_ path: String, _ params: [(String, Any?)] = []) -> URL {
+        var c = URLComponents(string: "\(base)/v1\(path)")!
+        let items = params.compactMap { k, v -> URLQueryItem? in
+            guard let v else { return nil }
+            let s = "\(v)"
+            return s.isEmpty ? nil : URLQueryItem(name: k, value: s)
+        }
+        if !items.isEmpty { c.queryItems = items }
+        return c.url!
+    }
+
+    private func request(_ url: URL) -> URLRequest {
+        var r = URLRequest(url: url)
+        r.setValue(key, forHTTPHeaderField: "x-api-key")
+        r.setValue("linigo-ios/\(version)", forHTTPHeaderField: "user-agent")
+        return r
+    }
+
+    func get<T: Decodable>(_ path: String, _ params: [(String, Any?)] = []) async throws -> T {
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: request(url(path, params)))
+        } catch {
+            throw ApiError(code: "network", status: 0)
+        }
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(status) else {
+            let code = (try? decoder.decode(ApiErrorBody.self, from: data))?.error.code ?? "http_\(status)"
+            throw ApiError(code: code, status: status)
+        }
+        return try decoder.decode(T.self, from: data)
+    }
+
+    private func enc(_ s: String) -> String {
+        s.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-._~"))) ?? s
+    }
+
+    // MARK: Routes
+
+    func searchStops(_ q: String, limit: Int = 8, journey: Bool = false) async throws -> [Stop] {
+        let r: StopsResponse = try await get("/stops", [("q", q), ("lang", appLang), ("limit", limit), ("scope", journey ? "journey" : nil)])
+        return r.stops
+    }
+
+    func nearestStop(lat: Double, lon: Double) async throws -> Stop {
+        try await get("/stops/nearest", [("lat", lat), ("lon", lon), ("lang", appLang)])
+    }
+
+    func stop(_ id: String) async throws -> StopDetailResponse {
+        try await get("/stops/\(enc(id))", [("lang", appLang)])
+    }
+
+    func departures(_ stopId: String, limit: Int, operators: String?) async throws -> DeparturesResponse {
+        try await get("/stops/\(enc(stopId))/departures", [("lang", appLang), ("limit", limit), ("operators", operators)])
+    }
+
+    func train(_ ref: String, date: Int?, stop: String?) async throws -> TrainDetailResponse {
+        try await get("/trains/\(enc(ref))", [("date", date), ("stop", stop), ("lang", appLang)])
+    }
+
+    func trainSiblings(_ ref: String, date: Int?, stop: String?) async throws -> TripSiblingsResponse {
+        try await get("/trains/\(enc(ref))/siblings", [("date", date), ("stop", stop)])
+    }
+
+    func geocode(_ q: String) async throws -> [Address] {
+        let r: GeocodeResponse = try await get("/geocode", [("q", q), ("lang", appLang)])
+        return r.addresses
+    }
+
+    func journeys(from: String, to: String, departAfter: String?, arriveBefore: String?, operators: String?) async throws -> JourneysResponse {
+        try await get("/journeys", [
+            ("from", from), ("to", to), ("lang", appLang), ("departAfter", departAfter),
+            ("arriveBefore", arriveBefore), ("count", 5), ("operators", operators),
+        ])
+    }
+
+    func lines() async throws -> [LineSummary] {
+        let r: LinesResponse = try await get("/lines", [("lang", appLang)])
+        return r.lines
+    }
+
+    func line(_ slug: String) async throws -> LineDetailResponse {
+        try await get("/lines/\(enc(slug))", [("lang", appLang)])
+    }
+
+    // MARK: Flux continu (SSE)
+
+    /// Abonnement au flux continu : les mises à jour sont poussées dès qu'une nouvelle version du temps réel
+    /// est lue. Reconnexion automatique (de 2 s à 30 s). Les données d'un événement tiennent sur une ligne.
+    func live(_ params: [(String, Any?)]) -> AsyncStream<LiveEvent> {
+        let req: URLRequest = {
+            var r = request(url("/stream", params + [("lang", appLang)]))
+            r.setValue("text/event-stream", forHTTPHeaderField: "accept")
+            return r
+        }()
+        let session = streamSession
+        return AsyncStream { continuation in
+            let task = Task {
+                var attempt = 0
+                while !Task.isCancelled {
+                    do {
+                        let (bytes, response) = try await session.bytes(for: req)
+                        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+                        if status == 401 { break }
+                        if status == 200 {
+                            attempt = 0
+                            var type = "message"
+                            for try await line in bytes.lines {
+                                if line.hasPrefix("event:") {
+                                    type = line.dropFirst(6).trimmingCharacters(in: .whitespaces)
+                                } else if line.hasPrefix("data:") {
+                                    let payload = line.dropFirst(5).trimmingCharacters(in: .whitespaces)
+                                    continuation.yield(LiveEvent(type: type, data: Data(payload.utf8)))
+                                    type = "message"
+                                }
+                            }
+                        }
+                    } catch {}
+                    if Task.isCancelled { break }
+                    attempt += 1
+                    let wait = min(30.0, 2.0 * pow(2.0, Double(min(attempt - 1, 4))))
+                    try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+                }
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+}

@@ -1,0 +1,56 @@
+import SwiftUI
+import Observation
+
+/// Pages ouvertes par-dessus un onglet
+enum Route: Hashable {
+    case course(ref: String, date: Int?, stop: String?)
+    case stop(id: String, name: String)
+    case line(slug: String)
+}
+
+/// Onglet affiché et pile de pages de chaque onglet : la barre du bas garde l'onglet d'où l'on vient.
+@Observable
+final class Router {
+    static let shared = Router()
+
+    var tab = 0
+    var nearby = NavigationPath()
+    var journeys = NavigationPath()
+
+    /// Ouvre une page dans l'onglet affiché
+    func push(_ r: Route) {
+        if tab == 0 { nearby.append(r) } else { journeys.append(r) }
+    }
+}
+
+/// Mémoire des courses déjà lues (préchargées depuis l'accueil) : la page s'ouvre sans attente.
+@MainActor
+enum CourseCache {
+    private static var store: [String: (TrainDetailResponse, Date)] = [:]
+    private static var inFlight: [String: Task<TrainDetailResponse?, Never>] = [:]
+
+    static func key(_ ref: String, _ date: Int?, _ stop: String?) -> String { "\(ref)~\(date.map(String.init) ?? "")~\(stop ?? "")" }
+
+    static func get(_ key: String) -> TrainDetailResponse? {
+        guard let e = store[key], -e.1.timeIntervalSinceNow < 120 else { return nil }
+        return e.0
+    }
+
+    static func put(_ key: String, _ d: TrainDetailResponse) {
+        store[key] = (d, Date())
+        if store.count > 40, let oldest = store.min(by: { $0.value.1 < $1.value.1 })?.key { store[oldest] = nil }
+    }
+
+    static func pending(_ key: String) -> Task<TrainDetailResponse?, Never>? { inFlight[key] }
+
+    static func prefetch(_ ref: String, _ date: Int?, _ stop: String?) {
+        let k = key(ref, date, stop)
+        if get(k) != nil || inFlight[k] != nil { return }
+        inFlight[k] = Task {
+            let d = try? await Api.shared.train(ref, date: date, stop: stop)
+            if let d { put(k, d) }
+            inFlight[k] = nil
+            return d
+        }
+    }
+}

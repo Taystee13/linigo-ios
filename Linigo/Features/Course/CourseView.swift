@@ -1,0 +1,266 @@
+import SwiftUI
+
+/// Page d'une course : ligne et destination, statut à mon arrêt, perturbations, bandeau des départs de la
+/// même ligne, même véhicule avant ou après, liste des arrêts centrée sur mon arrêt.
+struct CourseView: View {
+    let ref: String
+    let date: Int?
+    let stop: String?
+
+    @State private var model = CourseModel()
+    // Course affichée : celle du lien, puis celle touchée dans le bandeau (même page, sans transition)
+    @State private var shownRef: String?
+    @State private var shownDate: Int?
+    @State private var now = Date()
+    @Environment(\.scenePhase) private var phase
+    @Environment(\.dismiss) private var dismiss
+
+    private var currentRef: String { shownRef ?? ref }
+    private var currentDate: Int? { shownRef == nil ? date : shownDate }
+
+    var body: some View {
+        ZStack {
+            C.bg.ignoresSafeArea()
+            if let d = model.detail {
+                content(d).transition(.opacity)
+            } else {
+                VStack(spacing: 0) {
+                    HStack {
+                        IconButton(symbol: "chevron.left", label: t("train.back")) { dismiss() }
+                        Spacer()
+                    }
+                    .padding(.leading, 4)
+                    if model.notFound {
+                        StateMessage(text: t("train.notFound"))
+                    } else if model.error {
+                        StateMessage(text: t("app.course.loadError"))
+                    } else {
+                        DepartureSkeleton().padding(.horizontal, 12)
+                    }
+                    Spacer()
+                }
+            }
+        }
+        .animation(.easeOut(duration: 0.22), value: model.detail == nil)
+        .toolbar(.hidden, for: .navigationBar)
+        .onAppear { model.start(currentRef, currentDate, stop) }
+        .onDisappear { model.stop() }
+        .onChange(of: phase) { _, p in
+            if p == .active {
+                now = Date()
+                model.onForeground()
+            } else if p == .background {
+                model.onBackground()
+            }
+        }
+        .onReceive(Timer.publish(every: 10, on: .main, in: .common).autoconnect()) { now = $0 }
+    }
+
+    private func show(_ ref: String, _ date: Int) {
+        shownRef = ref
+        shownDate = date
+        model.start(ref, date, stop)
+    }
+
+    private func content(_ d: TrainDetailResponse) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                header(d)
+                StatusCard(d: d, now: now, hasStop: stop != nil)
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+                AlertsGroup(alerts: d.alerts ?? [])
+                SiblingsStrip(trips: model.siblings, line: d.train.line) { s in
+                    model.select(s)
+                    show(s.train.ref, s.train.serviceDate)
+                }
+                if d.continuesAs != nil || d.continuedFrom != nil {
+                    SameVehicleCard(d: d) { l in show(l.train.ref, l.train.serviceDate) }
+                }
+                Spacer().frame(height: 12)
+                StopsFocus(stops: d.stops, mode: d.train.mode)
+                if let p = d.punctuality {
+                    PunctualityCard(p: p).padding(.horizontal, 12).padding(.top, 12)
+                }
+                Attribution(lines: (d.sources ?? []).map(\.attribution))
+                Spacer().frame(height: 24)
+            }
+        }
+        .scrollIndicators(.hidden)
+    }
+
+    private func header(_ d: TrainDetailResponse) -> some View {
+        HStack(spacing: 12) {
+            IconButton(symbol: "chevron.left", label: t("train.back")) { dismiss() }
+                .padding(.trailing, -12)
+            // Numéro de ligne en grand, destination alignée sur sa hauteur
+            Text(d.train.line.shortName)
+                .font(lf(24, 700))
+                .monospacedDigit()
+                .lineLimit(1)
+                .foregroundStyle(Color(api: d.train.line.textColor, fallback: C.text))
+                .padding(.horizontal, 10)
+                .frame(minWidth: 64, minHeight: 52, maxHeight: 52)
+                .background(Color(api: d.train.line.color, fallback: C.surface2), in: square2)
+            Destination(headsign: d.train.headsign)
+                .frame(height: 52)
+        }
+        .padding(.leading, 4).padding(.trailing, 12).padding(.top, 8).padding(.bottom, 4)
+    }
+}
+
+/// Destination sur la hauteur du numéro de ligne : en une ligne si elle tient, sinon le premier mot
+/// (la ville, ex. « SCLESSIN ») en grand et le reste en dessous, plus petit.
+private struct Destination: View {
+    let headsign: String
+
+    var body: some View {
+        let h = headsign.trimmingCharacters(in: .whitespaces)
+        let parts = h.split(separator: " ", maxSplits: 1).map(String.init)
+        ViewThatFits(in: .horizontal) {
+            Text(h).font(lf(24, 700)).foregroundStyle(C.text).lineLimit(1).fixedSize()
+            VStack(alignment: .leading, spacing: 0) {
+                Text(parts.first ?? h).font(lf(24, 700)).foregroundStyle(C.text).lineLimit(1)
+                if parts.count > 1 {
+                    Text(parts[1]).font(lf(15)).foregroundStyle(C.text2).lineLimit(1)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Encart de statut (StatusCard de train-view.tsx).
+private struct StatusCard: View {
+    let d: TrainDetailResponse
+    let now: Date
+    let hasStop: Bool
+
+    var body: some View {
+        if let sel = d.stops.first(where: { $0.isSelected }) ?? d.stops.first, let first = d.stops.first, let last = d.stops.last {
+            let cancelled = d.progress == "cancelled"
+            let est = sel.estimatedDeparture ?? sel.scheduledDeparture ?? sel.scheduledArrival
+            let sched = sel.scheduledDeparture ?? sel.scheduledArrival
+            let late = formatTime(est) != formatTime(sched)
+            HStack(spacing: 10) {
+                if d.progress == "approaching" || d.progress == "at_stop" {
+                    ArrivingVehicle(mode: d.train.mode, size: 22)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(cancelled && d.train.mode != Mode.train ? t("train.cancelledTrip") : t("train.status.\(d.progress)"))
+                        .font(lf(17, 600))
+                        .foregroundStyle(cancelled ? C.cancel : C.text)
+                    let s = sub(sel: sel, first: first, last: last)
+                    if !s.isEmpty { Text(s).font(lf(15)).foregroundStyle(C.text2) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .trailing, spacing: 0) {
+                    if late {
+                        Text(formatTime(sched)).font(T.small).monospacedDigit().foregroundStyle(C.text2).strikethrough()
+                    }
+                    HStack(alignment: .top, spacing: 1) {
+                        Text(formatTime(est))
+                            .font(lf(30, 700))
+                            .monospacedDigit()
+                            .foregroundStyle(late ? C.late : C.text)
+                            .strikethrough(cancelled)
+                        if !cancelled && sel.estimatedDeparture != nil { LiveIcon(size: 16) }
+                    }
+                    if !hasStop { Text(d.originName).font(T.small).foregroundStyle(C.text2) }
+                }
+            }
+            .padding(14)
+            .card(border: cancelled ? C.cancel : C.line)
+        }
+    }
+
+    private func sub(sel: TrainStop, first: TrainStop, last: TrainStop) -> String {
+        switch d.progress {
+        case "cancelled":
+            return t(d.train.mode == Mode.train ? "train.cancelledSub" : "train.cancelledTripSub")
+        case "not_started":
+            if hasStop && sel.stopId == first.stopId { return t("train.fromYourStop") }
+            return t("train.fromOrigin", ["origin": d.originName, "time": formatTime(first.estimatedDeparture ?? first.scheduledDeparture)])
+        case "approaching":
+            if hasStop {
+                let m = minutesUntil(sel.estimatedArrival ?? sel.scheduledArrival ?? sel.scheduledDeparture, now: now)
+                return m <= 0 ? t("app.course.arrivingNow") : t("app.course.arrivesIn", ["minutes": m])
+            }
+            return d.nextStopName.map { t("train.nextStop", ["name": $0]) } ?? ""
+        case "at_stop":
+            return d.nextStopName.map { t("train.nextStop", ["name": $0]) } ?? ""
+        case "departed":
+            return d.nextStopName.map { t("train.nextStop", ["name": $0]) } ?? t("train.leftYourStop")
+        default:
+            return t("train.terminus", ["name": last.name])
+        }
+    }
+}
+
+/// Même véhicule : la course qu'il fait juste après (on peut rester à bord) et celle d'où il arrive.
+private struct SameVehicleCard: View {
+    let d: TrainDetailResponse
+    let onOpen: (LinkedTrip) -> Void
+
+    var body: some View {
+        let key = d.train.mode == Mode.tram ? "app.course.sameTram" : d.train.mode == Mode.metro ? "app.course.sameMetro" : "app.course.sameBus"
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                Image(systemName: modeSymbol(d.train.mode)).font(.system(size: 15, weight: .semibold)).foregroundStyle(C.violet)
+                Text(t(key)).font(lf(14, 600)).foregroundStyle(C.violet)
+            }
+            .padding(.horizontal, 14).padding(.top, 10)
+            if let l = d.continuedFrom {
+                row(t("app.course.comesFrom", ["stop": l.stopName ?? "", "time": formatTime(l.time)]), l)
+            }
+            if let l = d.continuesAs {
+                row(t("app.course.continuesAs", ["stop": l.stopName ?? "", "time": formatTime(l.time)]), l)
+            }
+            Spacer().frame(height: 4)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(C.surface)
+        .overlay(Rectangle().stroke(C.line, lineWidth: 1))
+        .padding(.horizontal, 12).padding(.vertical, 4)
+    }
+
+    private func row(_ label: String, _ l: LinkedTrip) -> some View {
+        Button { onOpen(l) } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(label).font(T.small).foregroundStyle(C.text2)
+                    HStack(spacing: 8) {
+                        LineBadge(line: l.line, small: true)
+                        Text(l.headsign ?? "").font(lf(16, 600)).foregroundStyle(C.text).lineLimit(1)
+                    }
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.system(size: 14)).foregroundStyle(C.text2)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 8)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Fiabilité de la course sur les derniers jours
+private struct PunctualityCard: View {
+    let p: TrainPunctuality
+
+    var body: some View {
+        let rate = Int((p.onTimeRate * 100).rounded())
+        HStack(spacing: 12) {
+            Text("\(rate) %").font(lf(26, 700)).monospacedDigit().foregroundStyle(rate >= 85 ? C.ok : rate >= 65 ? C.late : C.cancel)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(t("app.course.onTime")).font(lf(16, 600)).foregroundStyle(C.text)
+                Text(t("app.course.punctualitySub", ["days": p.days, "delay": String(format: "%.1f", p.averageDelayMinutes ?? 0)]))
+                    .font(T.small).foregroundStyle(C.text2)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .card()
+    }
+}

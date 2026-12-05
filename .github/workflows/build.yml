@@ -1,0 +1,88 @@
+name: Build iOS
+
+# IPA non signée (à signer au moment du sideload : AltStore, Sideloadly…) et captures du simulateur
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      LINIGO_API_KEY: ${{ secrets.LINIGO_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Outils
+        run: |
+          brew install xcodegen xcbeautify || true
+          xcodebuild -version
+
+      - name: Projet Xcode
+        run: |
+          sed -i '' "s/CURRENT_PROJECT_VERSION: \"1\"/CURRENT_PROJECT_VERSION: \"${GITHUB_RUN_NUMBER}\"/" project.yml
+          xcodegen generate
+
+      - name: IPA non signée
+        run: |
+          set -o pipefail
+          xcodebuild -project Linigo.xcodeproj -scheme Linigo -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            LINIGO_API_KEY="$LINIGO_API_KEY" build | xcbeautify --renderer github-actions
+          mkdir -p out/Payload
+          cp -R build/Build/Products/Release-iphoneos/linigo.app out/Payload/
+          (cd out && zip -qry linigo.ipa Payload)
+          ls -la out/linigo.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linigo-ipa
+          path: out/linigo.ipa
+          retention-days: 30
+
+      - name: Build simulateur
+        id: sim
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcodebuild -project Linigo.xcodeproj -scheme Linigo -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build-sim \
+            CODE_SIGNING_ALLOWED=NO LINIGO_API_KEY="$LINIGO_API_KEY" build | xcbeautify --renderer github-actions
+
+      - name: Captures
+        if: steps.sim.outcome == 'success'
+        continue-on-error: true
+        run: |
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices[] | .[] | select(.name | test("^iPhone 1[5-7]( Pro)?$"))][0].udid')
+          echo "Simulateur $UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          APP=build-sim/Build/Products/Debug-iphonesimulator/linigo.app
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl privacy "$UDID" grant location app.linigo || true
+          # Gare de Namur
+          xcrun simctl location "$UDID" set 50.4685,4.8621 || true
+          mkdir -p shots
+          shot() { sleep "$2"; xcrun simctl io "$UDID" screenshot "shots/$1.png"; }
+          xcrun simctl launch "$UDID" app.linigo; shot 1-proximite 15
+          xcrun simctl terminate "$UDID" app.linigo
+          xcrun simctl launch "$UDID" app.linigo -demoOpenFirst YES; shot 2-course 18
+          xcrun simctl terminate "$UDID" app.linigo
+          xcrun simctl launch "$UDID" app.linigo -demoTab journeys -demoFrom "50.4685,4.8621" -demoTo "50.6713,5.0791"; shot 3-itineraires 20
+          xcrun simctl terminate "$UDID" app.linigo
+          xcrun simctl launch "$UDID" app.linigo -demoTab journeys -demoLine E82; shot 4-ligne 12
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures
+          path: shots/
+          if-no-files-found: ignore
+          retention-days: 7

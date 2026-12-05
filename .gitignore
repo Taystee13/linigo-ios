@@ -1,0 +1,10 @@
+# Généré par XcodeGen (project.yml)
+Linigo.xcodeproj/
+Linigo/Info.plist
+build/
+build-sim/
+out/
+shots/
+DerivedData/
+.DS_Store
+xcuserdata/
