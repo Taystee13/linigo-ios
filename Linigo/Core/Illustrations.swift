@@ -1,6 +1,5 @@
 import SwiftUI
 import JavaScriptCore
-import WebKit
 
 struct EquipmentItem: Codable, Hashable {
     let key: String
@@ -40,7 +39,7 @@ struct IllustrationResult: Codable {
 }
 
 /// Dessins du matériel roulant : le code de dessin du site (illustration.js, le même que l'app Android),
-/// exécuté avec JavaScriptCore. Les SVG obtenus sont affichés dans une petite vue web transparente.
+/// exécuté avec JavaScriptCore. Les SVG obtenus sont dessinés nativement (SVG.swift).
 @MainActor
 final class Illustrations {
     static let shared = Illustrations()
@@ -108,45 +107,6 @@ final class Illustrations {
     }
 }
 
-/// SVG affiché tel quel (vue web transparente, sans interaction), « currentColor » remplacé si demandé.
-struct SVGView: UIViewRepresentable {
-    let svg: String
-    var color: Color? = nil
-
-    final class Coordinator { var html = "" }
-
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    func makeUIView(context: Context) -> WKWebView {
-        let cfg = WKWebViewConfiguration()
-        let w = WKWebView(frame: .zero, configuration: cfg)
-        w.isOpaque = false
-        w.backgroundColor = .clear
-        w.scrollView.backgroundColor = .clear
-        w.scrollView.isScrollEnabled = false
-        w.isUserInteractionEnabled = false
-        return w
-    }
-
-    func updateUIView(_ w: WKWebView, context: Context) {
-        var body = svg
-        if let color { body = body.replacingOccurrences(of: "currentColor", with: hex(color)) }
-        let html = "<!doctype html><html><head><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-            + "<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}svg{display:block}</style></head><body>"
-            + body + "</body></html>"
-        if context.coordinator.html != html {
-            context.coordinator.html = html
-            w.loadHTMLString(html, baseURL: nil)
-        }
-    }
-
-    private func hex(_ c: Color) -> String {
-        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-        UIColor(c).getRed(&r, green: &g, blue: &b, alpha: &a)
-        return String(format: "#%02X%02X%02X", Int(r * 255), Int(g * 255), Int(b * 255))
-    }
-}
-
 /// SVG à sa taille déclarée
 struct SvgImage: View {
     let svg: String
@@ -165,9 +125,7 @@ struct EquipmentIcon: View {
 
     var body: some View {
         if let svg = Illustrations.shared.icons()[key] {
-            SVGView(svg: svg.replacingOccurrences(of: "width=\"24\"", with: "width=\"\(Int(size))\"")
-                .replacingOccurrences(of: "height=\"24\"", with: "height=\"\(Int(size))\""), color: C.text)
-                .frame(width: size, height: size)
+            SVGView(svg: svg, color: C.text).frame(width: size, height: size)
         }
     }
 }
