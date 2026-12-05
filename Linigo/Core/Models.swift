@@ -256,6 +256,25 @@ struct VehiclePosition: Codable, Hashable {
     let observedAt: String?
 }
 
+/// Arrêt (ou quai) sur la carte (/v1/stops/map)
+struct MapPoint: Codable, Hashable, Identifiable {
+    let id: String
+    let quay: String?
+    let name: String
+    let lat: Double
+    let lon: Double
+    let operators: [String]?
+    let mode: String?
+
+    /// Un même arrêt peut avoir plusieurs quais sur la carte
+    var key: String { "\(id)~\(quay ?? "")" }
+}
+
+struct MapStopsResponse: Codable {
+    let stops: [MapPoint]
+    let truncated: Bool?
+}
+
 /// Tracé d'une course (/v1/trains/{ref}/shape) : [lon, lat]
 struct ShapeResponse: Codable {
     let coordinates: [[Double]]?

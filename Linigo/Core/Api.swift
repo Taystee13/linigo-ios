@@ -97,8 +97,14 @@ final class Api {
         try await get("/stops/\(enc(id))", [("lang", appLang)])
     }
 
-    func departures(_ stopId: String, limit: Int, operators: String?) async throws -> DeparturesResponse {
-        try await get("/stops/\(enc(stopId))/departures", [("lang", appLang), ("limit", limit), ("operators", operators)])
+    func departures(_ stopId: String, limit: Int, operators: String?, quay: String? = nil) async throws -> DeparturesResponse {
+        try await get("/stops/\(enc(stopId))/departures", [("lang", appLang), ("limit", limit), ("operators", operators), ("quay", quay)])
+    }
+
+    /// Arrêts d'une zone de la carte (ouest, sud, est, nord)
+    func mapStops(west: Double, south: Double, east: Double, north: Double) async throws -> MapStopsResponse {
+        let bbox = String(format: "%.5f,%.5f,%.5f,%.5f", locale: Locale(identifier: "en_US_POSIX"), west, south, east, north)
+        return try await get("/stops/map", [("bbox", bbox), ("lang", appLang)])
     }
 
     func train(_ ref: String, date: Int?, stop: String?) async throws -> TrainDetailResponse {

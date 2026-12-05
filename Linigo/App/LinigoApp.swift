@@ -75,7 +75,7 @@ struct AppRoot: View {
     }
 }
 
-/// Trois onglets : « À proximité », « Itinéraires » et « Réglages ». Chaque onglet garde sa pile de pages.
+/// Quatre onglets : « À proximité », « Itinéraires », « Carte » et « Réglages ». Chaque onglet garde sa pile de pages.
 struct RootView: View {
     @State private var router = Router.shared
 
@@ -95,11 +95,18 @@ struct RootView: View {
             .tabItem { Label { Text(t("nav.routes")) } icon: { lucideTabImage("arrowLeftRight") } }
             .tag(1)
 
+            NavigationStack(path: $router.map) {
+                MapScreen()
+                    .navigationDestination(for: Route.self, destination: page)
+            }
+            .tabItem { Label { Text(t("nav.map")) } icon: { lucideTabImage("map") } }
+            .tag(2)
+
             NavigationStack {
                 SettingsView()
             }
             .tabItem { Label { Text(t("app.nav.settings")) } icon: { lucideTabImage("settings") } }
-            .tag(2)
+            .tag(3)
         }
         .onAppear {
             if UserDefaults.standard.string(forKey: "demoTab") == "journeys" { router.tab = 1 }

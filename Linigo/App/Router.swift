@@ -16,12 +16,14 @@ final class Router {
     var tab = 0
     var nearby = NavigationPath()
     var journeys = NavigationPath()
+    var map = NavigationPath()
 
     /// Ouvre une page dans l'onglet affiché
     func push(_ r: Route) {
-        if tab == 1 {
-            journeys.append(r)
-        } else {
+        switch tab {
+        case 1: journeys.append(r)
+        case 2: map.append(r)
+        default:
             tab = 0
             nearby.append(r)
         }

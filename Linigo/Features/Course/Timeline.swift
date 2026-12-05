@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// Arrêts de la course, dans le défilement de la page : la page elle-même se place pour que mon arrêt
-/// (ou le prochain arrêt en mode compagnon) soit au milieu de l'écran (CourseView, ids « stop-N »).
+/// Arrêts de la course dans un encart à défilement propre. Mon arrêt (ou, en mode compagnon, le prochain
+/// arrêt) est la première ligne visible ; les arrêts déjà passés restent au-dessus, d'un geste vers le haut.
 struct StopsFocus: View {
     let stops: [TrainStop]
     let mode: String
+    var height: CGFloat = 440
     /// Mode compagnon : arrêt de descente choisi, et prochain arrêt suivi
     var alightIndex: Int? = nil
     var nextIndex: Int? = nil
@@ -12,22 +13,48 @@ struct StopsFocus: View {
     var pickable: (Int, TrainStop) -> Bool = { _, _ in false }
     var onPick: (Int) -> Void = { _ in }
 
-    /// Arrêt à centrer à l'écran
+    /// Arrêt montré en premier
     static func focus(_ stops: [TrainStop], next: Int?) -> Int {
         next ?? stops.firstIndex(where: { $0.isSelected }) ?? stops.firstIndex(where: { !$0.isPassed }) ?? 0
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(stops.enumerated()), id: \.offset) { i, s in
-                let canPick = pickable(i, s)
-                TimelineRow(s: s, index: i, count: stops.count, mode: mode,
-                            isAlight: i == alightIndex, isNext: i == nextIndex, pickable: canPick)
-                    .contentShape(Rectangle())
-                    .onTapGesture { if canPick { onPick(i) } }
-                    .accessibilityAddTraits(canPick ? .isButton : [])
-                    .id("stop-\(i)")
+        let focus = Self.focus(stops, next: nextIndex)
+        // La ligne de mon arrêt juste sous le fondu du haut
+        let anchor = UnitPoint(x: 0.5, y: 0.04)
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(Array(stops.enumerated()), id: \.offset) { i, s in
+                        let canPick = pickable(i, s)
+                        TimelineRow(s: s, index: i, count: stops.count, mode: mode,
+                                    isAlight: i == alightIndex, isNext: i == nextIndex, pickable: canPick)
+                            .contentShape(Rectangle())
+                            .onTapGesture { if canPick { onPick(i) } }
+                            .accessibilityAddTraits(canPick ? .isButton : [])
+                            .id(i)
+                    }
+                }
+                .padding(.top, 8)
+                // Assez de place sous le terminus pour qu'il puisse, lui aussi, venir en premier
+                .padding(.bottom, height - 90)
             }
+            .scrollIndicators(.hidden)
+            .frame(height: height)
+            .mask(
+                LinearGradient(
+                    stops: [
+                        .init(color: .clear, location: 0), .init(color: .black, location: 0.03),
+                        .init(color: .black, location: 0.88), .init(color: .clear, location: 1),
+                    ],
+                    startPoint: .top, endPoint: .bottom
+                )
+            )
+            .onAppear {
+                proxy.scrollTo(focus, anchor: anchor)
+                DispatchQueue.main.async { proxy.scrollTo(focus, anchor: anchor) }
+            }
+            .onChange(of: focus) { _, f in withAnimation { proxy.scrollTo(f, anchor: anchor) } }
         }
     }
 }
