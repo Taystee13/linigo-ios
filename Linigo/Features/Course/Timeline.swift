@@ -1,48 +1,33 @@
 import SwiftUI
 
-/// Arrêts de la course dans une liste à défilement propre, centrée sur mon arrêt (ou le prochain arrêt),
-/// haut et bas fondus comme l'aperçu de course du site.
+/// Arrêts de la course, dans le défilement de la page : la page elle-même se place pour que mon arrêt
+/// (ou le prochain arrêt en mode compagnon) soit au milieu de l'écran (CourseView, ids « stop-N »).
 struct StopsFocus: View {
     let stops: [TrainStop]
     let mode: String
-    var height: CGFloat = 440
-    /// Mode compagnon : arrêt de descente choisi, et prochain arrêt suivi (centre de la liste)
+    /// Mode compagnon : arrêt de descente choisi, et prochain arrêt suivi
     var alightIndex: Int? = nil
     var nextIndex: Int? = nil
     /// Choix de la descente en cours : arrêts que l'on peut toucher
     var pickable: (Int, TrainStop) -> Bool = { _, _ in false }
     var onPick: (Int) -> Void = { _ in }
 
+    /// Arrêt à centrer à l'écran
+    static func focus(_ stops: [TrainStop], next: Int?) -> Int {
+        next ?? stops.firstIndex(where: { $0.isSelected }) ?? stops.firstIndex(where: { !$0.isPassed }) ?? 0
+    }
+
     var body: some View {
-        let focus = nextIndex ?? stops.firstIndex(where: { $0.isSelected }) ?? stops.firstIndex(where: { !$0.isPassed }) ?? 0
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(spacing: 0) {
-                    ForEach(Array(stops.enumerated()), id: \.offset) { i, s in
-                        let canPick = pickable(i, s)
-                        TimelineRow(s: s, index: i, count: stops.count, mode: mode,
-                                    isAlight: i == alightIndex, isNext: i == nextIndex, pickable: canPick)
-                            .contentShape(Rectangle())
-                            .onTapGesture { if canPick { onPick(i) } }
-                            .accessibilityAddTraits(canPick ? .isButton : [])
-                            .id(i)
-                    }
-                }
-                .padding(.vertical, 24)
+        VStack(spacing: 0) {
+            ForEach(Array(stops.enumerated()), id: \.offset) { i, s in
+                let canPick = pickable(i, s)
+                TimelineRow(s: s, index: i, count: stops.count, mode: mode,
+                            isAlight: i == alightIndex, isNext: i == nextIndex, pickable: canPick)
+                    .contentShape(Rectangle())
+                    .onTapGesture { if canPick { onPick(i) } }
+                    .accessibilityAddTraits(canPick ? .isButton : [])
+                    .id("stop-\(i)")
             }
-            .scrollIndicators(.hidden)
-            .frame(height: height)
-            .mask(
-                LinearGradient(
-                    stops: [
-                        .init(color: .clear, location: 0), .init(color: .black, location: 0.1),
-                        .init(color: .black, location: 0.9), .init(color: .clear, location: 1),
-                    ],
-                    startPoint: .top, endPoint: .bottom
-                )
-            )
-            .onAppear { proxy.scrollTo(focus, anchor: .center) }
-            .onChange(of: focus) { _, f in withAnimation { proxy.scrollTo(f, anchor: .center) } }
         }
     }
 }
@@ -155,7 +140,6 @@ struct SiblingsStrip: View {
             let bg = Color(api: line.color, fallback: C.violet)
             let fg = Color(api: line.textColor, fallback: C.text)
             VStack(alignment: .leading, spacing: 8) {
-                Text(t("app.course.departures")).font(lf(14, 600)).foregroundStyle(C.text2).padding(.horizontal, 14)
                 ScrollViewReader { proxy in
                     ScrollView(.horizontal) {
                         LazyHStack(spacing: 8) {

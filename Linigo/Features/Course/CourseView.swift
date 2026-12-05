@@ -14,6 +14,9 @@ struct CourseView: View {
     @State private var now = Date()
     /// Choix de l'arrêt de descente (mode compagnon) en cours
     @State private var picking = false
+    /// Moment où la page s'est placée sur mon arrêt : les encarts qui arrivent juste après (bandeau,
+    /// dessin) la replacent, mais plus une fois que le voyageur a eu le temps de faire défiler
+    @State private var centeredAt: Date?
     private var companion: CompanionSession { CompanionSession.shared }
     @Environment(\.scenePhase) private var phase
     @Environment(\.dismiss) private var dismiss
@@ -66,6 +69,9 @@ struct CourseView: View {
     }
 
     private func content(_ d: TrainDetailResponse) -> some View {
+        let following = companion.isFollowing(currentRef)
+        let focus = StopsFocus.focus((following ? (companion.detail ?? d) : d).stops, next: following ? companion.progress?.nextStop : nil)
+        return ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header(d)
@@ -95,8 +101,7 @@ struct CourseView: View {
                 }
                 .padding(.horizontal, 12).padding(.vertical, 4)
                 Spacer().frame(height: 12)
-                if picking && !companion.isFollowing(currentRef) { pickBanner }
-                let following = companion.isFollowing(currentRef)
+                if picking && !following { pickBanner }
                 let shown = following ? (companion.detail ?? d) : d
                 let board = d.stops.firstIndex { $0.isSelected } ?? -1
                 StopsFocus(
@@ -113,10 +118,31 @@ struct CourseView: View {
                     PunctualityCard(p: p).padding(.horizontal, 12).padding(.top, 12)
                 }
                 Attribution(lines: (d.sources ?? []).map(\.attribution))
-                Spacer().frame(height: 24)
+                // Assez de place sous la liste pour centrer même le terminus
+                Color.clear.containerRelativeFrame(.vertical) { h, _ in h / 2 }
             }
         }
         .scrollIndicators(.hidden)
+        // Mon arrêt (ou le prochain arrêt suivi) toujours au milieu de l'écran
+        .onAppear { center(proxy, focus, first: true) }
+        .onChange(of: model.siblings.count) { _, _ in center(proxy, focus, first: false) }
+        .onChange(of: d.composition != nil) { _, _ in center(proxy, focus, first: false) }
+        .onChange(of: focus) { _, f in
+            withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo("stop-\(f)", anchor: .center) }
+        }
+        .onChange(of: currentRef) { _, _ in centeredAt = nil; center(proxy, focus, first: true) }
+        }
+    }
+
+    private func center(_ proxy: ScrollViewProxy, _ focus: Int, first: Bool) {
+        if first {
+            centeredAt = Date()
+        } else if let at = centeredAt, Date().timeIntervalSince(at) > 3 {
+            return
+        }
+        DispatchQueue.main.async { proxy.scrollTo("stop-\(focus)", anchor: .center) }
+        // Deuxième passage une fois la mise en page posée (dessin du matériel, bandeau)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { proxy.scrollTo("stop-\(focus)", anchor: .center) }
     }
 
     private func header(_ d: TrainDetailResponse) -> some View {
