@@ -495,11 +495,35 @@ func isWorks(_ a: TrafficAlert) -> Bool {
 /// Un seul encart : la perturbation la plus importante, les autres en dessous quand on le déplie.
 struct AlertsGroup: View {
     let alerts: [TrafficAlert]
+    /// Page d'un trajet : replié, seulement le titre sur une ligne (+N) ; un toucher déplie tout
+    var compact = false
     @State private var open = false
 
     var body: some View {
         let sorted = alerts.sorted { rank($0) < rank($1) }
-        if let first = sorted.first {
+        if let first = sorted.first, compact && !open {
+            Button { withAnimation(.easeOut(duration: 0.2)) { open = true } } label: {
+                HStack(spacing: 10) {
+                    let icon = alertIcon(first)
+                    LucideIcon(name: icon.name, size: 18, tint: icon.tint)
+                    Text(first.title).font(lf(15, 600)).foregroundStyle(C.text).lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if sorted.count > 1 {
+                        Text(verbatim: "+\(sorted.count - 1)").font(lf(13, 700)).foregroundStyle(C.text2)
+                            .padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(C.surface2, in: square2)
+                    }
+                    LucideIcon(name: "chevronDown", size: 18, tint: C.text2)
+                }
+                .padding(.horizontal, 12).padding(.vertical, 10)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .card()
+            .padding(.horizontal, 12)
+            .accessibilityHint(sorted.count > 1 ? t("alerts.showMore", ["count": sorted.count - 1]) : "")
+        } else if let first = sorted.first {
             VStack(alignment: .leading, spacing: 8) {
                 Button { withAnimation(.easeOut(duration: 0.2)) { open.toggle() } } label: {
                     HStack(alignment: .top, spacing: 10) {
