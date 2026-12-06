@@ -258,7 +258,7 @@ struct StopPicker: View {
                     }
                     let favs = store.favoriteStops
                     if !favs.isEmpty {
-                        SectionTitle(text: t("favorites.stops"))
+                        SectionTitle(text: t("app.home.myFavorites"))
                         ForEach(favs, id: \.id) { f in
                             PickerRow(symbol: "starFilled", label: f.name, tint: C.yellow) { choose(f.id, f.name) }
                         }
