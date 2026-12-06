@@ -91,14 +91,23 @@ struct SetupWizard: View {
                 }
                 .accessibilityElement()
                 .accessibilityLabel(t("app.setup.progress", ["step": step + 1, "total": STEPS]))
-                // Dernière étape : « Passer » disparaît mais garde sa place
-                Button { finish() } label: {
-                    Text(t("app.setup.skip")).font(lf(15, 600)).foregroundStyle(C.text2)
-                        .padding(.horizontal, 14).frame(minHeight: 48)
+                // Dernière étape : la coche verte prend la place de « Passer »
+                ZStack {
+                    Button { finish() } label: {
+                        Text(t("app.setup.skip")).font(lf(15, 600)).foregroundStyle(C.text2)
+                            .padding(.horizontal, 14).frame(minHeight: 48)
+                    }
+                    .buttonStyle(.plain)
+                    .opacity(step == STEPS - 1 ? 0 : 1)
+                    .disabled(step == STEPS - 1)
+                    if step == STEPS - 1 {
+                        LucideIcon(name: "check", size: 22, tint: C.ok)
+                            .frame(width: 40, height: 40)
+                            .background(C.ok.opacity(0.14), in: Circle())
+                            .pop()
+                            .accessibilityLabel(t("app.setup.doneTitle"))
+                    }
                 }
-                .buttonStyle(.plain)
-                .opacity(step == STEPS - 1 ? 0 : 1)
-                .disabled(step == STEPS - 1)
             }
             .padding(.leading, 20).padding(.trailing, 4).padding(.top, 8)
 
@@ -403,12 +412,7 @@ private struct DoneStep: View {
         let lang = AppSettings.shared.lang
         ScrollView {
             VStack(spacing: 0) {
-                LucideIcon(name: "check", size: 60, tint: C.ok)
-                    .frame(width: 112, height: 112)
-                    .background(C.ok.opacity(0.14), in: Circle())
-                    .pop()
-                    .padding(.top, 36)
-                Text(t("app.setup.doneTitle")).font(lf(28, 700)).foregroundStyle(C.text).padding(.top, 20).entrance(1)
+                Text(t("app.setup.doneTitle")).font(lf(28, 700)).foregroundStyle(C.text).padding(.top, 36).entrance(1)
                 Text(t("app.setup.doneText")).font(T.body).foregroundStyle(C.text2).multilineTextAlignment(.center)
                     .padding(.top, 8).padding(.horizontal, 24).entrance(2)
             }
@@ -424,6 +428,15 @@ private struct DoneStep: View {
                 SummaryRow(icon: "locateFixed", label: t("app.setup.summaryLocation"), value: located ? t("app.setup.allowed") : t("app.setup.notAllowed"), ok: located).entrance(6)
             }
             .padding(.horizontal, 16)
+            // Le véhicule de l'accueil arrive à quai, un mode après l'autre : l'app est prête à partir
+            ArrivingVehicle(mode: Mode.train, size: 72, modes: [Mode.train, Mode.tram, Mode.bus, Mode.metro])
+                .frame(maxWidth: .infinity)
+                .padding(.top, 40)
+                .entrance(7)
+            Text(t("app.setup.doneSettings")).font(T.tiny).foregroundStyle(C.text2).multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 20).padding(.vertical, 16)
+                .entrance(8)
         }
     }
 }

@@ -69,6 +69,8 @@ struct LiveIcon: View {
 struct ArrivingVehicle: View {
     let mode: String?
     var size: CGFloat = 28
+    /// Plusieurs modes : un par passage (train, tram, bus, métro…), comme à la fin de l'assistant d'Android
+    var modes: [String] = []
 
     private static let side: [String: [String]] = [
         Mode.bus: ["M 2 4.5 C 2 3.167 2.667 2.5 4 2.5 L 35 2.5 C 36.667 2.5 37.667 3.333 38 5 L 38.5 12.5 L 2 12.5 Z", "M 5 5.5 L 12 5.5 M 15 5.5 L 22 5.5 M 25 5.5 L 31 5.5", "M 33.5 5 L 33.5 12.5"],
@@ -84,12 +86,15 @@ struct ArrivingVehicle: View {
     ]
 
     var body: some View {
-        let m = Self.side[mode ?? Mode.bus] != nil ? (mode ?? Mode.bus) : Mode.bus
         let width = size * 1.6
         let height = width * 18 / 40
         let reduce = UIAccessibility.isReduceMotionEnabled
         TimelineView(.animation(paused: reduce)) { ctx in
-            let p = reduce ? 0.5 : ctx.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2.6) / 2.6
+            let time = ctx.date.timeIntervalSinceReferenceDate
+            let p = reduce ? 0.5 : time.truncatingRemainder(dividingBy: 2.6) / 2.6
+            // Le mode change pendant que le véhicule est effacé (fin de passage)
+            let wanted = modes.isEmpty ? (mode ?? Mode.bus) : modes[Int(time / 2.6) % modes.count]
+            let m = Self.side[wanted] != nil ? wanted : Mode.bus
             let shift = p < 0.35 ? -1.2 * (1 - easeOut(p / 0.35)) : 0
             let alpha = p < 0.35 ? p / 0.35 : p < 0.8 ? 1 : 1 - (p - 0.8) / 0.2
             Canvas { g, sz in
