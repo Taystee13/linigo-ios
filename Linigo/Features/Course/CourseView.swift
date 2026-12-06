@@ -83,7 +83,7 @@ struct CourseView: View {
                     }
                 }
                 .padding(.horizontal, 12).padding(.vertical, 8)
-                AlertsGroup(alerts: d.alerts ?? [])
+                AlertsGroup(alerts: d.alerts ?? [], compact: true)
                 SiblingsStrip(trips: model.siblings, line: d.train.line) { s in
                     model.select(s)
                     show(s.train.ref, s.train.serviceDate)
@@ -338,7 +338,7 @@ private struct PunctualityCard: View {
     let p: TrainPunctuality
 
     var body: some View {
-        let rate = Int((p.onTimeRate * 100).rounded())
+        let rate = Int(p.onTimeRate.rounded())  // déjà en % dans l’API (87 = 87 %)
         HStack(spacing: 12) {
             Text("\(rate) %").font(lf(26, 700)).monospacedDigit().foregroundStyle(rate >= 85 ? C.ok : rate >= 65 ? C.late : C.cancel)
             VStack(alignment: .leading, spacing: 2) {
