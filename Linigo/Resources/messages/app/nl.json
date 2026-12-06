@@ -7,7 +7,11 @@
       "privacy": "Je favorieten, recente haltes en je locatie blijven op deze telefoon. linigo verstuurt je locatie alleen om de dichtstbijzijnde halte te vinden of een reisweg te berekenen.",
       "setupTitle": "Instellen",
       "setupDescription": "Taal, favorieten en toestemmingen, stap voor stap.",
-      "setupAgain": "Assistent opnieuw starten"
+      "setupAgain": "Assistent opnieuw starten",
+      "homeDescription": "Halte die wordt getoond als de app opent.",
+      "homeNearby": "Waar ik ben",
+      "homeFavorite": "Favoriete halte",
+      "homeNoFavorites": "Voeg eerst een halte toe aan je favorieten met de ster."
     },
     "companion": {
       "channelLive": "Lopende rit",

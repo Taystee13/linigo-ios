@@ -5,6 +5,8 @@ import SwiftUI
 struct SettingsView: View {
     private var settings: AppSettings { AppSettings.shared }
     @State private var cleared = false
+    /// « Arrêt favori » choisi alors qu'aucun favori n'existe encore : la consigne reste affichée
+    @State private var homeFavoriteMode = false
 
     private let themes: [ThemeChoice] = [.dark, .light, .system]
     private let langs: [String?] = [nil] + LANGUAGES
@@ -21,6 +23,48 @@ struct SettingsView: View {
                     options: [t("preferences.themeDark"), t("preferences.themeLight"), t("app.settings.themeSystem")],
                     selected: themes.firstIndex(of: settings.theme) ?? 0
                 ) { i in settings.setTheme(themes[i]) }
+
+                // Page À proximité à l'ouverture : où je suis, ou un arrêt favori
+                section(t("nav.nearby")).padding(.top, 20)
+                Text(t("app.settings.homeDescription")).font(T.small).foregroundStyle(C.text2).padding(.bottom, 8)
+                Segmented(
+                    options: [t("app.settings.homeNearby"), t("app.settings.homeFavorite")],
+                    selected: (settings.homeStop != nil || homeFavoriteMode) ? 1 : 0
+                ) { i in
+                    if i == 0 {
+                        homeFavoriteMode = false
+                        settings.setHomeStop(nil)
+                    } else {
+                        homeFavoriteMode = true
+                        if settings.homeStop == nil, let first = Store.shared.favoriteStops.first { settings.setHomeStop(first) }
+                    }
+                }
+                if settings.homeStop != nil || homeFavoriteMode {
+                    let favs = Store.shared.favoriteStops
+                    if favs.isEmpty {
+                        Text(t("app.settings.homeNoFavorites")).font(T.small).foregroundStyle(C.late).padding(.top, 8)
+                    } else {
+                        VStack(spacing: 0) {
+                            ForEach(favs, id: \.id) { f in
+                                Button { settings.setHomeStop(f) } label: {
+                                    HStack(spacing: 10) {
+                                        LucideIcon(name: "starFilled", size: 18, tint: C.yellow)
+                                        Text(f.name).font(lf(15, 600)).foregroundStyle(C.text).lineLimit(1)
+                                        Spacer(minLength: 0)
+                                        if settings.homeStop?.id == f.id { LucideIcon(name: "check", size: 18, tint: C.violet) }
+                                    }
+                                    .padding(.horizontal, 14).frame(minHeight: 46)
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityAddTraits(settings.homeStop?.id == f.id ? .isSelected : [])
+                                if f.id != favs.last?.id { Rectangle().fill(C.line).frame(height: 1).padding(.leading, 42) }
+                            }
+                        }
+                        .card()
+                        .padding(.top, 8)
+                    }
+                }
 
                 section(t("common.language")).padding(.top, 20)
                 Segmented(

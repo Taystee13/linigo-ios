@@ -7,7 +7,11 @@
       "privacy": "Ihre Favoriten, letzten Haltestellen und Ihr Standort bleiben auf diesem Telefon. linigo sendet Ihren Standort nur, um die nächste Haltestelle zu finden oder eine Verbindung zu berechnen.",
       "setupTitle": "Einrichtung",
       "setupDescription": "Sprache, Favoriten und Berechtigungen, Schritt für Schritt.",
-      "setupAgain": "Assistent erneut starten"
+      "setupAgain": "Assistent erneut starten",
+      "homeDescription": "Haltestelle, die beim Öffnen der App angezeigt wird.",
+      "homeNearby": "Wo ich bin",
+      "homeFavorite": "Lieblingshaltestelle",
+      "homeNoFavorites": "Fügen Sie zuerst mit dem Stern eine Haltestelle zu den Favoriten hinzu."
     },
     "companion": {
       "channelLive": "Laufende Fahrt",

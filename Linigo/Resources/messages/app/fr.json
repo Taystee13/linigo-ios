@@ -7,7 +7,11 @@
       "privacy": "Vos favoris, vos arrêts récents et votre position restent sur ce téléphone. linigo n’envoie votre position que pour trouver l’arrêt le plus proche ou calculer un itinéraire.",
       "setupTitle": "Configuration",
       "setupDescription": "Langue, favoris et autorisations, étape par étape.",
-      "setupAgain": "Relancer l’assistant"
+      "setupAgain": "Relancer l’assistant",
+      "homeDescription": "Arrêt affiché à l’ouverture de l’app.",
+      "homeNearby": "Où je suis",
+      "homeFavorite": "Arrêt favori",
+      "homeNoFavorites": "Ajoutez d’abord un arrêt aux favoris avec l’étoile."
     },
     "companion": {
       "channelLive": "Trajet en cours",

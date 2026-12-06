@@ -7,7 +7,11 @@
       "privacy": "Your favourites, recent stops and location stay on this phone. linigo only sends your location to find the nearest stop or plan a journey.",
       "setupTitle": "Setup",
       "setupDescription": "Language, favourites and permissions, step by step.",
-      "setupAgain": "Run the setup again"
+      "setupAgain": "Run the setup again",
+      "homeDescription": "Stop shown when the app opens.",
+      "homeNearby": "Where I am",
+      "homeFavorite": "Favourite stop",
+      "homeNoFavorites": "First add a stop to your favourites with the star."
     },
     "companion": {
       "channelLive": "Trip in progress",

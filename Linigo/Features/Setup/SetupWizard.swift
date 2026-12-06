@@ -15,6 +15,18 @@ final class AppSettings {
     /// Sombre par défaut, comme sur Android
     var theme: ThemeChoice = ThemeChoice(rawValue: UserDefaults.standard.string(forKey: "theme") ?? "") ?? .dark
 
+    /// Page À proximité à l'ouverture : nil = arrêt le plus proche, sinon l'arrêt favori choisi
+    var homeStop: SavedStop? = UserDefaults.standard.data(forKey: "homeStop").flatMap { try? JSONDecoder().decode(SavedStop.self, from: $0) }
+
+    func setHomeStop(_ s: SavedStop?) {
+        if let s, let data = try? JSONEncoder().encode(s) {
+            UserDefaults.standard.set(data, forKey: "homeStop")
+        } else {
+            UserDefaults.standard.removeObject(forKey: "homeStop")
+        }
+        homeStop = s
+    }
+
     @MainActor func setTheme(_ t: ThemeChoice) {
         UserDefaults.standard.set(t.rawValue, forKey: "theme")
         theme = t

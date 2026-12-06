@@ -37,11 +37,20 @@ final class DeparturesModel {
     private var searchTask: Task<Void, Never>?
     private var lastUpdate = Date.distantPast
 
-    /// Premier affichage : arrêt imposé (page d'un arrêt) ou arrêt le plus proche.
+    /// Premier affichage : arrêt imposé (page d'un arrêt), arrêt favori choisi dans les réglages,
+    /// ou arrêt le plus proche.
     func start(fixedId: String?, fixedName: String?) {
         if started { return }
         started = true
-        if let fixedId { pick(fixedId, fixedName) } else { aroundMe(auto: true) }
+        if let fixedId {
+            pick(fixedId, fixedName)
+        } else if let home = AppSettings.shared.homeStop {
+            // Réglage « Arrêt favori » : cet arrêt à l'ouverture, sans suivre la position
+            automatic = false
+            select(home.id, home.name)
+        } else {
+            aroundMe(auto: true)
+        }
     }
 
     /// Retour au premier plan : données relues, position relue si l'arrêt n'a pas été choisi par le voyageur.
