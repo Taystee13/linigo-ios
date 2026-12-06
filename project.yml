@@ -90,3 +90,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        # Widget « Prochains départs » : même clé d'API que l'app, position pour l'arrêt le plus proche
+        LinigoApiKey: $(LINIGO_API_KEY)
+        LinigoApiUrl: $(LINIGO_API_URL)
+        NSWidgetWantsLocation: true

@@ -5,6 +5,7 @@ import ActivityKit
 @main
 struct LinigoWidgets: WidgetBundle {
     var body: some Widget {
+        DeparturesWidget()
         CompanionLiveActivity()
     }
 }

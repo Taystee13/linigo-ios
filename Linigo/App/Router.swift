@@ -29,11 +29,18 @@ final class Router {
         }
     }
 
-    /// Lien linigo://course?ref=…&date=…&stop=… (Live Activity, notification de descente)
+    /// Liens linigo://course?ref=…&date=…&stop=… (Live Activity, notification de descente)
+    /// et linigo://stop?id=…&name=… (widget)
     func open(_ url: URL) {
-        guard url.scheme == "linigo", url.host == "course",
-              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
-              let ref = items.first(where: { $0.name == "ref" })?.value else { return }
+        guard url.scheme == "linigo", let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems else { return }
+        // Widget « Prochains départs » : l'arrêt s'ouvre dans À proximité
+        if url.host == "stop", let id = items.first(where: { $0.name == "id" })?.value {
+            tab = 0
+            nearby = NavigationPath()
+            nearby.append(Route.stop(id: id, name: items.first { $0.name == "name" }?.value ?? ""))
+            return
+        }
+        guard url.host == "course", let ref = items.first(where: { $0.name == "ref" })?.value else { return }
         let date = items.first { $0.name == "date" }?.value.flatMap { Int($0) }
         let stop = items.first { $0.name == "stop" }?.value
         push(.course(ref: ref, date: date, stop: stop))
