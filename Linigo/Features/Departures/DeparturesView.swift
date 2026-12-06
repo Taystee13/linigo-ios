@@ -205,19 +205,16 @@ struct DeparturesView: View {
         }
     }
 
-    /// Bas de page : arrêts du pôle et services principaux sur place
+    /// Bas de page : services principaux sur place, séparés des départs par un filet et de l'air
     @ViewBuilder private var stopInfo: some View {
-        if let detail = model.detail {
-            VStack(alignment: .leading, spacing: 8) {
-                let members = detail.stop.members ?? []
-                if members.count > 1 {
-                    Text(t("departures.hubMembers") + " : " + members.map { t("departures.hubMember", ["name": $0.name, "meters": $0.meters]) }.joined(separator: ", "))
-                        .font(T.small).foregroundStyle(C.text2)
-                }
+        if let detail = model.detail, (detail.services ?? []).contains(where: { !($0.kinds ?? []).isEmpty }) {
+            VStack(alignment: .leading, spacing: 0) {
+                Rectangle().fill(C.line).frame(height: 1)
+                    .padding(.top, 28)
                 StopServices(groups: detail.services ?? [])
+                    .padding(.horizontal, 12)
+                    .padding(.top, 20)
             }
-            .padding(.horizontal, 12)
-            .padding(.top, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
