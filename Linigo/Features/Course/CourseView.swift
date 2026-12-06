@@ -149,8 +149,8 @@ struct CourseView: View {
 
 extension CourseView {
     /// Mode compagnon : pastille à droite de la destination. Au repos : fond violet pâle, cloche et
-    /// « Compagnon » en violet ; en cours de choix : violet plein ; actif : violet plein, la cloche sonne
-    /// doucement et un point vert dit que le suivi tourne.
+    /// « Compagnon » en violet (flèche GPS, comme sur le site) ; en cours de choix : violet plein ; actif :
+    /// violet plein, la flèche pulse doucement et un point vert dit que le suivi tourne.
     fileprivate var companionButton: some View {
         let following = companion.isFollowing(currentRef)
         let active = following || picking
@@ -159,8 +159,8 @@ extension CourseView {
             withAnimation(.easeOut(duration: 0.2)) { picking.toggle() }
         } label: {
             VStack(spacing: 4) {
-                LucideIcon(name: "bellRing", size: 20, tint: active ? C.bg : C.violet, stroke: 2.2)
-                    .symbolEffectBell(following)
+                LucideIcon(name: "navigation", size: 20, tint: active ? C.bg : C.violet, stroke: 2.2)
+                    .companionPulse(following)
                 Text(t(following ? "app.course.companionOn" : "app.course.companionShort"))
                     .font(lf(11, 700)).lineLimit(1).minimumScaleFactor(0.8)
                     .foregroundStyle(active ? C.bg : C.violet)
@@ -185,7 +185,7 @@ extension CourseView {
     /// Consigne discrète au-dessus de la liste pendant le choix de la descente
     fileprivate var pickBanner: some View {
         HStack(spacing: 8) {
-            LucideIcon(name: "bellRing", size: 20, tint: C.violet)
+            LucideIcon(name: "navigation", size: 20, tint: C.violet)
             Text(t("companion.pickHint")).font(lf(14, 600)).foregroundStyle(C.text)
                 .frame(maxWidth: .infinity, alignment: .leading)
             IconButton(symbol: "x", label: t("companion.cancel"), tint: C.text2, size: 18) { picking = false }
@@ -354,31 +354,31 @@ private struct PunctualityCard: View {
 }
 
 private extension View {
-    /// Cloche qui sonne doucement toutes les quelques secondes pendant le suivi
-    @ViewBuilder func symbolEffectBell(_ on: Bool) -> some View {
+    /// Flèche qui pulse doucement toutes les quelques secondes pendant le suivi
+    @ViewBuilder func companionPulse(_ on: Bool) -> some View {
         if on {
-            modifier(BellSwing())
+            modifier(CompanionPulse())
         } else {
             self
         }
     }
 }
 
-private struct BellSwing: ViewModifier {
-    @State private var angle: Double = 0
+private struct CompanionPulse: ViewModifier {
+    @State private var scale: Double = 1
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content
-            .rotationEffect(.degrees(angle), anchor: .top)
+            .scaleEffect(scale)
             .task {
-                // Animations réduites (réglage d'accessibilité) : cloche immobile
+                // Animations réduites (réglage d'accessibilité) : flèche immobile
                 while !Task.isCancelled && !reduceMotion {
-                    for a in [14.0, -12, 8, -5, 0] {
-                        withAnimation(.easeInOut(duration: 0.12)) { angle = a }
-                        try? await Task.sleep(nanoseconds: 120_000_000)
+                    for v in [1.22, 1.0] {
+                        withAnimation(.easeInOut(duration: 0.35)) { scale = v }
+                        try? await Task.sleep(nanoseconds: 350_000_000)
                     }
-                    try? await Task.sleep(nanoseconds: 4_000_000_000)
+                    try? await Task.sleep(nanoseconds: 3_000_000_000)
                 }
             }
     }
