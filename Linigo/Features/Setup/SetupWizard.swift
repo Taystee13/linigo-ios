@@ -418,7 +418,6 @@ private struct NotificationsStep: View {
             StepHeader(icon: "bell", title: t("app.setup.notificationsTitle"), text: t("app.setup.notificationsIntro"))
             VStack(alignment: .leading, spacing: 12) {
                 Reason(icon: "bellRing", text: t("app.setup.reasonGetOff")).entrance(3)
-                Reason(icon: "triangleAlert", text: t("app.setup.reasonDelays")).entrance(4)
                 Group {
                     if granted {
                         HStack(spacing: 10) {
