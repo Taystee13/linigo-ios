@@ -118,6 +118,38 @@
     },
     "nav": {
       "settings": "Instellingen"
+    },
+    "services": {
+      "ticketOpen": "Loket open",
+      "ticketClosed": "Loket gesloten",
+      "ticketOffice": "Loket",
+      "until": "Tot {time}",
+      "opensAt": "Opent om {time}",
+      "today": "Vandaag {hours}",
+      "closedToday": "Vandaag gesloten",
+      "pmrTitle": "Toegankelijkheid",
+      "details": "Details tonen",
+      "hide": "Details verbergen",
+      "platformHigh": "verhoogde perrons",
+      "platformMid": "half verhoogde perrons",
+      "platformLow": "lage perrons",
+      "elevator": "liften",
+      "assistance": "assistentie",
+      "ramp": "oprijplaat",
+      "disabledParking": "PBM-parkeerplaatsen",
+      "inductionLoop": "ringleiding",
+      "escalator": "roltrappen",
+      "toilets": "Toiletten",
+      "elevatorShort": "Liften",
+      "cash": "Geldautomaat",
+      "ticketMachines": "Automaten",
+      "parking": "Parking",
+      "bikeParking": "Fietsen",
+      "blueBike": "Blue-bike",
+      "taxi": "Taxi’s",
+      "luggageLockers": "Kluizen",
+      "shops": "Winkels",
+      "escalatorShort": "Roltrappen"
     }
   }
 }

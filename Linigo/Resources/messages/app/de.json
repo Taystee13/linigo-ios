@@ -118,6 +118,38 @@
     },
     "nav": {
       "settings": "Einstellungen"
+    },
+    "services": {
+      "ticketOpen": "Schalter geöffnet",
+      "ticketClosed": "Schalter geschlossen",
+      "ticketOffice": "Schalter",
+      "until": "Bis {time}",
+      "opensAt": "Öffnet um {time}",
+      "today": "Heute {hours}",
+      "closedToday": "Heute geschlossen",
+      "pmrTitle": "Barrierefreiheit",
+      "details": "Details anzeigen",
+      "hide": "Details ausblenden",
+      "platformHigh": "hohe Bahnsteige",
+      "platformMid": "teilerhöhte Bahnsteige",
+      "platformLow": "niedrige Bahnsteige",
+      "elevator": "Aufzüge",
+      "assistance": "Hilfe",
+      "ramp": "Einstiegsrampe",
+      "disabledParking": "Behindertenparkplätze",
+      "inductionLoop": "Induktionsschleife",
+      "escalator": "Rolltreppen",
+      "toilets": "Toiletten",
+      "elevatorShort": "Aufzüge",
+      "cash": "Geldautomat",
+      "ticketMachines": "Automaten",
+      "parking": "Parkplatz",
+      "bikeParking": "Fahrräder",
+      "blueBike": "Blue-bike",
+      "taxi": "Taxis",
+      "luggageLockers": "Schließfächer",
+      "shops": "Geschäfte",
+      "escalatorShort": "Rolltreppen"
     }
   }
 }

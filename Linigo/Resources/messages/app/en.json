@@ -118,6 +118,38 @@
     },
     "nav": {
       "settings": "Settings"
+    },
+    "services": {
+      "ticketOpen": "Ticket office open",
+      "ticketClosed": "Ticket office closed",
+      "ticketOffice": "Ticket office",
+      "until": "Until {time}",
+      "opensAt": "Opens at {time}",
+      "today": "Today {hours}",
+      "closedToday": "Closed today",
+      "pmrTitle": "Accessibility",
+      "details": "Show details",
+      "hide": "Hide details",
+      "platformHigh": "raised platforms",
+      "platformMid": "partly raised platforms",
+      "platformLow": "low platforms",
+      "elevator": "lifts",
+      "assistance": "assistance",
+      "ramp": "boarding ramp",
+      "disabledParking": "disabled parking",
+      "inductionLoop": "induction loop",
+      "escalator": "escalators",
+      "toilets": "Toilets",
+      "elevatorShort": "Lifts",
+      "cash": "Cash point",
+      "ticketMachines": "Machines",
+      "parking": "Parking",
+      "bikeParking": "Bikes",
+      "blueBike": "Blue-bike",
+      "taxi": "Taxis",
+      "luggageLockers": "Lockers",
+      "shops": "Shops",
+      "escalatorShort": "Escalators"
     }
   }
 }

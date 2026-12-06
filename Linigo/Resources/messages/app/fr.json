@@ -118,6 +118,38 @@
     },
     "nav": {
       "settings": "Réglages"
+    },
+    "services": {
+      "ticketOpen": "Guichet ouvert",
+      "ticketClosed": "Guichet fermé",
+      "ticketOffice": "Guichet",
+      "until": "Jusqu’à {time}",
+      "opensAt": "Ouvre à {time}",
+      "today": "Aujourd’hui {hours}",
+      "closedToday": "Fermé aujourd’hui",
+      "pmrTitle": "Accessibilité PMR",
+      "details": "Voir le détail",
+      "hide": "Masquer le détail",
+      "platformHigh": "quais hauts",
+      "platformMid": "quais semi-rehaussés",
+      "platformLow": "quais bas",
+      "elevator": "ascenseurs",
+      "assistance": "assistance",
+      "ramp": "rampe d’accès",
+      "disabledParking": "places PMR",
+      "inductionLoop": "boucle auditive",
+      "escalator": "escalators",
+      "toilets": "Toilettes",
+      "elevatorShort": "Ascenseurs",
+      "cash": "Point Cash",
+      "ticketMachines": "Automates",
+      "parking": "Parking",
+      "bikeParking": "Vélos",
+      "blueBike": "Blue-bike",
+      "taxi": "Taxis",
+      "luggageLockers": "Consignes",
+      "shops": "Commerces",
+      "escalatorShort": "Escalators"
     }
   }
 }
