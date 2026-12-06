@@ -150,7 +150,10 @@
       "luggageLockers": "Schließfächer",
       "shops": "Geschäfte",
       "escalatorShort": "Rolltreppen",
-      "machinesAvailable": "Fahrkartenautomaten verfügbar"
+      "machinesAvailable": "Fahrkartenautomaten verfügbar",
+      "open": "Geöffnet",
+      "closed": "Geschlossen",
+      "machines24": "Automaten rund um die Uhr"
     }
   }
 }

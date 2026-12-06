@@ -39,25 +39,28 @@ struct StopServices: View {
 
     // MARK: Guichet
 
-    /// Billets : le guichet et ses horaires du jour, les automates en dessous ; seulement des automates : en grand
+    /// Billets : « Guichet » et « Automates 24h/24 » à gauche, l'état (Ouvert / Fermé) et l'horaire du jour
+    /// à droite ; seulement des automates : « Automates disponibles » en grand
     private func ticketCard(office: Bool, machines: Bool) -> some View {
-        let s: (title: String, subtitle: String?, open: Bool?) = office ? ticketStatus() : (t("app.services.machinesAvailable"), nil, nil)
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 12) {
-                LucideIcon(name: office ? "ticketCheck" : "ticket", size: 26, tint: s.open == true ? C.ok : C.violet)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(s.title).font(lf(17, 700)).foregroundStyle(s.open == true ? C.ok : C.text)
-                    if let sub = s.subtitle { Text(sub).font(T.small).monospacedDigit().foregroundStyle(C.text2) }
+        let s = office ? ticketStatus() : (open: nil, hours: nil)
+        return HStack(alignment: .center, spacing: 12) {
+            LucideIcon(name: office ? "ticketCheck" : "ticket", size: 26, tint: C.violet)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(t(office ? "app.services.ticketOffice" : "app.services.machinesAvailable"))
+                    .font(lf(17, 700)).foregroundStyle(C.text)
+                if office && machines {
+                    Text(t("app.services.machines24")).font(T.small).foregroundStyle(C.text2)
                 }
-                Spacer(minLength: 0)
             }
-            if office && machines {
-                Rectangle().fill(C.line).frame(height: 1).padding(.leading, 38).padding(.vertical, 10)
-                HStack(spacing: 12) {
-                    LucideIcon(name: "ticket", size: 20, tint: C.violet).frame(width: 26)
-                    Text(t("app.services.machinesAvailable")).font(T.small).foregroundStyle(C.text)
-                    Spacer(minLength: 0)
+            Spacer(minLength: 8)
+            if let open = s.open {
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text(t(open ? "app.services.open" : "app.services.closed"))
+                        .font(lf(17, 700)).foregroundStyle(open ? C.ok : C.late)
+                    if let h = s.hours { Text(h).font(T.small).monospacedDigit().foregroundStyle(C.text2) }
                 }
+            } else if let h = s.hours {
+                Text(h).font(T.small).monospacedDigit().foregroundStyle(C.text2)
             }
         }
         .padding(14)
@@ -66,30 +69,24 @@ struct StopServices: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Ouvert maintenant ? D'après les horaires du jour (« 06:15–20:00 »), à l'heure de Bruxelles
-    private func ticketStatus() -> (title: String, subtitle: String?, open: Bool?) {
-        guard let hours = groups.compactMap(\.values).compactMap(\.ticketOfficeHours).first else {
-            return (t("app.services.ticketOffice"), nil, nil)
-        }
+    /// Ouvert maintenant ? D'après les horaires du jour (« 07:15–20:00 »), à l'heure de Bruxelles.
+    /// open nil : horaire inconnu ; hours : l'horaire du jour en entier, ou « Fermé aujourd'hui »
+    private func ticketStatus() -> (open: Bool?, hours: String?) {
+        guard let hours = groups.compactMap(\.values).compactMap(\.ticketOfficeHours).first else { return (nil, nil) }
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = BRUSSELS
         let now = Date()
         let i = (cal.component(.weekday, from: now) + 5) % 7 // lundi = 0
         let today = i < hours.count ? hours[i].trimmingCharacters(in: .whitespaces) : ""
-        if today.isEmpty { return (t("app.services.ticketClosed"), t("app.services.closedToday"), false) }
+        if today.isEmpty { return (false, t("app.services.closedToday")) }
         let parts = today.components(separatedBy: CharacterSet(charactersIn: "–-—")).map { $0.trimmingCharacters(in: .whitespaces) }
         func minutes(_ s: String) -> Int? {
             let hm = s.split(separator: ":").compactMap { Int($0) }
             return hm.count == 2 ? hm[0] * 60 + hm[1] : nil
         }
         let nowMin = cal.component(.hour, from: now) * 60 + cal.component(.minute, from: now)
-        guard parts.count == 2, let a = minutes(parts[0]), let b = minutes(parts[1]) else {
-            return (t("app.services.ticketOffice"), t("app.services.today", ["hours": today]), nil)
-        }
-        // Horaire du jour en entier : « 07:30 – 20:00 »
-        let range = "\(parts[0]) – \(parts[1])"
-        let open = nowMin >= a && nowMin < b
-        return (t(open ? "app.services.ticketOpen" : "app.services.ticketClosed"), range, open)
+        guard parts.count == 2, let a = minutes(parts[0]), let b = minutes(parts[1]) else { return (nil, today) }
+        return (nowMin >= a && nowMin < b, "\(parts[0]) – \(parts[1])")
     }
 
     // MARK: Accessibilité PMR

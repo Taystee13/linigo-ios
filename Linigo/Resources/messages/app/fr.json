@@ -150,7 +150,10 @@
       "luggageLockers": "Consignes",
       "shops": "Commerces",
       "escalatorShort": "Escalators",
-      "machinesAvailable": "Automates disponibles"
+      "machinesAvailable": "Automates disponibles",
+      "open": "Ouvert",
+      "closed": "Fermé",
+      "machines24": "Automates 24h/24"
     }
   }
 }

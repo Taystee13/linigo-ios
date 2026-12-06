@@ -150,7 +150,10 @@
       "luggageLockers": "Kluizen",
       "shops": "Winkels",
       "escalatorShort": "Roltrappen",
-      "machinesAvailable": "Biljetautomaten beschikbaar"
+      "machinesAvailable": "Biljetautomaten beschikbaar",
+      "open": "Open",
+      "closed": "Gesloten",
+      "machines24": "Automaten 24/7"
     }
   }
 }

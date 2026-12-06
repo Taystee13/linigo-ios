@@ -150,7 +150,10 @@
       "luggageLockers": "Lockers",
       "shops": "Shops",
       "escalatorShort": "Escalators",
-      "machinesAvailable": "Ticket machines available"
+      "machinesAvailable": "Ticket machines available",
+      "open": "Open",
+      "closed": "Closed",
+      "machines24": "Ticket machines 24/7"
     }
   }
 }
