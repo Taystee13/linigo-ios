@@ -397,7 +397,7 @@ private struct LocationSection: View {
         VStack(alignment: .leading, spacing: 12) {
                 PermissionTitle(icon: "locateFixed", title: t("app.setup.locationTitle"))
                 Reason(icon: "mapPin", text: t("app.setup.reasonNearby"))
-                Reason(icon: "bellRing", text: t("app.setup.reasonCompanion"))
+                Reason(icon: "navigation", text: t("app.setup.reasonCompanion"))
                 Group {
                     if granted {
                         HStack(spacing: 10) {

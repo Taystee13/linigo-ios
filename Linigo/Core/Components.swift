@@ -475,6 +475,23 @@ struct NetworkTabs: View {
 
 /* ── Perturbations ───────────────────────────────────────────────────────── */
 
+/// Pictogramme d'une perturbation, le même sur le site, iOS et Android : travaux (chantier), interruption
+/// ou grève (octogone), avertissement (triangle), simple information (i). Couleur selon la gravité.
+func alertIcon(_ a: TrafficAlert) -> (name: String, tint: Color) {
+    let tint = a.severity == "severe" ? C.cancel : a.severity == "warning" ? C.late : C.text2
+    if isWorks(a) { return ("construction", tint) }
+    switch a.severity {
+    case "severe": return ("octagonAlert", tint)
+    case "warning": return ("triangleAlert", tint)
+    default: return ("info", tint)
+    }
+}
+
+/// Travaux : reconnus au texte, comme sur le site
+func isWorks(_ a: TrafficAlert) -> Bool {
+    "\(a.title) \(a.description)".range(of: "travaux|werken|arbeiten|works", options: [.regularExpression, .caseInsensitive]) != nil
+}
+
 /// Un seul encart : la perturbation la plus importante, les autres en dessous quand on le déplie.
 struct AlertsGroup: View {
     let alerts: [TrafficAlert]
@@ -486,7 +503,8 @@ struct AlertsGroup: View {
             VStack(alignment: .leading, spacing: 8) {
                 Button { withAnimation(.easeOut(duration: 0.2)) { open.toggle() } } label: {
                     HStack(alignment: .top, spacing: 10) {
-                        LucideIcon(name: first.severity == "severe" ? "octagonAlert" : "triangleAlert", size: 22, tint: first.severity == "severe" ? C.cancel : C.late)
+                        let icon = alertIcon(first)
+                        LucideIcon(name: icon.name, size: 22, tint: icon.tint)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(first.title).font(lf(16, 600)).foregroundStyle(C.text).multilineTextAlignment(.leading)
                             if !first.description.isEmpty {
