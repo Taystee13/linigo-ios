@@ -149,7 +149,8 @@
       "taxi": "Taxi’s",
       "luggageLockers": "Kluizen",
       "shops": "Winkels",
-      "escalatorShort": "Roltrappen"
+      "escalatorShort": "Roltrappen",
+      "machinesAvailable": "Biljetautomaten beschikbaar"
     }
   }
 }

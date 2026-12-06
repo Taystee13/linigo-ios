@@ -149,7 +149,8 @@
       "taxi": "Taxis",
       "luggageLockers": "Consignes",
       "shops": "Commerces",
-      "escalatorShort": "Escalators"
+      "escalatorShort": "Escalators",
+      "machinesAvailable": "Automates disponibles"
     }
   }
 }

@@ -10,7 +10,7 @@ struct StopServices: View {
     /// Détail de l'accessibilité, dans l'ordre d'importance
     private static let access = ["platformHeight", "elevator", "wheelchairAssistance", "ramp", "escalator", "disabledParking", "inductionLoop"]
     /// Grille : les plus utiles d'abord
-    private static let grid = ["toilets", "elevator", "cashMachine", "ticketMachines", "parking", "bikeParking", "blueBike", "taxi", "luggageLockers", "shops", "escalator"]
+    private static let grid = ["toilets", "elevator", "cashMachine", "parking", "bikeParking", "blueBike", "taxi", "luggageLockers", "shops", "escalator"]
 
     private var kinds: Set<String> { Set(groups.flatMap { $0.kinds ?? [] }) }
 
@@ -18,12 +18,13 @@ struct StopServices: View {
         let k = kinds
         let gridKinds = Self.grid.filter { k.contains($0) }
         let accessKinds = Self.access.filter { k.contains($0) }
-        if k.contains("ticketOffice") || !accessKinds.isEmpty || !gridKinds.isEmpty {
+        let tickets = k.contains("ticketOffice") || k.contains("ticketMachines")
+        if tickets || !accessKinds.isEmpty || !gridKinds.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 Text(t("stopServices.title")).font(lf(20, 700)).foregroundStyle(C.text)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.bottom, 4)
-                if k.contains("ticketOffice") { ticketCard }
+                if tickets { ticketCard(office: k.contains("ticketOffice"), machines: k.contains("ticketMachines")) }
                 if !accessKinds.isEmpty { accessCard(accessKinds) }
                 if !gridKinds.isEmpty {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 6) {
@@ -38,15 +39,26 @@ struct StopServices: View {
 
     // MARK: Guichet
 
-    private var ticketCard: some View {
-        let s = ticketStatus()
-        return HStack(spacing: 12) {
-            LucideIcon(name: "ticketCheck", size: 26, tint: s.open == true ? C.ok : C.violet)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(s.title).font(lf(17, 700)).foregroundStyle(s.open == true ? C.ok : C.text)
-                if let sub = s.subtitle { Text(sub).font(T.small).foregroundStyle(C.text2) }
+    /// Billets : le guichet et ses horaires du jour, les automates en dessous ; seulement des automates : en grand
+    private func ticketCard(office: Bool, machines: Bool) -> some View {
+        let s: (title: String, subtitle: String?, open: Bool?) = office ? ticketStatus() : (t("app.services.machinesAvailable"), nil, nil)
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 12) {
+                LucideIcon(name: office ? "ticketCheck" : "ticket", size: 26, tint: s.open == true ? C.ok : C.violet)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(s.title).font(lf(17, 700)).foregroundStyle(s.open == true ? C.ok : C.text)
+                    if let sub = s.subtitle { Text(sub).font(T.small).monospacedDigit().foregroundStyle(C.text2) }
+                }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
+            if office && machines {
+                Rectangle().fill(C.line).frame(height: 1).padding(.leading, 38).padding(.vertical, 10)
+                HStack(spacing: 12) {
+                    LucideIcon(name: "ticket", size: 20, tint: C.violet).frame(width: 26)
+                    Text(t("app.services.machinesAvailable")).font(T.small).foregroundStyle(C.text)
+                    Spacer(minLength: 0)
+                }
+            }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -74,9 +86,10 @@ struct StopServices: View {
         guard parts.count == 2, let a = minutes(parts[0]), let b = minutes(parts[1]) else {
             return (t("app.services.ticketOffice"), t("app.services.today", ["hours": today]), nil)
         }
-        if nowMin >= a && nowMin < b { return (t("app.services.ticketOpen"), t("app.services.until", ["time": parts[1]]), true) }
-        if nowMin < a { return (t("app.services.ticketClosed"), t("app.services.opensAt", ["time": parts[0]]), false) }
-        return (t("app.services.ticketClosed"), t("app.services.today", ["hours": today]), false)
+        // Horaire du jour en entier : « 07:30 – 20:00 »
+        let range = "\(parts[0]) – \(parts[1])"
+        let open = nowMin >= a && nowMin < b
+        return (t(open ? "app.services.ticketOpen" : "app.services.ticketClosed"), range, open)
     }
 
     // MARK: Accessibilité PMR

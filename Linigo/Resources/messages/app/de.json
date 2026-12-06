@@ -149,7 +149,8 @@
       "taxi": "Taxis",
       "luggageLockers": "Schließfächer",
       "shops": "Geschäfte",
-      "escalatorShort": "Rolltreppen"
+      "escalatorShort": "Rolltreppen",
+      "machinesAvailable": "Fahrkartenautomaten verfügbar"
     }
   }
 }
