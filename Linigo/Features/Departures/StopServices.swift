@@ -21,9 +21,6 @@ struct StopServices: View {
         let tickets = k.contains("ticketOffice") || k.contains("ticketMachines")
         if tickets || !accessKinds.isEmpty || !gridKinds.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Text(t("stopServices.title")).font(lf(20, 700)).foregroundStyle(C.text)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.bottom, 4)
                 if tickets { ticketCard(office: k.contains("ticketOffice"), machines: k.contains("ticketMachines")) }
                 if !accessKinds.isEmpty { accessCard(accessKinds) }
                 if !gridKinds.isEmpty {
