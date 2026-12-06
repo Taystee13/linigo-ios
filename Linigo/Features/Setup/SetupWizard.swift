@@ -76,7 +76,7 @@ final class AppSettings {
 }
 
 private let LANGUAGE_NAMES = ["fr": "Français", "nl": "Nederlands", "de": "Deutsch", "en": "English"]
-private let STEPS = 5
+private let STEPS = 4
 
 /// Assistant de configuration montré une seule fois après l'installation (SetupWizard.kt d'Android) :
 /// langue, favoris, position, puis l'écran À proximité. Chaque étape peut être passée.
@@ -129,8 +129,7 @@ struct SetupWizard: View {
                 switch step {
                 case 0: LanguageStep()
                 case 1: FavoritesStep()
-                case 2: LocationStep()
-                case 3: NotificationsStep()
+                case 2: PermissionsStep()
                 default: DoneStep()
                 }
             }
@@ -359,18 +358,46 @@ private struct FavoriteRow: View {
     }
 }
 
-private struct LocationStep: View {
+/// Position et notifications sur la même page
+private struct PermissionsStep: View {
+    var body: some View {
+        ScrollView {
+            StepHeader(icon: "shield", title: t("app.setup.permissionsTitle"), text: t("app.setup.permissionsText"))
+            VStack(alignment: .leading, spacing: 14) {
+                LocationSection().entrance(3)
+                NotificationsSection().entrance(4)
+                Text(t("app.setup.locationPrivacy")).font(T.tiny).foregroundStyle(C.text2).padding(.top, 2).entrance(5)
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 16)
+        }
+    }
+}
+
+/// Titre d'une autorisation dans son encart
+private struct PermissionTitle: View {
+    let icon: String
+    let title: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            LucideIcon(name: icon, size: 22, tint: C.violet)
+            Text(title).font(lf(18, 700)).foregroundStyle(C.text).accessibilityAddTraits(.isHeader)
+        }
+    }
+}
+
+private struct LocationSection: View {
     @State private var status = LocationProvider.shared.status
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
         let granted = status == .authorizedWhenInUse || status == .authorizedAlways
         let refused = status == .denied || status == .restricted
-        ScrollView {
-            StepHeader(icon: "locateFixed", title: t("app.setup.locationTitle"), text: t("app.setup.locationText"))
-            VStack(alignment: .leading, spacing: 12) {
-                Reason(icon: "mapPin", text: t("app.setup.reasonNearby")).entrance(3)
-                Reason(icon: "bellRing", text: t("app.setup.reasonCompanion")).entrance(4)
+        VStack(alignment: .leading, spacing: 12) {
+                PermissionTitle(icon: "locateFixed", title: t("app.setup.locationTitle"))
+                Reason(icon: "mapPin", text: t("app.setup.reasonNearby"))
+                Reason(icon: "bellRing", text: t("app.setup.reasonCompanion"))
                 Group {
                     if granted {
                         HStack(spacing: 10) {
@@ -378,8 +405,8 @@ private struct LocationStep: View {
                             Text(t("app.setup.locationGranted")).font(lf(16, 600)).foregroundStyle(C.text)
                             Spacer()
                         }
-                        .padding(14)
-                        .card()
+                        .padding(12)
+                        .background(C.surface2, in: square2)
                     } else {
                         VStack(alignment: .leading, spacing: 8) {
                             PrimaryButton(title: refused ? t("app.setup.openSettings") : t("app.setup.allowLocation"), icon: "locateFixed") {
@@ -396,28 +423,26 @@ private struct LocationStep: View {
                         }
                     }
                 }
-                .entrance(5)
-                .padding(.top, 8)
-                Text(t("app.setup.locationPrivacy")).font(T.tiny).foregroundStyle(C.text2).padding(.top, 6)
-            }
-            .padding(.horizontal, 16)
+                .padding(.top, 4)
         }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card()
         .onChange(of: phase) { _, p in if p == .active { status = LocationProvider.shared.status } }
     }
 }
 
-/// Notifications : alertes de descente (mode compagnon), retards, suppressions et grèves
-private struct NotificationsStep: View {
+/// Notifications : alertes de descente (mode compagnon)
+private struct NotificationsSection: View {
     @State private var status: UNAuthorizationStatus = .notDetermined
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
         let granted = status == .authorized || status == .provisional || status == .ephemeral
         let refused = status == .denied
-        ScrollView {
-            StepHeader(icon: "bell", title: t("app.setup.notificationsTitle"), text: t("app.setup.notificationsIntro"))
-            VStack(alignment: .leading, spacing: 12) {
-                Reason(icon: "bellRing", text: t("app.setup.reasonGetOff")).entrance(3)
+        VStack(alignment: .leading, spacing: 12) {
+                PermissionTitle(icon: "bell", title: t("app.setup.notificationsTitle"))
+                Reason(icon: "bellRing", text: t("app.setup.reasonGetOff"))
                 Group {
                     if granted {
                         HStack(spacing: 10) {
@@ -425,8 +450,8 @@ private struct NotificationsStep: View {
                             Text(t("app.setup.notificationsGranted")).font(lf(16, 600)).foregroundStyle(C.text)
                             Spacer()
                         }
-                        .padding(14)
-                        .card()
+                        .padding(12)
+                        .background(C.surface2, in: square2)
                     } else {
                         VStack(alignment: .leading, spacing: 8) {
                             PrimaryButton(title: refused ? t("app.setup.openSettings") : t("app.setup.allowNotifications"), icon: "bell") {
@@ -443,11 +468,11 @@ private struct NotificationsStep: View {
                         }
                     }
                 }
-                .entrance(5)
-                .padding(.top, 8)
-            }
-            .padding(.horizontal, 16)
+                .padding(.top, 4)
         }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card()
         .task { await refresh() }
         .onChange(of: phase) { _, p in if p == .active { Task { await refresh() } } }
     }

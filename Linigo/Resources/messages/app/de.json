@@ -115,7 +115,9 @@
       "notificationsIntro": "linigo benachrichtigt Sie im richtigen Moment:",
       "reasonGetOff": "An der richtigen Haltestelle aussteigen, auch bei ausgeschaltetem Bildschirm oder ausgeblendeter Live-Aktivität.",
       "reasonDelays": "Verspätungen, Ausfälle und Streiks auf Ihrer Fahrt.",
-      "notificationsRefused": "Mitteilungen abgelehnt. Sie können sie in den iOS-Einstellungen erlauben."
+      "notificationsRefused": "Mitteilungen abgelehnt. Sie können sie in den iOS-Einstellungen erlauben.",
+      "permissionsTitle": "Berechtigungen",
+      "permissionsText": "linigo braucht zwei Berechtigungen. Sie können sie jederzeit in den iOS-Einstellungen ändern."
     },
     "journeys": {
       "pickTime": "Uhrzeit",

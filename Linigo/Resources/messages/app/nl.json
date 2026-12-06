@@ -115,7 +115,9 @@
       "notificationsIntro": "linigo waarschuwt je op het juiste moment:",
       "reasonGetOff": "Uitstappen aan de juiste halte, ook met het scherm uit of de Live Activity verborgen.",
       "reasonDelays": "Vertragingen, afschaffingen en stakingen die je reis raken.",
-      "notificationsRefused": "Meldingen geweigerd. Je kunt ze toestaan in de iOS-instellingen."
+      "notificationsRefused": "Meldingen geweigerd. Je kunt ze toestaan in de iOS-instellingen.",
+      "permissionsTitle": "Toestemmingen",
+      "permissionsText": "linigo heeft twee toestemmingen nodig. Je kunt ze altijd wijzigen in de iOS-instellingen."
     },
     "journeys": {
       "pickTime": "Uur",

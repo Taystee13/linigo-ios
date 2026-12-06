@@ -115,7 +115,9 @@
       "notificationsIntro": "linigo lets you know at the right time:",
       "reasonGetOff": "Get off at the right stop, even with the screen off or the Live Activity hidden.",
       "reasonDelays": "Delays, cancellations and strikes affecting your journey.",
-      "notificationsRefused": "Notifications refused. You can allow them in iOS Settings."
+      "notificationsRefused": "Notifications refused. You can allow them in iOS Settings.",
+      "permissionsTitle": "Permissions",
+      "permissionsText": "linigo needs two permissions. You can change them at any time in iOS Settings."
     },
     "journeys": {
       "pickTime": "Time",
