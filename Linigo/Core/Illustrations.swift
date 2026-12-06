@@ -13,6 +13,8 @@ struct CarDrawing: Codable, Hashable {
     let firstClass: Bool?
     let secondClass: Bool?
     let equipment: [EquipmentItem]?
+    /// Haut de la voiture (pt depuis le haut du dessin, sans pantographe)
+    let roof: Double?
     let name: String?
 }
 
@@ -26,6 +28,8 @@ struct IllustrationResult: Codable {
     let zones: [Double]?
     let zoneItems: [EquipmentItem]?
     let bus: Bool?
+    /// Haut du véhicule (pt depuis le haut du dessin, sans pantographe)
+    let roof: Double?
     let name: String?
 
     /// Équipements déjà posés au-dessus du dessin : pas répétés dans l'encart
@@ -196,24 +200,30 @@ struct TrainIllustration: View {
         }
     }
 
+    /// Pictogrammes posés à 6 pt au-dessus du toit, le même écart pour tous les véhicules (comme le site)
+    private static let iconGap: CGFloat = 6
+
     private func drawing(_ svg: String) -> some View {
         let size = Illustrations.size(svg)
         let items = r.zoneItems ?? []
-        // Bus : le dessin laisse ~36 pt vides au-dessus des pictogrammes, retirés de la mise en page
-        let crop: CGFloat = (r.bus == true && !items.isEmpty) ? 36 : 0
+        let roof = CGFloat(r.roof ?? 20)
+        // Haut des pictogrammes dans le dessin ; l'espace vide au-dessus est retiré de la mise en page
+        let iconY = roof - Self.iconGap - 24
+        let crop: CGFloat = items.isEmpty ? 0 : max(0, iconY)
+        let pad: CGFloat = items.isEmpty ? 0 : max(0, -iconY)
         return ZStack(alignment: .topLeading) {
             SVGView(svg: svg).frame(width: size.width, height: size.height)
             if !items.isEmpty {
                 ForEach(Array((r.zones ?? []).enumerated()), id: \.offset) { _, x in
                     EquipmentChips(items: items)
-                        .offset(x: CGFloat(x * (r.scale ?? 1)) - CGFloat(items.count * 21), y: r.bus == true ? 36 : 16)
+                        .offset(x: CGFloat(x * (r.scale ?? 1)) - CGFloat(items.count * 21), y: iconY)
                 }
             }
             Color.clear.frame(width: 1, height: 1).id("head").padding(.leading, max(0, size.width - 1))
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
-        .offset(y: -crop)
-        .frame(height: size.height - crop, alignment: .top)
+        .offset(y: pad - crop)
+        .frame(height: size.height - crop + pad, alignment: .top)
         .accessibilityLabel(r.name ?? "")
     }
 
@@ -222,7 +232,13 @@ struct TrainIllustration: View {
         return HStack(alignment: .bottom, spacing: 2) {
             ForEach(Array(list.enumerated()), id: \.offset) { i, car in
                 VStack(spacing: 8) {
-                    if !(car.equipment ?? []).isEmpty { EquipmentChips(items: car.equipment ?? []) }
+                    if !(car.equipment ?? []).isEmpty {
+                        // Sans hauteur propre : posés à 6 pt au-dessus du toit de la voiture (8 pt d'écart de la colonne)
+                        EquipmentChips(items: car.equipment ?? [])
+                            .frame(height: 0, alignment: .top)
+                            .offset(y: CGFloat(car.roof ?? 48) - Self.iconGap - 24 + 8)
+                            .zIndex(1)
+                    }
                     SvgImage(svg: car.svg)
                     if car.loco == true {
                         Text(t("composition.locomotive")).font(lf(13, 700)).foregroundStyle(C.text2).padding(.vertical, 4)
