@@ -125,7 +125,10 @@ struct DeparturesView: View {
         return YellowPanel {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top, spacing: 4) {
-                    Text(name ?? t("app.home.choose"))
+                    // Loupe juste après le nom : on voit tout de suite qu'un toucher change d'arrêt
+                    (Text(name ?? t("app.home.choose"))
+                        + Text(verbatim: "  ")
+                        + Text(lucideTabImage("search")).foregroundColor(C.text2).baselineOffset(3))
                         .font(lf(38, 700))
                         .kerning(-0.5)
                         .foregroundStyle(name != nil ? C.text : C.violet)
@@ -155,7 +158,6 @@ struct DeparturesView: View {
                     Text(members > 0 ? t("app.home.hubSummary", ["count": members]) : name == nil ? t("departures.changeStop") : "")
                         .font(T.small).foregroundStyle(C.text2).lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    LucideIcon(name: "search", size: 22, tint: C.text2)
                 }
                 .padding(.top, 10)
                 if nets.count > 1 {
