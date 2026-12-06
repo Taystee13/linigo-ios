@@ -111,8 +111,31 @@ enum T {
 let square2 = RoundedRectangle(cornerRadius: 2, style: .continuous)
 
 extension View {
+    /// Liquid Glass (iOS 26) pour la couche de navigation : boutons et panneaux posés sur la carte, boutons
+    /// d'action. Jamais sur le contenu (départs, encarts) : il doit rester plat et lisible.
+    /// Avant iOS 26 : l'encart plein de la charte (fond et filet 1 pt), même forme.
+    /// tint : teinte du verre (bouton actif) ; fill : fond de secours (sinon la teinte, sinon C.surface)
+    @ViewBuilder
+    func glassSurface(radius: CGFloat = 2, tint: Color? = nil, fill: Color? = nil, interactive: Bool = false) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        if #available(iOS 26.0, *) {
+            glassEffect(makeGlass(tint, interactive), in: shape)
+        } else {
+            background(fill ?? tint ?? C.surface, in: shape)
+                .overlay(shape.stroke(fill == nil ? (tint ?? C.line) : C.line, lineWidth: 1))
+        }
+    }
+
     /// Fond et filet 1 pt de la charte (encarts)
     func card(_ bg: Color = C.surface, border: Color = C.line) -> some View {
         background(bg, in: square2).overlay(square2.stroke(border, lineWidth: 1))
     }
+}
+
+@available(iOS 26.0, *)
+private func makeGlass(_ tint: Color?, _ interactive: Bool) -> Glass {
+    var g = Glass.regular
+    if let tint { g = g.tint(tint) }
+    if interactive { g = g.interactive() }
+    return g
 }

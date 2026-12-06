@@ -148,7 +148,7 @@ struct CourseView: View {
 }
 
 extension CourseView {
-    /// Mode compagnon : bouton carré à droite, violet quand il est actif ou en cours de choix
+    /// Mode compagnon : bouton carré à droite, en verre (iOS 26), violet quand il est actif ou en cours de choix
     fileprivate var companionButton: some View {
         let active = companion.isFollowing(currentRef) || picking
         return Button {
@@ -162,8 +162,7 @@ extension CourseView {
             }
             .padding(.horizontal, 6)
             .frame(minWidth: 52, minHeight: 52, maxHeight: 52)
-            .background(active ? C.violet : C.surface, in: square2)
-            .overlay(square2.stroke(active ? C.violet : C.line, lineWidth: 1))
+            .glassSurface(tint: active ? C.violet : nil, fill: active ? C.violet : C.surface, interactive: !companion.isFollowing(currentRef))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(t("companion.title"))

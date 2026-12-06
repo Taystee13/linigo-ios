@@ -13,15 +13,20 @@ struct MapScreen: View {
     @State private var framedTrip: String?
     @State private var now = Date()
     @State private var started = false
+    /// Hauteur du panneau du bas : 0 réduit (en-tête), 1 moyen, 2 grand
+    @State private var sheet = 1
 
     var body: some View {
         ZStack(alignment: .bottom) {
             map
-            overlays
+            GeometryReader { geo in overlays(height: geo.size.height) }
         }
         .background(C.bg.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .onAppear(perform: begin)
+        // Nouvel arrêt ou nouvelle course : panneau réduit rouvert
+        .onChange(of: model.selected?.key) { _, _ in if sheet == 0 { sheet = 1 } }
+        .onChange(of: model.trip?.ref) { _, _ in if sheet == 0 { sheet = 1 } }
         .onReceive(Timer.publish(every: 5, on: .main, in: .common).autoconnect()) { now = $0 }
     }
 
@@ -98,7 +103,7 @@ struct MapScreen: View {
         withAnimation(.easeInOut(duration: 0.7)) { position = .region(MKCoordinateRegion(center: center, span: span)) }
     }
 
-    @ViewBuilder private var overlays: some View {
+    @ViewBuilder private func overlays(height: CGFloat) -> some View {
         VStack(spacing: 0) {
             HStack(alignment: .top) {
                 if let onClose {
@@ -111,7 +116,7 @@ struct MapScreen: View {
                 Text(t("map.zoomIn"))
                     .font(T.small).foregroundStyle(C.text)
                     .padding(.horizontal, 12).padding(.vertical, 8)
-                    .card()
+                    .glassSurface()
                     .padding(.top, onClose == nil ? 12 : 0)
             }
             Spacer()
@@ -120,7 +125,7 @@ struct MapScreen: View {
                     Spacer()
                     VStack(alignment: .trailing, spacing: 6) {
                         if model.geoDenied {
-                            Text(t("map.geoDenied")).font(T.tiny).foregroundStyle(C.late).padding(8).background(C.surface, in: square2)
+                            Text(t("map.geoDenied")).font(T.tiny).foregroundStyle(C.late).padding(8).glassSurface()
                         }
                         FloatingButton(symbol: "locateFixed", label: t("map.aroundMe"), tint: model.locating ? C.violet : C.text) {
                             Task {
@@ -136,14 +141,24 @@ struct MapScreen: View {
                 .padding(12)
             }
             if model.selected != nil || model.trip != nil {
-                panel.transition(.move(edge: .bottom).combined(with: .opacity))
+                panel(height: height).transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
     }
 
-    /// Panneau de l'arrêt ou de la course, en bas
-    private var panel: some View {
-        VStack(spacing: 0) {
+    /// Panneau de l'arrêt ou de la course, posé en bas sur la carte (verre sur iOS 26). Poignée : glisser vers
+    /// le haut l'agrandit, vers le bas le réduit ; un toucher bascule réduit ↔ moyen (comme le site)
+    private func panel(height: CGFloat) -> some View {
+        let maxH: CGFloat = sheet == 2 ? max(420, height * 0.82) : 420
+        return VStack(spacing: 0) {
+            Capsule().fill(C.text2.opacity(0.5)).frame(width: 40, height: 5)
+                .frame(maxWidth: .infinity, minHeight: 22)
+                .contentShape(Rectangle())
+                .onTapGesture { withAnimation(.easeOut(duration: 0.25)) { sheet = sheet == 0 ? 1 : 0 } }
+                .accessibilityElement()
+                .accessibilityLabel(t("map.resize"))
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { withAnimation { sheet = sheet == 0 ? 1 : 0 } }
             HStack(spacing: 0) {
                 if model.trip != nil && model.selected != nil {
                     IconButton(symbol: "chevronLeft", label: t("map.backToStop")) { withAnimation { model.closeTrip() } }
@@ -164,16 +179,27 @@ struct MapScreen: View {
                     IconButton(symbol: "x", label: t("map.close")) { withAnimation { model.select(nil) } }
                 }
             }
-            Divider().overlay(C.line)
-            if let trip = model.trip {
-                tripPanel(trip)
-            } else {
-                boardPanel
+            if sheet > 0 {
+                Divider().overlay(C.line)
+                if let trip = model.trip {
+                    tripPanel(trip)
+                } else {
+                    boardPanel
+                }
             }
         }
-        .frame(maxHeight: 420)
-        .background(C.bg)
-        .overlay(alignment: .top) { Rectangle().fill(C.line).frame(height: 1) }
+        .frame(maxHeight: maxH)
+        .glassSurface(tint: C.bg.opacity(0.55), fill: C.bg)
+        .gesture(
+            DragGesture(minimumDistance: 20).onEnded { g in
+                let dy = g.translation.height
+                withAnimation(.easeOut(duration: 0.25)) {
+                    if dy < -25 { sheet = dy < -160 ? 2 : min(2, sheet + 1) }
+                    else if dy > 25 { sheet = dy > 160 ? 0 : max(0, sheet - 1) }
+                }
+            }
+        )
+        .padding(.horizontal, 8).padding(.bottom, 8)
     }
 
     private var boardPanel: some View {
@@ -248,8 +274,7 @@ private struct FloatingButton: View {
 
     var body: some View {
         IconButton(symbol: symbol, label: label, tint: tint, action: action)
-            .background(C.surface, in: square2)
-            .overlay(square2.stroke(C.line, lineWidth: 1))
+            .glassSurface(interactive: true)
     }
 }
 
