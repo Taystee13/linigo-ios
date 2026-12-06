@@ -42,7 +42,7 @@ struct StopServices: View {
     /// Billets : « Guichet » et « Automates 24h/24 » à gauche, l'état (Ouvert / Fermé) et l'horaire du jour
     /// à droite ; seulement des automates : « Automates disponibles » en grand
     private func ticketCard(office: Bool, machines: Bool) -> some View {
-        let s = office ? ticketStatus() : (open: nil, hours: nil)
+        let s: (open: Bool?, hours: String?) = office ? ticketStatus() : (nil, nil)
         return HStack(alignment: .center, spacing: 12) {
             LucideIcon(name: office ? "ticketCheck" : "ticket", size: 26, tint: C.violet)
             VStack(alignment: .leading, spacing: 1) {
