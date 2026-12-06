@@ -259,6 +259,23 @@ struct IconButton: View {
     }
 }
 
+/// Bouton retour rond en verre (iOS 26), posé dans l'en-tête de la page à côté du titre ;
+/// avant iOS 26 : rond plein avec filet, aux couleurs de la charte
+struct GlassBackButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            LucideIcon(name: "chevronLeft", size: 22, tint: C.text)
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .glassSurface(radius: 22, interactive: true)
+        .accessibilityLabel(t("train.back"))
+    }
+}
+
 /// Message d'état centré (chargement, vide, erreur).
 struct StateMessage: View {
     let text: String
