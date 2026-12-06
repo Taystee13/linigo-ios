@@ -127,8 +127,8 @@ struct DeparturesView: View {
                 HStack(alignment: .top, spacing: 4) {
                     // Loupe juste après le nom : on voit tout de suite qu'un toucher change d'arrêt
                     (Text(name ?? t("app.home.choose"))
-                        + Text(verbatim: "  ")
-                        + Text(lucideTabImage("search")).foregroundColor(C.text2).baselineOffset(3))
+                        + Text(verbatim: "\u{2009}")
+                        + Text(lucideTabImage("search", size: 18)).foregroundColor(C.text2).baselineOffset(2))
                         .font(lf(38, 700))
                         .kerning(-0.5)
                         .foregroundStyle(name != nil ? C.text : C.violet)

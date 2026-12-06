@@ -75,8 +75,8 @@ struct LucideIcon: View {
 
 /// Icône Lucide pour la barre d'onglets (image rendue, teintée par le système)
 @MainActor
-func lucideTabImage(_ name: String) -> Image {
-    let r = ImageRenderer(content: LucideIcon(name: name, size: 26, tint: .black))
+func lucideTabImage(_ name: String, size: CGFloat = 26) -> Image {
+    let r = ImageRenderer(content: LucideIcon(name: name, size: size, tint: .black))
     r.scale = 3
     if let ui = r.uiImage {
         return Image(uiImage: ui.withRenderingMode(.alwaysTemplate))
