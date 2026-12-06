@@ -29,11 +29,6 @@ struct CourseView: View {
                 content(d).transition(.opacity)
             } else {
                 VStack(spacing: 0) {
-                    HStack {
-                        IconButton(symbol: "chevronLeft", label: t("train.back")) { dismiss() }
-                        Spacer()
-                    }
-                    .padding(.leading, 4)
                     if model.notFound {
                         StateMessage(text: t("train.notFound"))
                     } else if model.error {
@@ -46,7 +41,9 @@ struct CourseView: View {
             }
         }
         .animation(.easeOut(duration: 0.22), value: model.detail == nil)
-        .toolbar(.hidden, for: .navigationBar)
+        // Barre de navigation du système (verre sur iOS 26) : retour natif, sans titre de la page précédente
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarRole(.editor)
         .onAppear { model.start(currentRef, currentDate, stop) }
         .onDisappear { model.stop() }
         .onChange(of: phase) { _, p in
@@ -126,8 +123,6 @@ struct CourseView: View {
 
     private func header(_ d: TrainDetailResponse) -> some View {
         HStack(spacing: 12) {
-            IconButton(symbol: "chevronLeft", label: t("train.back")) { dismiss() }
-                .padding(.trailing, -12)
             // Numéro de ligne en grand, destination alignée sur sa hauteur
             Text(d.train.line.shortName)
                 .font(lf(24, 700))
@@ -143,7 +138,7 @@ struct CourseView: View {
                 companionButton
             }
         }
-        .padding(.leading, 4).padding(.trailing, 12).padding(.top, 8).padding(.bottom, 4)
+        .padding(.horizontal, 12).padding(.top, 4).padding(.bottom, 4)
     }
 }
 

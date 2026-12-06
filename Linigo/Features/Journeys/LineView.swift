@@ -12,8 +12,6 @@ struct LineView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 12) {
-                    IconButton(symbol: "chevronLeft", label: t("train.back")) { dismiss() }
-                        .padding(.trailing, -12)
                     if let l = detail?.line {
                         LineBadge(line: l.info)
                         Text(l.longName?.ifEmpty(l.operatorName ?? "") ?? (l.operatorName ?? ""))
@@ -21,7 +19,7 @@ struct LineView: View {
                     }
                     Spacer(minLength: 0)
                 }
-                .padding(.leading, 4).padding(.trailing, 12).padding(.top, 8).padding(.bottom, 8)
+                .padding(.horizontal, 12).padding(.top, 4).padding(.bottom, 8)
 
                 if let d = detail {
                     let dirs = d.directions ?? d.line.directions ?? []
@@ -62,7 +60,8 @@ struct LineView: View {
             }
         }
         .background(C.bg.ignoresSafeArea())
-        .toolbar(.hidden, for: .navigationBar)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarRole(.editor)
         .task {
             if detail != nil { return }
             do { detail = try await Api.shared.line(slug) } catch { failed = true }

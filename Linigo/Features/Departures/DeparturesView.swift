@@ -16,15 +16,16 @@ struct DeparturesView: View {
     var body: some View {
         ZStack {
             C.bg.ignoresSafeArea()
-            if picking {
-                StopPicker(model: model) { picking = false }
-                    .transition(.opacity)
-            } else {
-                home
-            }
+            home
         }
-        .animation(.easeOut(duration: 0.18), value: picking)
-        .toolbar(.hidden, for: .navigationBar)
+        // Choix de l'arrêt : feuille avec la recherche native d'iOS (en bas et en verre sur iOS 26)
+        .sheet(isPresented: $picking) {
+            StopPicker(model: model) { picking = false }
+        }
+        // Accueil : en-tête maison (logo) ; page d'un arrêt : barre de navigation du système (verre sur iOS 26)
+        .toolbar(fixedId == nil ? .hidden : .automatic, for: .navigationBar)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarRole(.editor)
         .task { model.start(fixedId: fixedId, fixedName: fixedName) }
         .onChange(of: phase) { _, p in
             if p == .active {
@@ -59,13 +60,7 @@ struct DeparturesView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(12).background(C.cancel.opacity(0.15))
                 }
-                if fixedId != nil {
-                    HStack {
-                        IconButton(symbol: "chevronLeft", label: t("train.back")) { dismiss() }
-                        Spacer()
-                    }
-                    .padding(.leading, 4)
-                } else {
+                if fixedId == nil {
                     LogoHeader()
                 }
                 geoProblem
@@ -220,29 +215,46 @@ struct DeparturesView: View {
     }
 }
 
-/// Recherche d'un autre arrêt : autour de moi, favoris, récents.
+/// Recherche d'un autre arrêt : autour de moi, favoris, récents. Champ de recherche natif d'iOS :
+/// en bas de l'écran et en verre sur iOS 26, sous le titre avant.
 struct StopPicker: View {
     @Bindable var model: DeparturesModel
     let close: () -> Void
-    @FocusState private var focused: Bool
+    @State private var searching = false
     private var store: Store { Store.shared }
 
+    private var placement: SearchFieldPlacement {
+        if #available(iOS 26.0, *) { return .automatic }
+        return .navigationBarDrawer(displayMode: .always)
+    }
+
     var body: some View {
+        NavigationStack {
+            list
+                .background(C.bg.ignoresSafeArea())
+                .navigationTitle(t("app.home.choose"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(action: close) { LucideIcon(name: "x", size: 20, tint: C.text) }
+                            .accessibilityLabel(t("map.close"))
+                    }
+                }
+                .searchable(text: Binding(get: { model.query }, set: { model.setQuery($0) }),
+                            isPresented: $searching, placement: placement, prompt: Text(t("search.placeholder")))
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+        }
+        .presentationDragIndicator(.visible)
+        .presentationBackground(C.bg)
+        // Clavier ouvert d'emblée, comme avant
+        .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { searching = true } }
+        .onDisappear { model.setQuery("") }
+    }
+
+    private var list: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 0) {
-                    IconButton(symbol: "chevronLeft", label: t("train.back")) { focused = false; close() }
-                    LinigoField(
-                        text: Binding(get: { model.query }, set: { model.setQuery($0) }),
-                        placeholder: t("search.placeholder"),
-                        focused: $focused,
-                        trailing: model.query.isEmpty ? nil : AnyView(
-                            IconButton(symbol: "x", label: t("map.close"), tint: C.text2, size: 16) { model.setQuery("") }
-                        )
-                    )
-                }
-                .padding(.leading, 4).padding(.trailing, 12).padding(.top, 8)
-
                 if model.query.trimmingCharacters(in: .whitespaces).count >= 2 {
                     if model.suggestions.isEmpty && !model.searching {
                         StateMessage(text: t("search.noResult"))
@@ -252,7 +264,6 @@ struct StopPicker: View {
                     }
                 } else {
                     PickerRow(symbol: "locateFixed", label: t("search.aroundMe"), tint: C.violet) {
-                        focused = false
                         model.aroundMe()
                         close()
                     }
@@ -274,11 +285,9 @@ struct StopPicker: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
-        .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { focused = true } }
     }
 
     private func choose(_ id: String, _ name: String) {
-        focused = false
         model.pick(id, name)
         close()
     }

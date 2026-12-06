@@ -41,6 +41,15 @@ struct LinigoApp: App {
             tab.stackedLayoutAppearance = item
             UITabBar.appearance().standardAppearance = tab
             UITabBar.appearance().scrollEdgeAppearance = tab
+            // Barre de navigation (pages Course, Arrêt, Ligne) : pleine, couleur du fond, sans filet
+            let nav = UINavigationBarAppearance()
+            nav.configureWithOpaqueBackground()
+            nav.backgroundColor = C.ui(0x0E1013, 0xF5F7F9)
+            nav.shadowColor = .clear
+            nav.titleTextAttributes = [.foregroundColor: C.ui(0xF4F5F7, 0x18212B)]
+            UINavigationBar.appearance().standardAppearance = nav
+            UINavigationBar.appearance().scrollEdgeAppearance = nav
+            UINavigationBar.appearance().compactAppearance = nav
         }
         // Dessins du matériel : le moteur JavaScript et les pictos sont prêts avant la première course
         Task { @MainActor in
