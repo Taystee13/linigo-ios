@@ -148,25 +148,38 @@ struct CourseView: View {
 }
 
 extension CourseView {
-    /// Mode compagnon : bouton carré à droite, violet quand il est actif ou en cours de choix
+    /// Mode compagnon : pastille à droite de la destination. Au repos : fond violet pâle, cloche et
+    /// « Compagnon » en violet ; en cours de choix : violet plein ; actif : violet plein, la cloche sonne
+    /// doucement et un point vert dit que le suivi tourne.
     fileprivate var companionButton: some View {
-        let active = companion.isFollowing(currentRef) || picking
+        let following = companion.isFollowing(currentRef)
+        let active = following || picking
         return Button {
-            if companion.isFollowing(currentRef) { return }
+            if following { return }
             withAnimation(.easeOut(duration: 0.2)) { picking.toggle() }
         } label: {
-            VStack(spacing: 3) {
-                LucideIcon(name: "bellRing", size: 22, tint: active ? C.bg : C.violet)
-                Text(t(active ? "app.course.companionOn" : "app.course.companionShort"))
-                    .font(lf(11, 600)).lineLimit(1).foregroundStyle(active ? C.bg : C.violet)
+            VStack(spacing: 4) {
+                LucideIcon(name: "bellRing", size: 20, tint: active ? C.bg : C.violet, stroke: 2.2)
+                    .symbolEffectBell(following)
+                Text(t(following ? "app.course.companionOn" : "app.course.companionShort"))
+                    .font(lf(11, 700)).lineLimit(1).minimumScaleFactor(0.8)
+                    .foregroundStyle(active ? C.bg : C.violet)
             }
-            .padding(.horizontal, 6)
-            .frame(minWidth: 52, minHeight: 52, maxHeight: 52)
-            .background(active ? C.violet : C.surface, in: square2)
-            .overlay(square2.stroke(active ? C.violet : C.line, lineWidth: 1))
+            .padding(.horizontal, 8)
+            .frame(minWidth: 64, minHeight: 52, maxHeight: 52)
+            .background(active ? C.violet : C.violet.opacity(0.14), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .overlay(alignment: .topTrailing) {
+                if following {
+                    Circle().fill(C.ok).frame(width: 9, height: 9)
+                        .overlay(Circle().stroke(C.bg, lineWidth: 2))
+                        .offset(x: 3, y: -3)
+                }
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(t("companion.title"))
+        .accessibilityValue(following ? t("app.course.companionOn") : "")
     }
 
     /// Consigne discrète au-dessus de la liste pendant le choix de la descente
@@ -337,5 +350,36 @@ private struct PunctualityCard: View {
         }
         .padding(14)
         .card()
+    }
+}
+
+private extension View {
+    /// Cloche qui sonne doucement toutes les quelques secondes pendant le suivi
+    @ViewBuilder func symbolEffectBell(_ on: Bool) -> some View {
+        if on {
+            modifier(BellSwing())
+        } else {
+            self
+        }
+    }
+}
+
+private struct BellSwing: ViewModifier {
+    @State private var angle: Double = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .rotationEffect(.degrees(angle), anchor: .top)
+            .task {
+                // Animations réduites (réglage d'accessibilité) : cloche immobile
+                while !Task.isCancelled && !reduceMotion {
+                    for a in [14.0, -12, 8, -5, 0] {
+                        withAnimation(.easeInOut(duration: 0.12)) { angle = a }
+                        try? await Task.sleep(nanoseconds: 120_000_000)
+                    }
+                    try? await Task.sleep(nanoseconds: 4_000_000_000)
+                }
+            }
     }
 }
