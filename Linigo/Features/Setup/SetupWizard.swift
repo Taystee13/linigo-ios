@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import CoreLocation
+import UserNotifications
 import Observation
 
 /// Réglages de l'app gardés sur le téléphone : langue choisie et assistant déjà fait.
@@ -75,7 +76,7 @@ final class AppSettings {
 }
 
 private let LANGUAGE_NAMES = ["fr": "Français", "nl": "Nederlands", "de": "Deutsch", "en": "English"]
-private let STEPS = 4
+private let STEPS = 5
 
 /// Assistant de configuration montré une seule fois après l'installation (SetupWizard.kt d'Android) :
 /// langue, favoris, position, puis l'écran À proximité. Chaque étape peut être passée.
@@ -129,6 +130,7 @@ struct SetupWizard: View {
                 case 0: LanguageStep()
                 case 1: FavoritesStep()
                 case 2: LocationStep()
+                case 3: NotificationsStep()
                 default: DoneStep()
                 }
             }
@@ -404,6 +406,59 @@ private struct LocationStep: View {
     }
 }
 
+/// Notifications : alertes de descente (mode compagnon), retards, suppressions et grèves
+private struct NotificationsStep: View {
+    @State private var status: UNAuthorizationStatus = .notDetermined
+    @Environment(\.scenePhase) private var phase
+
+    var body: some View {
+        let granted = status == .authorized || status == .provisional || status == .ephemeral
+        let refused = status == .denied
+        ScrollView {
+            StepHeader(icon: "bell", title: t("app.setup.notificationsTitle"), text: t("app.setup.notificationsIntro"))
+            VStack(alignment: .leading, spacing: 12) {
+                Reason(icon: "bellRing", text: t("app.setup.reasonGetOff")).entrance(3)
+                Reason(icon: "triangleAlert", text: t("app.setup.reasonDelays")).entrance(4)
+                Group {
+                    if granted {
+                        HStack(spacing: 10) {
+                            LucideIcon(name: "circleCheck", size: 20, tint: C.ok).pop()
+                            Text(t("app.setup.notificationsGranted")).font(lf(16, 600)).foregroundStyle(C.text)
+                            Spacer()
+                        }
+                        .padding(14)
+                        .card()
+                    } else {
+                        VStack(alignment: .leading, spacing: 8) {
+                            PrimaryButton(title: refused ? t("app.setup.openSettings") : t("app.setup.allowNotifications"), icon: "bell") {
+                                if refused {
+                                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
+                                } else {
+                                    Task {
+                                        _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
+                                        await refresh()
+                                    }
+                                }
+                            }
+                            if refused { Text(t("app.setup.notificationsRefused")).font(T.small).foregroundStyle(C.late) }
+                        }
+                    }
+                }
+                .entrance(5)
+                .padding(.top, 8)
+            }
+            .padding(.horizontal, 16)
+        }
+        .task { await refresh() }
+        .onChange(of: phase) { _, p in if p == .active { Task { await refresh() } } }
+    }
+
+    private func refresh() async {
+        let s = await UNUserNotificationCenter.current().notificationSettings()
+        withAnimation { status = s.authorizationStatus }
+    }
+}
+
 private struct Reason: View {
     let icon: String
     let text: String
@@ -418,6 +473,8 @@ private struct Reason: View {
 }
 
 private struct DoneStep: View {
+    @State private var notified = false
+
     var body: some View {
         let located = LocationProvider.shared.hasPermission
         let favs = Store.shared.favoriteStops
@@ -438,17 +495,22 @@ private struct DoneStep: View {
                     ok: !favs.isEmpty
                 ).entrance(5)
                 SummaryRow(icon: "locateFixed", label: t("app.setup.summaryLocation"), value: located ? t("app.setup.allowed") : t("app.setup.notAllowed"), ok: located).entrance(6)
+                SummaryRow(icon: "bell", label: t("app.setup.summaryNotifications"), value: notified ? t("app.setup.allowedPlural") : t("app.setup.notAllowedPlural"), ok: notified).entrance(7)
             }
             .padding(.horizontal, 16)
             // Le véhicule de l'accueil arrive à quai, un mode après l'autre : l'app est prête à partir
             ArrivingVehicle(mode: Mode.train, size: 72, modes: [Mode.train, Mode.tram, Mode.bus, Mode.metro])
                 .frame(maxWidth: .infinity)
                 .padding(.top, 40)
-                .entrance(7)
+                .entrance(8)
             Text(t("app.setup.doneSettings")).font(T.tiny).foregroundStyle(C.text2).multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, 20).padding(.vertical, 16)
-                .entrance(8)
+                .entrance(9)
+        }
+        .task {
+            let st = await UNUserNotificationCenter.current().notificationSettings()
+            notified = st.authorizationStatus == .authorized || st.authorizationStatus == .provisional
         }
     }
 }

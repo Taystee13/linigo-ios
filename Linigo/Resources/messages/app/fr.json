@@ -110,7 +110,12 @@
       "allowed": "Autorisée",
       "notAllowed": "Non autorisée",
       "allowedPlural": "Autorisées",
-      "notAllowedPlural": "Non autorisées"
+      "notAllowedPlural": "Non autorisées",
+      "notificationsTitle": "Notifications",
+      "notificationsIntro": "linigo vous prévient au bon moment :",
+      "reasonGetOff": "Descendre au bon arrêt, même écran éteint ou Live Activity masquée.",
+      "reasonDelays": "Retards, suppressions et grèves qui touchent votre trajet.",
+      "notificationsRefused": "Notifications refusées. Vous pouvez les autoriser dans les réglages iOS."
     },
     "journeys": {
       "pickTime": "Heure",

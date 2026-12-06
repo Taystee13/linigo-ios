@@ -110,7 +110,12 @@
       "allowed": "Toegestaan",
       "notAllowed": "Niet toegestaan",
       "allowedPlural": "Toegestaan",
-      "notAllowedPlural": "Niet toegestaan"
+      "notAllowedPlural": "Niet toegestaan",
+      "notificationsTitle": "Meldingen",
+      "notificationsIntro": "linigo waarschuwt je op het juiste moment:",
+      "reasonGetOff": "Uitstappen aan de juiste halte, ook met het scherm uit of de Live Activity verborgen.",
+      "reasonDelays": "Vertragingen, afschaffingen en stakingen die je reis raken.",
+      "notificationsRefused": "Meldingen geweigerd. Je kunt ze toestaan in de iOS-instellingen."
     },
     "journeys": {
       "pickTime": "Uur",

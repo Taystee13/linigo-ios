@@ -110,7 +110,12 @@
       "allowed": "Erlaubt",
       "notAllowed": "Nicht erlaubt",
       "allowedPlural": "Erlaubt",
-      "notAllowedPlural": "Nicht erlaubt"
+      "notAllowedPlural": "Nicht erlaubt",
+      "notificationsTitle": "Mitteilungen",
+      "notificationsIntro": "linigo benachrichtigt Sie im richtigen Moment:",
+      "reasonGetOff": "An der richtigen Haltestelle aussteigen, auch bei ausgeschaltetem Bildschirm oder ausgeblendeter Live-Aktivität.",
+      "reasonDelays": "Verspätungen, Ausfälle und Streiks auf Ihrer Fahrt.",
+      "notificationsRefused": "Mitteilungen abgelehnt. Sie können sie in den iOS-Einstellungen erlauben."
     },
     "journeys": {
       "pickTime": "Uhrzeit",
