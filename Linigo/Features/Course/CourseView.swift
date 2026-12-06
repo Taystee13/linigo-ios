@@ -139,7 +139,7 @@ struct CourseView: View {
                 .background(Color(api: d.train.line.color, fallback: C.surface2), in: square2)
             Destination(headsign: d.train.headsign)
                 .frame(height: 52)
-            if d.progress != "finished" && d.progress != "cancelled" || companion.isFollowing(currentRef) {
+            if d.progress != "arrived" && d.progress != "cancelled" || companion.isFollowing(currentRef) {
                 companionButton
             }
         }

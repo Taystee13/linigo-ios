@@ -7,8 +7,28 @@ struct MapTrip {
     let ref: String
     let date: Int?
     let stopId: String?
-    var detail: TrainDetailResponse?
-    var shape: [CLLocationCoordinate2D]
+    var detail: TrainDetailResponse? { didSet { rebuild() } }
+    var shape: [CLLocationCoordinate2D] { didSet { rebuild() } }
+    /// Parcours mesuré (tracé réel, sinon arrêts reliés)
+    private(set) var path: RoutePath?
+
+    init(ref: String, date: Int?, stopId: String?, detail: TrainDetailResponse?, shape: [CLLocationCoordinate2D]) {
+        self.ref = ref
+        self.date = date
+        self.stopId = stopId
+        self.detail = detail
+        self.shape = shape
+        rebuild()
+    }
+
+    private mutating func rebuild() {
+        guard let d = detail else { path = nil; return }
+        let stopLine = d.stops.compactMap { s in s.lat.flatMap { la in s.lon.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } } }
+        path = RoutePath(line: shape.count >= 2 ? shape : stopLine, stops: d.stops)
+    }
+
+    /// Course roulante : véhicule à montrer (ni arrivée ni supprimée)
+    var running: Bool { detail.map { $0.progress != "arrived" && $0.progress != "cancelled" } ?? false }
 }
 
 /// Carte des arrêts (MapViewModel.kt d'Android, stop-map.tsx du site) : arrêts de la zone affichée,
@@ -22,6 +42,10 @@ final class MapModel {
     var board: DeparturesResponse?
     var boardError = false
     var trip: MapTrip?
+    /// Véhicule affiché : distance (m) le long du parcours, rattrape sa cible en douceur
+    var shown: Double?
+    /// Limite déjà parcouru / reste du tracé, redessinée chaque seconde
+    var cut: Double = 0
     var locating = false
     var geoDenied = false
     /// Région gardée : au retour sur l'onglet, même endroit
@@ -30,6 +54,7 @@ final class MapModel {
     @ObservationIgnored private var areaTask: Task<Void, Never>?
     @ObservationIgnored private var boardTask: Task<Void, Never>?
     @ObservationIgnored private var tripTask: Task<Void, Never>?
+    @ObservationIgnored private var animTask: Task<Void, Never>?
 
     /// Namur, comme le site
     static let start = CLLocationCoordinate2D(latitude: 50.4673, longitude: 4.8719)
@@ -84,6 +109,9 @@ final class MapModel {
     func openTrip(ref: String, date: Int?, stopId: String?) {
         tripTask?.cancel()
         trip = MapTrip(ref: ref, date: date, stopId: stopId, detail: CourseCache.get(CourseCache.key(ref, date, stopId)), shape: [])
+        shown = nil
+        cut = 0
+        animate()
         tripTask = Task {
             let shape = ((try? await Api.shared.trainShape(ref, date: date))?.coordinates ?? [])
                 .compactMap { c in c.count >= 2 ? CLLocationCoordinate2D(latitude: c[1], longitude: c[0]) : nil }
@@ -100,7 +128,38 @@ final class MapModel {
 
     func closeTrip() {
         tripTask?.cancel()
+        animTask?.cancel()
         trip = nil
+        shown = nil
+    }
+
+    /// Véhicule animé (comme le site) : il glisse le long du parcours vers sa position (GPS ou estimée),
+    /// rattrape sa cible en ~1,5 s et ne recule pas pour un petit écart GPS (il attend plutôt que trembler)
+    private func animate() {
+        animTask?.cancel()
+        animTask = Task {
+            var last = Date()
+            var lastCut = Date.distantPast
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                if Task.isCancelled { return }
+                let now = Date()
+                let dt = min(1, now.timeIntervalSince(last))
+                last = now
+                guard let t = trip, t.running, let path = t.path, let d = t.detail else {
+                    if shown != nil { shown = nil }
+                    continue
+                }
+                let target = path.target(d, now: now.timeIntervalSince1970)
+                var s = shown ?? target
+                if target > s || s - target > 40 { s += (target - s) * min(1, dt / 1.5) }
+                shown = s
+                if now.timeIntervalSince(lastCut) >= 1 {
+                    lastCut = now
+                    cut = s
+                }
+            }
+        }
     }
 
     /// Position de l'utilisateur, nil si refusée
@@ -112,23 +171,4 @@ final class MapModel {
         if l == nil { geoDenied = true }
         return l?.coordinate
     }
-}
-
-/// Position du véhicule : GPS de l'opérateur s'il existe, sinon estimée d'après l'horaire entre le
-/// dernier arrêt passé et le suivant (comme le site quand il n'y a pas de GPS).
-func vehicleCoordinate(_ d: TrainDetailResponse, now: Date = Date()) -> (CLLocationCoordinate2D, gps: Bool)? {
-    if let v = d.vehiclePosition { return (CLLocationCoordinate2D(latitude: v.lat, longitude: v.lon), true) }
-    let stops = d.stops
-    guard d.progress != "finished", d.progress != "cancelled",
-          let last = stops.lastIndex(where: { $0.isPassed }) else { return nil }
-    guard let next = stops[(last + 1)...].firstIndex(where: { $0.lat != nil && !$0.isSkipped }),
-          let la = stops[last].lat, let lo = stops[last].lon, let nla = stops[next].lat, let nlo = stops[next].lon else {
-        if let la = stops[last].lat, let lo = stops[last].lon { return (CLLocationCoordinate2D(latitude: la, longitude: lo), false) }
-        return nil
-    }
-    let dep = parseDate(stops[last].estimatedDeparture ?? stops[last].scheduledDeparture)
-    let arr = parseDate(stops[next].estimatedArrival ?? stops[next].scheduledArrival)
-    var f = 0.0
-    if let dep, let arr, arr > dep { f = min(1, max(0, now.timeIntervalSince(dep) / arr.timeIntervalSince(dep))) }
-    return (CLLocationCoordinate2D(latitude: la + (nla - la) * f, longitude: lo + (nlo - lo) * f), false)
 }

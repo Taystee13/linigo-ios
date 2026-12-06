@@ -43,14 +43,14 @@ struct MapScreen: View {
             UserAnnotation()
             if let trip = model.trip {
                 let color = Color(api: trip.detail?.train.line.color, fallback: C.violet)
-                let stopCoords = (trip.detail?.stops ?? []).compactMap { s -> CLLocationCoordinate2D? in
-                    guard let la = s.lat, let lo = s.lon else { return nil }
-                    return CLLocationCoordinate2D(latitude: la, longitude: lo)
-                }
-                let path = trip.shape.count >= 2 ? trip.shape : stopCoords
-                if path.count >= 2 {
-                    MapPolyline(coordinates: path).stroke(C.bg.opacity(0.6), style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
-                    MapPolyline(coordinates: path).stroke(color, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+                if let path = trip.path {
+                    // Course roulante : déjà parcouru en pâle jusqu'au véhicule, le reste en couleur
+                    let cut = trip.running ? min(model.cut, path.length) : 0
+                    MapPolyline(coordinates: path.coords).stroke(C.bg.opacity(0.6), style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
+                    if cut > 0 {
+                        MapPolyline(coordinates: path.slice(0, cut)).stroke(color.opacity(0.35), style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+                    }
+                    MapPolyline(coordinates: path.slice(cut, path.length)).stroke(color, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
                 }
                 ForEach(Array((trip.detail?.stops ?? []).enumerated()), id: \.offset) { i, s in
                     if let la = s.lat, let lo = s.lon {
@@ -64,9 +64,9 @@ struct MapScreen: View {
                         .annotationTitles(s.isSelected || i == 0 || i == (trip.detail?.stops.count ?? 0) - 1 ? .automatic : .hidden)
                     }
                 }
-                if let d = trip.detail, let v = vehicleCoordinate(d, now: now) {
-                    Annotation(d.train.line.shortName, coordinate: v.0, anchor: .center) {
-                        VehicleMarker(d: d, gps: v.gps)
+                if let d = trip.detail, let path = trip.path, let dist = model.shown {
+                    Annotation(d.train.line.shortName, coordinate: path.point(at: dist), anchor: .center) {
+                        VehicleMarker(d: d)
                     }
                     .annotationTitles(.hidden)
                 }
@@ -90,10 +90,7 @@ struct MapScreen: View {
     /// Cadre la course une seule fois, au premier tracé
     private func frameTrip() {
         guard let trip = model.trip, framedTrip != trip.ref else { return }
-        let pts = trip.shape.count >= 2 ? trip.shape : (trip.detail?.stops ?? []).compactMap { s in
-            s.lat.flatMap { la in s.lon.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } }
-        }
-        guard pts.count >= 2 else { return }
+        guard let pts = trip.path?.coords, pts.count >= 2 else { return }
         framedTrip = trip.ref
         let lats = pts.map(\.latitude), lons = pts.map(\.longitude)
         let center = CLLocationCoordinate2D(latitude: (lats.min()! + lats.max()!) / 2, longitude: (lons.min()! + lons.max()!) / 2)
@@ -222,7 +219,7 @@ struct MapScreen: View {
                 if let n = d.nextStopName {
                     Text(t("train.nextStop", ["name": n])).font(T.small).foregroundStyle(C.text2).padding(.top, 6)
                 }
-                let gps = d.vehiclePosition != nil
+                let gps = d.vehiclePosition != nil && d.vehiclePosition?.prediction == nil
                 HStack(spacing: 8) {
                     square2.fill(gps ? C.violet : C.surface2).frame(width: 10, height: 10)
                     Text(t(gps ? "map.gpsLive" : "map.estimated")).font(T.tiny).foregroundStyle(C.text2)
@@ -277,21 +274,45 @@ private struct StopPin: View {
     }
 }
 
-/// Véhicule de la course : numéro de ligne aux couleurs de la ligne, plein si la position vient du GPS
+/// Véhicule de la course (comme le site) : pastille ronde aux couleurs de la ligne avec le mode ; position
+/// GPS : bord plein, halo et ondes ; position estimée : bord en pointillés, un peu transparente
 private struct VehicleMarker: View {
     let d: TrainDetailResponse
-    let gps: Bool
 
     var body: some View {
+        let gps = d.vehiclePosition != nil && d.vehiclePosition?.prediction == nil
         let bg = Color(api: d.train.line.color, fallback: C.violet)
         let fg = Color(api: d.train.line.textColor, fallback: C.text)
-        HStack(spacing: 4) {
-            LucideIcon(name: Lucide.mode(d.train.mode), size: 14, tint: fg)
-            Text(d.train.line.shortName).font(lf(14, 700)).foregroundStyle(fg).lineLimit(1)
+        LucideIcon(name: Lucide.mode(d.train.mode), size: 20, tint: fg, stroke: 2.4)
+            .frame(width: 38, height: 38)
+            .background(bg, in: Circle())
+            .overlay(Circle().strokeBorder(C.bg, style: StrokeStyle(lineWidth: 3, dash: gps ? [] : [4, 3])))
+            .background(Circle().fill(bg.opacity(gps ? 0.33 : 0)).frame(width: 50, height: 50))
+            .overlay(alignment: .topTrailing) {
+                if gps {
+                    GpsWaves().stroke(C.violet, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                        .frame(width: 14, height: 14)
+                        .offset(x: 9, y: -9)
+                }
+            }
+            .opacity(gps ? 1 : 0.85)
+            .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
+            .accessibilityLabel(d.train.line.shortName)
+    }
+}
+
+/// Ondes du GPS (deux arcs, comme sur le site)
+private struct GpsWaves: Shape {
+    func path(in r: CGRect) -> Path {
+        let k = r.width / 24
+        var p = Path()
+        // Arc depuis le coin bas-gauche (4, 20) : rayons 7,5 et 16
+        for radius in [7.5, 16.0] {
+            var arc = Path()
+            arc.addArc(center: CGPoint(x: r.minX + 4 * k, y: r.minY + 20 * k), radius: radius * k,
+                       startAngle: .degrees(-90), endAngle: .degrees(0), clockwise: false)
+            p.addPath(arc)
         }
-        .padding(.horizontal, 7).padding(.vertical, 5)
-        .background(bg.opacity(gps ? 1 : 0.85), in: RoundedRectangle(cornerRadius: 3))
-        .overlay(RoundedRectangle(cornerRadius: 3).stroke(C.bg, lineWidth: 2))
-        .shadow(color: .black.opacity(0.35), radius: 3, y: 1)
+        return p
     }
 }

@@ -268,6 +268,13 @@ struct VehiclePosition: Codable, Hashable {
     let stopIndex: Int?
     let status: String?
     let observedAt: String?
+    /// Trajectoire estimée par l'API à partir du point GPS ([lon, lat] tous les stepSeconds)
+    let prediction: VehiclePrediction?
+}
+
+struct VehiclePrediction: Codable, Hashable {
+    let coordinates: [[Double]]
+    let stepSeconds: Double
 }
 
 /// Arrêt (ou quai) sur la carte (/v1/stops/map)
