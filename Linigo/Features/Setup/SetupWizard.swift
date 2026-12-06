@@ -527,10 +527,7 @@ private struct DoneStep: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 40)
                 .entrance(8)
-            Text(t("app.setup.doneSettings")).font(T.tiny).foregroundStyle(C.text2).multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, 20).padding(.vertical, 16)
-                .entrance(9)
+            Spacer().frame(height: 24)
         }
         .task {
             let st = await UNUserNotificationCenter.current().notificationSettings()
