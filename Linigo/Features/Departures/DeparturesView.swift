@@ -35,7 +35,9 @@ struct DeparturesView: View {
                 model.onBackground()
             }
         }
-        .onReceive(Timer.publish(every: 5, on: .main, in: .common).autoconnect()) { now = $0 }
+        .ticking(every: 5) { now = $0 }
+        // Réseau revenu : départs relus sans attendre la prochaine relecture
+        .onChange(of: NetworkStatus.shared.online) { _, ok in if ok { Task { await model.refresh() } } }
     }
 
     // MARK: Accueil
@@ -192,6 +194,7 @@ struct DeparturesView: View {
                     }
                 } label: {
                     DepartureRow(d: d, now: now, index: i)
+                        .courseZoomSource(d.train.map { courseZoomId($0.ref, $0.serviceDate, model.stopId) } ?? d.id)
                 }
                 .buttonStyle(.plain)
                 .disabled(d.train == nil)

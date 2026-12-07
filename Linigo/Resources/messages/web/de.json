@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "linigo — Fahrpläne und Abfahrten in Echtzeit in Belgien",
-    "description": "SNCB, TEC, STIB und De Lijn in einer Oberfläche: nächste Abfahrten in Echtzeit, Verspätungen, Verkehrsinfo und Barrierefreiheit."
+    "description": "SNCB, LETEC, STIB und De Lijn in einer Oberfläche: nächste Abfahrten in Echtzeit, Verspätungen, Verkehrsinfo und Barrierefreiheit."
   },
   "common": {
     "skipToContent": "Zum Inhalt springen",
@@ -62,7 +62,7 @@
   "privacyPolicy": {
     "revised": "Zuletzt aktualisiert am <date></date>",
     "controllerTitle": "Verantwortlicher",
-    "controller": "linigo ist ein persönliches Open-Source-Projekt, das Fabrice Collin im eigenen Namen betreibt. Bei Fragen zu Ihren personenbezogenen Daten schreiben Sie an <email></email>.",
+    "controller": "linigo ist ein persönliches Projekt, unabhängig von den Verkehrsunternehmen, betrieben im eigenen Namen von Fabrice Collin in Belgien. Bei Fragen zu Ihren Daten schreiben Sie an <email></email> oder nutzen Sie das <contact>Kontaktformular</contact>.",
     "processingTitle": "Daten und Verarbeitungszwecke",
     "requestsTitle": "Nutzung und Sicherheit",
     "requests": "Ihre IP-Adresse und technische Angaben zu Ihrer Anfrage, darunter die angeforderte URL und der Zeitpunkt, werden verarbeitet, um die Website bereitzustellen, Störungen zu untersuchen und den Dienst vor Missbrauch zu schützen. Grundlage ist das berechtigte Interesse am Betrieb und am Schutz der Website (Artikel 6 Absatz 1 Buchstabe f DSGVO). Von linigo gespeicherte technische Protokolle werden spätestens nach 90 Tagen gelöscht.",
@@ -73,23 +73,218 @@
     "mail": "Wenn Sie linigo eine E-Mail schreiben, werden Ihre E-Mail-Adresse, Ihre Nachricht und etwaige Anhänge zur Bearbeitung Ihrer Anfrage verwendet. Grundlage ist das berechtigte Interesse an der Beantwortung oder bei der Ausübung Ihrer Rechte eine gesetzliche Pflicht (Artikel 6 Absatz 1 Buchstaben f und c DSGVO). Nachrichten werden 90 Tage nach der letzten Nachricht gelöscht, sofern keine längere gesetzliche Aufbewahrungspflicht besteht.",
     "occupancyTitle": "Meldungen zur Auslastung",
     "occupancy": "Wenn Sie die Auslastung eines Zuges in der linigo-App melden, speichert linigo den Zug, die Haltestelle, die gewählte Stufe und den Zeitpunkt der Meldung. Die App speichert auf Ihrem Gerät eine zufällige Kennung und Ihre Wahl; der Server bewahrt von dieser Kennung nur einen Fingerabdruck (Hash mit geheimem Schlüssel) auf, damit pro Person und Abfahrt nur eine Meldung zählt. Ihre IP-Adresse dient nur der Missbrauchsbegrenzung, als Fingerabdruck im Arbeitsspeicher, der nie auf die Festplatte geschrieben wird. Meldungen werden 60 Tage aufbewahrt und dann gelöscht; sie zeigen anderen Fahrgästen die Auslastung. Bei belgischen Bahnhöfen werden Zug, Bahnhof, Datum und Stufe auch an iRail übermittelt (offenes Projekt, das einen Teil der Daten von linigo liefert), ohne Daten über Sie.",
-    "storageTitle": "Cookies und Browserspeicher",
+    "storageTitle": "Cookies und Speicherung im Browser",
     "language": "Dieses Cookie wendet Ihre Sprachwahl für die Sitzung an. Wenn Sie in den Anzeigeeinstellungen „Sprache merken“ aktivieren, wird die Auswahl ab dem Speichern 30 Tage lang aufbewahrt.",
     "theme": "Dieses Cookie wendet Ihre Wahl des hellen oder dunklen Designs für die Sitzung an. Wenn Sie in den Anzeigeeinstellungen „Design merken“ aktivieren, wird die Auswahl ab dem Speichern 30 Tage lang aufbewahrt.",
     "recent": "Diese Option ist standardmäßig ausgeschaltet. Wenn Sie sie aktivieren, speichert ein Cookie Ihre Einwilligung 30 Tage lang. Bis zu fünf von Ihnen ausgewählte Haltestellen werden lokal im Browser gespeichert. Sie können die Liste jederzeit löschen. Wenn Sie die Option ausschalten, werden die Liste und das Cookie gelöscht. Nach Ablauf wird die Liste beim nächsten Aufruf der Startseite gelöscht.",
-    "clearStorage": "Um Ihre Einwilligung zu widerrufen, deaktivieren Sie die entsprechende Option in den Anzeigeeinstellungen oder unter „Letzte Haltestellen“. Sie können auch die Websitedaten für linigo.be in Ihrem Browser löschen. linigo verwendet keine Reichweitenmessung und keine Werbetracker.",
-    "providersTitle": "Hosting und Empfänger",
-    "providers": "PulseHeberg hostet die Website auf einem Server in Paris, Frankreich. Cloudflare stellt den DNS-Dienst bereit und leitet Webanfragen an den Server weiter. Diese Dienstleister können technische Nutzungsdaten verarbeiten. Die beteiligten E-Mail-Anbieter verarbeiten Nachrichten für deren Übermittlung und Empfang.",
-    "transfers": "Das Netzwerk von Cloudflare kann Daten außerhalb des Europäischen Wirtschaftsraums verarbeiten, unter anderem in den USA. Die Vereinbarung zur Datenverarbeitung von Cloudflare beschreibt die einschlägigen Garantien, darunter den EU–US-Datenschutzrahmen und gegebenenfalls die Standardvertragsklauseln der Europäischen Kommission. Sie können per E-Mail nähere Informationen anfordern.",
-    "cloudflareAgreement": "Vereinbarung zur Datenverarbeitung von Cloudflare lesen",
+    "clearStorage": "Sie können diese Daten jederzeit in den Einstellungen Ihres Browsers löschen (Daten der Website linigo.be).",
+    "providersTitle": "Dienstleister und Empfänger",
+    "providers": [
+      {
+        "name": "PulseHeberg",
+        "role": "Hosting der Website",
+        "place": "Frankreich"
+      },
+      {
+        "name": "HostMyServers",
+        "role": "Hosting der API und der Datenbank",
+        "place": "Frankreich"
+      },
+      {
+        "name": "Cloudflare",
+        "role": "DNS und Weiterleitung der Anfragen an Website und API",
+        "place": "Vereinigte Staaten, weltweites Netz"
+      },
+      {
+        "name": "Resend",
+        "role": "Versand der E-Mails (Beta, Kontaktformular)",
+        "place": "Vereinigte Staaten"
+      },
+      {
+        "name": "komoot (Photon)",
+        "role": "Adresssuche, nur der eingegebene Text",
+        "place": "Deutschland"
+      },
+      {
+        "name": "OpenFreeMap",
+        "role": "Hintergrundkarte der Website und der Android-App",
+        "place": "Europäische Union"
+      },
+      {
+        "name": "Apple",
+        "role": "Hintergrundkarte der iPhone-App, App Store",
+        "place": "Vereinigte Staaten, Irland"
+      },
+      {
+        "name": "Google",
+        "role": "Google Play (Android-App)",
+        "place": "Vereinigte Staaten, Irland"
+      },
+      {
+        "name": "Benachrichtigungsdienste der Browser",
+        "role": "Versand der Zugbenachrichtigungen der Website",
+        "place": "Je nach Browser"
+      }
+    ],
+    "transfers": "Cloudflare, Resend, Apple und Google können bestimmte Daten außerhalb des Europäischen Wirtschaftsraums verarbeiten, insbesondere in den Vereinigten Staaten. Diese Übermittlungen sind durch den EU-US-Datenschutzrahmen und je nach Fall durch die Standardvertragsklauseln der Europäischen Kommission abgesichert. Sie können uns um nähere Angaben bitten.",
+    "cloudflareAgreement": "Auftragsverarbeitungsvertrag von Cloudflare ansehen",
     "rightsTitle": "Ihre Rechte",
-    "rights": "Unter den Voraussetzungen der DSGVO können Sie Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung oder Übertragbarkeit Ihrer Daten verlangen. Sie können einer Verarbeitung auf Grundlage berechtigter Interessen widersprechen und eine Einwilligung jederzeit widerrufen. linigo trifft keine automatisierten Entscheidungen mit rechtlicher oder vergleichbar erheblicher Wirkung für Sie.",
-    "exercise": "Zur Ausübung Ihrer Rechte schreiben Sie an <email></email>. Sie erhalten grundsätzlich innerhalb eines Monats eine Antwort. Sie können auch eine Beschwerde bei der belgischen Datenschutzbehörde einreichen.",
-    "complaint": "Beschwerde bei der belgischen Datenschutzbehörde einreichen",
+    "rights": "Unter den Bedingungen der DSGVO können Sie Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung oder Übertragbarkeit Ihrer Daten verlangen. Sie können Verarbeitungen auf Grundlage des berechtigten Interesses widersprechen und Ihre Einwilligung jederzeit widerrufen, ohne dass dies die Rechtmäßigkeit der bisherigen Verarbeitung berührt. linigo trifft keine automatisierten Entscheidungen mit rechtlicher Wirkung für Sie.",
+    "exercise": "Um Ihre Rechte auszuüben, schreiben Sie an <email></email> oder nutzen Sie das <contact>Kontaktformular</contact>. Wir antworten grundsätzlich innerhalb eines Monats. Sie können auch Beschwerde bei der Datenschutzbehörde in Belgien einreichen.",
+    "complaint": "Beschwerde bei der Datenschutzbehörde einreichen",
     "betaTitle": "Anmeldung zur Beta der App",
     "beta": "Wenn du dich für die Beta anmeldest (Seite /beta), speichern wir deine E-Mail-Adresse, deinen Vornamen (falls angegeben), deinen Telefontyp, deine bevorzugten Verkehrsnetze und deine Region. Diese Daten dienen nur dazu, dich zur Beta einzuladen und Tester auszuwählen; Rechtsgrundlage: deine Einwilligung. Sie bleiben auf unserem Server in Europa; die Bestätigungsmail wird über unseren Dienstleister Resend versendet. Sie werden am Ende der Beta gelöscht, oder früher auf einfache Anfrage (antworte auf die Mail oder schreib uns).",
     "audienceTitle": "Reichweitenmessung",
-    "audience": "Um Besucher zu zählen, berechnen wir einen anonymen Fingerabdruck aus deiner IP-Adresse und deinem Browser, gemischt mit einem geheimen Wert, der sich jeden Monat ändert. Die IP-Adresse wird nie gespeichert, es werden keine Cookies verwendet, und der Fingerabdruck kann dich weder identifizieren noch von Monat zu Monat verfolgen. Nur Tagessummen werden gespeichert, höchstens 400 Tage."
+    "audience": "Um Besucher zu zählen, berechnen wir einen anonymen Fingerabdruck aus deiner IP-Adresse und deinem Browser, gemischt mit einem geheimen Wert, der sich jeden Monat ändert. Die IP-Adresse wird nie gespeichert, es werden keine Cookies verwendet, und der Fingerabdruck kann dich weder identifizieren noch von Monat zu Monat verfolgen. Nur Tagessummen werden gespeichert, höchstens 400 Tage.",
+    "intro": "linigo zeigt die Fahrpläne und Echtzeitdaten des belgischen öffentlichen Verkehrs auf der Website linigo.be und in den linigo-Apps für iPhone und Android. Diese Seite erklärt für diese drei Dienste, welche Daten verarbeitet werden, warum, wie lange und mit wem.",
+    "summaryTitle": "Kurz gesagt",
+    "summary": [
+      "Sie brauchen kein Konto: Sie nutzen linigo, ohne Ihren Namen oder Ihre E-Mail-Adresse anzugeben.",
+      "Keine Werbung, keine Tracker, keine Statistikdienste von Dritten, und keine Daten werden verkauft oder vermietet.",
+      "Ihre Favoriten und Einstellungen bleiben auf Ihrem Gerät.",
+      "Ihr Standort wird nur verwendet, wenn Sie es erlauben, in dem Moment, in dem Sie ihn brauchen, und wird nie gespeichert.",
+      "Die Website verwendet nur Cookies, die für Ihre eigenen Einstellungen nötig sind (Sprache, Design): ein Einwilligungsbanner ist daher nicht erforderlich."
+    ],
+    "sectionsTitle": "Verarbeitete Daten, Zwecke und Speicherdauer",
+    "sections": [
+      {
+        "title": "Anfragen und Sicherheit",
+        "scope": "Website, iPhone, Android",
+        "paragraphs": [
+          "Jedes Mal, wenn die Website oder eine App Fahrpläne bei linigo abfragt, erhalten unsere Server Ihre IP-Adresse und technische Daten: die angefragte Adresse, die Uhrzeit, den Browsertyp oder die App-Version. Sie dienen dazu, zu antworten, Störungen zu analysieren und den Dienst vor Missbrauch zu schützen, insbesondere durch eine Begrenzung der Anfragen.",
+          "Die Apps senden keine Geräte-ID und keine Werbe-ID. Technische Protokolle werden spätestens nach 90 Tagen gelöscht. Rechtsgrundlage: das berechtigte Interesse, linigo zu betreiben und abzusichern (Artikel 6 Absatz 1 Buchstabe f DSGVO)."
+        ]
+      },
+      {
+        "title": "Standort",
+        "scope": "Website, iPhone, Android",
+        "paragraphs": [
+          "Ihr Standort wird nur verwendet, wenn Sie es in Ihrem Browser, unter iOS oder unter Android erlauben, und nur, wenn Sie ihn brauchen: die nächste Haltestelle finden, die Karte zentrieren oder in einer Verbindung von « Mein Standort » aus starten. Die Koordinaten werden dann an unsere Server gesendet, um nahe Haltestellen zu finden oder die Verbindung zu berechnen, und danach vergessen: Sie werden weder gespeichert noch Ihnen zugeordnet.",
+          "Auf der Website bleiben diese Koordinaten bei einer Verbindung ab Ihrem Standort in der Adresse der Seite, damit Sie zurückkehren können. Teilen Sie diesen Link besser nicht, wenn Sie Ihren Standort nicht weitergeben möchten.",
+          "Sie können die Erlaubnis jederzeit in den Einstellungen widerrufen; linigo bleibt nutzbar, indem Sie eine Haltestelle nach Namen suchen. Rechtsgrundlage: Ihre Einwilligung, erteilt über die Berechtigung des Geräts."
+        ]
+      },
+      {
+        "title": "Begleitmodus",
+        "scope": "iPhone, Android",
+        "paragraphs": [
+          "In den Apps warnt Sie der Begleitmodus, wenn Sie sich der Haltestelle nähern, an der Sie aussteigen. Während der Fahrt liest die App Ihren Standort, auch bei ausgeschaltetem Bildschirm: auf dem iPhone mit der Berechtigung « Immer », unter Android über einen Dienst, der ständig durch eine Benachrichtigung angezeigt wird.",
+          "Dieser Standort bleibt auf Ihrem Telefon: Er wird nie an linigo gesendet. Die Verfolgung endet bei Ihrer Ankunft oder sobald Sie den Begleitmodus verlassen. Die Website bietet diesen Modus nicht an."
+        ]
+      },
+      {
+        "title": "Auslastungsmeldungen",
+        "scope": "iPhone, Android",
+        "paragraphs": [
+          "Wenn Sie in den Apps die Auslastung eines Busses, einer Straßenbahn oder einer U-Bahn angeben, speichert linigo das Fahrzeug, die Haltestelle, die gewählte Stufe und die Uhrzeit der Meldung. Die App speichert eine Zufalls-ID und Ihre Auswahl; der Server behält von dieser ID nur einen Fingerabdruck (Hash mit geheimem Schlüssel), um nur eine Meldung pro Person und Abfahrt zu zählen.",
+          "Ihre IP-Adresse dient nur der Missbrauchsbegrenzung, als Fingerabdruck im Arbeitsspeicher, der nie auf die Festplatte geschrieben wird. Meldungen werden 60 Tage gespeichert und dann gelöscht; sie informieren andere Fahrgäste. Fahrzeug, Haltestelle, Datum und Stufe können mit iRail geteilt werden, einem offenen Projekt, das einen Teil der Daten von linigo liefert, ohne Daten über Sie. Rechtsgrundlage: das berechtigte Interesse, Fahrgäste zu informieren."
+        ]
+      },
+      {
+        "title": "Adresssuche",
+        "scope": "Website, iPhone, Android",
+        "paragraphs": [
+          "Wenn Sie in einer Verbindung eine Adresse eingeben, wird der eingegebene Text an unsere Server gesendet, die ihn ohne Ihre IP-Adresse an Photon weitergeben, den Adresssuchdienst von komoot (Deutschland) auf Basis von OpenStreetMap. Es wird nichts gespeichert."
+        ]
+      },
+      {
+        "title": "Karte",
+        "scope": "Website, iPhone, Android",
+        "paragraphs": [
+          "Für die Hintergrundkarte laden die Website und die Android-App diese von OpenFreeMap, die iPhone-App von Apple Karten. Wie bei jedem im Internet geladenen Bild erhalten diese Dienste Ihre IP-Adresse und den angezeigten Bereich. linigo gibt ihnen keine weiteren Daten weiter."
+        ]
+      },
+      {
+        "title": "Favoriten, Einstellungen und Benachrichtigungen",
+        "scope": "Website, iPhone, Android",
+        "paragraphs": [
+          "Ihre Lieblingshaltestellen und -verbindungen, Ihre Einstellungen (Sprache, Design, Netze) sowie in den Apps die Widgets und Live-Aktivitäten werden nur auf Ihrem Gerät gespeichert.",
+          "Die Benachrichtigungen der Apps (Annäherung an Ihre Haltestelle, Verspätungen) erzeugt das Telefon selbst: linigo nutzt keinen Push-Dienst und kennt Ihr Gerät nicht. Wenn Sie die App löschen oder die Daten von linigo.be im Browser entfernen, wird alles gelöscht."
+        ]
+      },
+      {
+        "title": "Benachrichtigungen zu einem Zug",
+        "scope": "Website",
+        "paragraphs": [
+          "Auf der Website können Sie eine Benachrichtigung bei Verspätung, Ausfall oder Gleiswechsel eines SNCB-Zuges anfordern. Ihr Browser gibt uns dann eine Zustelladresse für Benachrichtigungen, die sein Benachrichtigungsdienst bereitstellt (Google, Mozilla, Apple oder Microsoft, je nach Browser). Wir speichern sie zusammen mit dem Zug, der Haltestelle, der Sprache und dem Datum der Anfrage.",
+          "Diese Daten werden gelöscht, sobald der Zug vorbei ist oder wenn Sie die Erlaubnis für Benachrichtigungen widerrufen. Die Benachrichtigungen laufen über den Benachrichtigungsdienst Ihres Browsers. Rechtsgrundlage: Ihre Einwilligung."
+        ]
+      },
+      {
+        "title": "Kontaktformular und E-Mails",
+        "scope": "Website",
+        "paragraphs": [
+          "Wenn Sie das Kontaktformular nutzen oder uns schreiben, dienen Ihr Name (optional), Ihre E-Mail-Adresse, der Betreff und Ihre Nachricht nur dazu, Ihnen zu antworten. Das Formular leitet die Nachricht per E-Mail über unseren Dienstleister Resend weiter; auf dem Server der Website wird nichts gespeichert. Ihre IP-Adresse dient nur, im Arbeitsspeicher, zur Begrenzung der Anzahl der Nachrichten.",
+          "Der Schriftverkehr wird bis 90 Tage nach der letzten Nachricht in unserem Postfach aufbewahrt, sofern keine gesetzliche Pflicht eine längere Aufbewahrung verlangt. Rechtsgrundlage: das berechtigte Interesse, Ihnen zu antworten, oder für die Ausübung Ihrer Rechte eine rechtliche Verpflichtung (Artikel 6 Absatz 1 Buchstaben f und c DSGVO)."
+        ]
+      },
+      {
+        "title": "Beta der Apps",
+        "scope": "Website",
+        "paragraphs": [
+          "Wenn Sie sich für die Beta anmelden (Seite /beta), speichern wir Ihre E-Mail-Adresse, Ihren Vornamen, falls angegeben, Ihren Telefontyp, Ihre bevorzugten Netze und Ihre Region. Diese Daten dienen nur dazu, Sie zur Beta einzuladen und Tester auszuwählen. Sie bleiben auf unserem Server in Frankreich; die Bestätigungs-E-Mail wird von Resend versendet. Das Team erhält auf Discord eine Benachrichtigung ohne Name oder Adresse (Anmeldenummer, Telefon, Netze, Region).",
+          "Die Daten werden am Ende der Beta gelöscht, oder früher auf einfache Anfrage. Rechtsgrundlage: Ihre Einwilligung."
+        ]
+      },
+      {
+        "title": "Reichweitenmessung",
+        "scope": "Website",
+        "paragraphs": [
+          "Um Besucher zu zählen, berechnen wir einen anonymen Fingerabdruck aus Ihrer IP-Adresse und Ihrem Browser, gemischt mit einem geheimen Wert, der sich jeden Monat ändert. Die IP-Adresse wird nie gespeichert, es wird kein Cookie verwendet, und der Fingerabdruck erlaubt weder, Sie zu identifizieren, noch Sie von Monat zu Monat zu verfolgen. Nur Tagessummen werden aufbewahrt, höchstens 400 Tage."
+        ]
+      },
+      {
+        "title": "Absturzberichte",
+        "scope": "iPhone, Android",
+        "paragraphs": [
+          "Die Apps enthalten keine Statistik-, Tracking- oder Werbewerkzeuge (kein Firebase, kein Google Analytics, kein Werbe-SDK). Wenn Sie in den Einstellungen Ihres Telefons zugestimmt haben, Analysedaten mit Entwicklern zu teilen, können Apple oder Google uns anonyme Absturzberichte nach ihren eigenen Regeln übermitteln."
+        ]
+      }
+    ],
+    "storageIntro": "Die Website linigo.be verwendet nur die folgenden Elemente. Keines dient der Werbung, der Reichweitenmessung oder der Verfolgung über Websites hinweg.",
+    "cookiesTitle": "Cookies",
+    "localTitle": "Lokaler Speicher des Browsers",
+    "nameColumn": "Name",
+    "purposeColumn": "Zweck",
+    "durationColumn": "Dauer",
+    "cookies": [
+      {
+        "name": "linigo-locale",
+        "purpose": "Die von Ihnen gewählte Sprache.",
+        "duration": "Sitzung, oder 30 Tage, wenn Sie « Sprache merken » ankreuzen"
+      },
+      {
+        "name": "linigo-appearance",
+        "purpose": "Das von Ihnen gewählte helle oder dunkle Design.",
+        "duration": "Sitzung, oder 30 Tage, wenn Sie « Design merken » ankreuzen"
+      },
+      {
+        "name": "linigo_preview",
+        "purpose": "Nur für das Team: Zugang zur Website während der Tests.",
+        "duration": "30 Tage"
+      }
+    ],
+    "local": [
+      {
+        "name": "linigo.favorites.v1",
+        "purpose": "Ihre Lieblingshaltestellen und -verbindungen.",
+        "duration": "Bis Sie sie entfernen"
+      },
+      {
+        "name": "linigo.follows.v1",
+        "purpose": "Züge, für die Sie eine Benachrichtigung angefordert haben.",
+        "duration": "Bis der Zug vorbei ist"
+      },
+      {
+        "name": "linigo.map.view, linigo.journey.last",
+        "purpose": "Letzte Kartenansicht und letzte Verbindungssuche.",
+        "duration": "Schließen des Tabs"
+      }
+    ],
+    "noBanner": "Diese Elemente sind für Funktionen, die Sie selbst anfordern, unbedingt erforderlich: Sie benötigen keine Einwilligung (Artikel 5 Absatz 3 der Datenschutzrichtlinie für elektronische Kommunikation). Deshalb zeigt die Website kein Cookie-Banner. Sollte linigo jemals Cookies zur Reichweitenmessung oder Werbung verwenden, würde vorher Ihre Einwilligung eingeholt.",
+    "providersIntro": "linigo verkauft oder vermietet keine Daten. Nur die folgenden Dienstleister können Daten erhalten, für den beschriebenen Dienst:",
+    "changesTitle": "Änderungen",
+    "changes": "Diese Seite wird aktualisiert, wenn sich unsere Verarbeitungen ändern; das Datum oben gibt die letzte Fassung an."
   },
   "serviceStatus": {
     "schedules": "SNCB-Fahrpläne",
@@ -140,7 +335,8 @@
     "recent": "Letzte Haltestellen",
     "noRecent": "Noch keine letzten Haltestellen.",
     "noResult": "Kein Bahnhof gefunden.",
-    "allNetworksTag": "Alle Netze"
+    "allNetworksTag": "Alle Netze",
+    "choose": "Haltestelle wählen"
   },
   "stopServices": {
     "title": "Services vor Ort",
@@ -171,7 +367,38 @@
     "inductionLoop": "Induktionsschleife (für Hörgeschädigte)",
     "stopAccessible": "Barrierefreie Haltestelle",
     "ticketOfficeToday": "Schalter · heute {hours}",
-    "ticketOfficeClosed": "Schalter (heute geschlossen)"
+    "ticketOfficeClosed": "Schalter (heute geschlossen)",
+    "titleAt": "Services vor Ort in {name}",
+    "short": {
+      "ticketOffice": "Schalter",
+      "open": "Geöffnet",
+      "closed": "Geschlossen",
+      "closedToday": "Heute geschlossen",
+      "machines24": "Automaten rund um die Uhr",
+      "machinesAvailable": "Fahrkartenautomaten verfügbar",
+      "pmrTitle": "Barrierefreiheit",
+      "details": "Details anzeigen",
+      "hide": "Details ausblenden",
+      "platformHigh": "hohe Bahnsteige",
+      "platformMid": "teilerhöhte Bahnsteige",
+      "platformLow": "niedrige Bahnsteige",
+      "elevator": "Aufzüge",
+      "assistance": "Hilfe",
+      "ramp": "Einstiegsrampe",
+      "disabledParking": "Behindertenparkplätze",
+      "inductionLoop": "Induktionsschleife",
+      "escalator": "Rolltreppen",
+      "toilets": "Toiletten",
+      "elevatorShort": "Aufzüge",
+      "cash": "Geldautomat",
+      "parking": "Parkplatz",
+      "bikeParking": "Fahrräder",
+      "blueBike": "Blue-bike",
+      "taxi": "Taxis",
+      "luggageLockers": "Schließfächer",
+      "shops": "Geschäfte",
+      "escalatorShort": "Rolltreppen"
+    }
   },
   "departures": {
     "title": "Nächste Abfahrten",
@@ -236,14 +463,16 @@
     "showLess": "Weniger anzeigen"
   },
   "lines": {
-    "title": "Linien an diesem Bahnhof"
+    "title": "Linien an diesem Bahnhof",
+    "showMore": "{count, plural, one {# weitere Linie anzeigen} other {# weitere Linien anzeigen}}",
+    "showLess": "Weniger Linien anzeigen"
   },
   "pages": {
-    "routesText": "Routenplanung über alle belgischen Netze (SNCB, TEC, STIB, De Lijn) und die internationalen Züge.",
+    "routesText": "Routenplanung über alle belgischen Netze (SNCB, LETEC, STIB, De Lijn) und die internationalen Züge.",
     "accountText": "Bald: Lieblingshaltestellen auf all Ihren Geräten und persönliche Benachrichtigungen.",
     "accessibilityText": "linigo strebt WCAG 2.2 Stufe AA an: hohe Kontraste, Tastaturnavigation, Verspätungen immer als Text.",
-    "sourcesText": "Fahrpläne und Echtzeitdaten stammen aus den offenen Daten der SNCB (Lizenz CC BY 4.0), des TEC, der STIB-MIVB und von De Lijn, bereitgestellt von Belgian Mobility Company, ergänzt durch iRail (Zugzusammensetzung, erwartete Auslastung) und MobilityTwin.brussels (ULB) für die Verfolgung der STIB-Fahrzeuge.",
-    "privacyText": "Wenn Sie die Standortbestimmung erlauben, sucht linigo beim Öffnen der Startseite oder beim Tippen auf „In meiner Nähe“ nach der nächstgelegenen Haltestelle. Ihre Koordinaten und zuletzt verwendeten Haltestellen bleiben auf Ihrem Gerät."
+    "sourcesText": "Fahrpläne und Echtzeitdaten stammen aus den offenen Daten der SNCB (Lizenz CC BY 4.0), von LETEC, der STIB-MIVB und von De Lijn, bereitgestellt von Belgian Mobility Company, ergänzt durch iRail (Zugzusammensetzung, erwartete Auslastung) und MobilityTwin.brussels (ULB) für die Verfolgung der STIB-Fahrzeuge.",
+    "privacyText": "Wenn Sie die Standortbestimmung erlauben, sucht linigo beim Öffnen der Startseite oder beim Tippen auf die Standort-Schaltfläche im Suchfeld nach der nächstgelegenen Haltestelle. Ihre Koordinaten bleiben auf Ihrem Gerät."
   },
   "dev": {
     "title": "Offene API von linigo",
@@ -292,7 +521,7 @@
     "vehicleNumber": "Fahrzeug Nr. {number}",
     "vehicleShort": "Nr. {number}",
     "probableVehicle": "Voraussichtliches Fahrzeug",
-    "probableVehicleHint": "TEC nennt das Fahrzeug erst bei der Abfahrt: Dies ist das Fahrzeug, das diese Linie zu dieser Uhrzeit meistens bedient.",
+    "probableVehicleHint": "LETEC nennt das Fahrzeug erst bei der Abfahrt: Dies ist das Fahrzeug, das diese Linie zu dieser Uhrzeit meistens bedient.",
     "busSingle": "Solo",
     "busArticulated": "Gelenk",
     "busBiArticulated": "Doppelgelenk"
@@ -357,14 +586,16 @@
     "cancelledTrip": "Fahrt fällt aus",
     "cancelledTripSub": "Diese Fahrt findet nicht statt",
     "lineTitle": "Linie {line} nach {destination}",
-    "liveTime": "Echtzeit-Uhrzeit"
+    "liveTime": "Echtzeit-Uhrzeit",
+    "siblings": "Abfahrten",
+    "siblingAt": "Abfahrt um {time} am {date}"
   },
   "appDownload": {
     "soon": "Bald verfügbar",
     "titleStart": "Alle Ihre Wege,",
     "titleHighlight": "in Ihrer Tasche.",
     "text": "Die linigo-App kommt für iPhone und Android. Alle Fahrpläne, Ihre Fahrten in Echtzeit mit Ihrem Reisebegleiter und alle Verkehrsinfos, an einem Ort.",
-    "b1": "SNCB, TEC, STIB und De Lijn in einer App",
+    "b1": "SNCB, LETEC, STIB und De Lijn in einer App",
     "b2": "Fahrpläne und Abfahrten in Echtzeit, in allen Netzen",
     "b3": "Ein Reisebegleiter, der Sie unterwegs informiert",
     "appStoreTop": "Bald im",
@@ -389,8 +620,8 @@
     "realtimeScope": "Neue Versionen der Datenfeeds mit Zeitstempel, die Linigo empfangen hat.",
     "feeds": {
       "sncbTrips": "SNCB-Fahrplandaten",
-      "tecTrips": "TEC-Fahrplandaten",
-      "tecPositions": "TEC-Positionen"
+      "tecTrips": "LETEC-Fahrplandaten",
+      "tecPositions": "LETEC-Positionen"
     },
     "vehicleModes": {
       "bus": "Busse im Einsatz",
@@ -406,7 +637,7 @@
     "sncbScope": "Fahrten aus den jüngsten Echtzeit-Fahrplandaten der SNCB, ausgenommen ausgefallene Fahrten.",
     "tecVehicles": "Fahrzeuge mit Positionsmeldung",
     "tecStops": "Haltestellen im Fahrplan",
-    "tecRegions": "Fahrzeuge nach TEC-Region",
+    "tecRegions": "Fahrzeuge nach LETEC-Region",
     "unknownRegion": "Unbekannte Region",
     "loading": "Wird geladen…",
     "unavailable": "Nicht verfügbar",
@@ -415,7 +646,7 @@
   "operators": {
     "titleStart": "Ein Reflex,",
     "titleHighlight": "alle Netze.",
-    "text": "linigo bringt alle Verkehrsunternehmen Belgiens an einem Ort zusammen: SNCB, TEC, STIB, De Lijn sowie die internationalen Züge von Eurostar, SNCF, DB, NS und European Sleeper.",
+    "text": "linigo bringt alle Verkehrsunternehmen Belgiens an einem Ort zusammen: SNCB, LETEC, STIB, De Lijn sowie die internationalen Züge von Eurostar, SNCF, DB, NS und European Sleeper.",
     "live": "Verfügbar",
     "soon": "Bald"
   },
@@ -462,7 +693,7 @@
     "planBOpen": "Fahrtabschnitte ansehen",
     "planBError": "Eine Suche nach Alternativen ist fehlgeschlagen. Versuche es gleich noch einmal.",
     "planBNone": "Für diesen Umstieg wurde keine Alternative gefunden.",
-    "intro": "Züge der SNCB, Eurostar, TGV, ICE und Nachtzüge, Busse, Trams und Metros von TEC, STIB und De Lijn: eine Route für ganz Belgien.",
+    "intro": "Züge der SNCB, Eurostar, TGV, ICE und Nachtzüge, Busse, Trams und Metros von LETEC, STIB und De Lijn: eine Route für ganz Belgien.",
     "from": "Abfahrt",
     "to": "Ankunft",
     "fromPlaceholder": "Haltestelle, Bahnhof oder Startadresse",
@@ -509,9 +740,9 @@
     "companion": "Begleitmodus"
   },
   "favorites": {
-    "stops": "Meine Bahnhöfe",
-    "addStop": "{name} zu meinen Bahnhöfen hinzufügen",
-    "removeStop": "{name} aus meinen Bahnhöfen entfernen"
+    "stops": "Meine Favoriten",
+    "addStop": "{name} zu meinen Favoriten hinzufügen",
+    "removeStop": "{name} aus meinen Favoriten entfernen"
   },
   "occupancy": {
     "title": "Auslastung",
@@ -610,7 +841,7 @@
     "allStops": "Bahnhöfe und Haltestellen",
     "indexTitle": "Fahrpläne der Bahnhöfe und Haltestellen in Belgien",
     "indexIntro": "Alle SNCB-Bahnhöfe und großen Knotenpunkte mit ihren nächsten Abfahrten in Echtzeit. Für eine Bus-, Tram- oder Metrohaltestelle nutze die Suche.",
-    "indexMeta": "Echtzeit-Fahrpläne aller SNCB-Bahnhöfe und der Haltestellen von TEC, STIB und De Lijn in Belgien."
+    "indexMeta": "Echtzeit-Fahrpläne aller SNCB-Bahnhöfe und der Haltestellen von LETEC, STIB und De Lijn in Belgien."
   },
   "seoLine": {
     "title": "{name}: Haltestellen, Linienverlauf und Echtzeit-Fahrplan",
@@ -620,8 +851,8 @@
     "direction": "Richtung {headsign}",
     "allLines": "Linien",
     "indexTitle": "Bus-, Tram- und Metrolinien in Belgien",
-    "indexIntro": "Alle Linien von TEC, STIB und De Lijn mit ihren Haltestellen und Echtzeit-Fahrplänen.",
-    "indexMeta": "Alle Bus-, Tram- und Metrolinien von TEC, STIB und De Lijn: Haltestellen und Echtzeit-Fahrpläne.",
+    "indexIntro": "Alle Linien von LETEC, STIB und De Lijn mit ihren Haltestellen und Echtzeit-Fahrplänen.",
+    "indexMeta": "Alle Bus-, Tram- und Metrolinien von LETEC, STIB und De Lijn: Haltestellen und Echtzeit-Fahrpläne.",
     "mode": {
       "bus": "Bus",
       "tram": "Tram",
@@ -630,11 +861,11 @@
     }
   },
   "seoTrip": {
-    "title": "Zug {from} → {to}: Fahrplan, Fahrzeit und nächste Abfahrten",
+    "title": "SNCB-Zug {from} → {to}: Fahrplan und nächste Abfahrten",
     "description": "Zug von {from} nach {to}: nächste Abfahrten in Echtzeit, Fahrzeit, Umstiege und Verspätungen, auf linigo.",
     "h1": "Zug {from} → {to}",
-    "introDirect": "Der schnellste Zug von {from} nach {to} braucht {minutes} Min., ohne Umstieg. Hier die nächsten Abfahrten in Echtzeit.",
-    "introTransfer": "Die schnellste Verbindung von {from} nach {to} dauert {minutes} Min., mit Umstieg. Hier die nächsten Abfahrten in Echtzeit.",
+    "introDirect": "Unter den unten aufgeführten nächsten Abfahrten von {from} nach {to} dauert die kürzeste Verbindung {minutes} Min. ohne Umstieg.",
+    "introTransfer": "Unter den unten aufgeführten nächsten Abfahrten von {from} nach {to} dauert die kürzeste Verbindung {minutes} Min. mit {count, plural, one {# Umstieg} other {# Umstiegen}}.",
     "introNone": "Zugverbindungen von {from} nach {to}: plane deine Route mit dem Echtzeit-Fahrplan.",
     "next": "Nächste Abfahrten",
     "duration": "{minutes} Min.",
@@ -683,7 +914,7 @@
   },
   "map": {
     "title": "Haltestellenkarte",
-    "description": "Karte aller Bus-, Tram- und Metrohaltestellen und Bahnhöfe in Belgien (TEC, STIB, De Lijn, SNCB): Tippen Sie auf eine Haltestelle für die nächsten Abfahrten in Echtzeit.",
+    "description": "Karte aller Bus-, Tram- und Metrohaltestellen und Bahnhöfe in Belgien (LETEC, STIB, De Lijn, SNCB): Tippen Sie auf eine Haltestelle für die nächsten Abfahrten in Echtzeit.",
     "zoomIn": "Zoomen Sie hinein, um die Haltestellen zu sehen",
     "aroundMe": "Mein Standort",
     "locating": "Ortung…",
@@ -701,5 +932,29 @@
     "tripDetails": "Fahrtdetails",
     "heading": "Karte",
     "hint": "Tippen Sie auf eine Haltestelle auf der Karte, um die nächsten Abfahrten zu sehen."
+  },
+  "contactForm": {
+    "name": "Name",
+    "optional": "(optional)",
+    "email": "E-Mail-Adresse",
+    "topic": "Betreff",
+    "message": "Nachricht",
+    "topics": {
+      "question": "Frage",
+      "bug": "Problem mit der Website oder einer App",
+      "data": "Falscher Fahrplan oder falsche Daten",
+      "privacy": "Personenbezogene Daten",
+      "partnership": "Presse oder Partnerschaft",
+      "other": "Sonstiges"
+    },
+    "notice": "Ihr Name, Ihre Adresse und Ihre Nachricht werden nur verwendet, um Ihnen zu antworten. Sie werden per E-Mail weitergeleitet und nicht auf unserem Server gespeichert. Siehe <link>Datenschutzerklärung</link>.",
+    "send": "Nachricht senden",
+    "sending": "Wird gesendet…",
+    "sentTitle": "Nachricht gesendet",
+    "sent": "Danke! Wir antworten an die angegebene Adresse, in der Regel innerhalb weniger Tage.",
+    "invalid": "Prüfen Sie Ihre E-Mail-Adresse und schreiben Sie eine Nachricht mit mindestens 10 Zeichen.",
+    "rate": "Zu viele Nachrichten von dieser Verbindung. Versuchen Sie es in einer Stunde erneut oder schreiben Sie an {email}.",
+    "unavailable": "Die Nachricht konnte nicht gesendet werden. Versuchen Sie es später erneut oder schreiben Sie direkt an {email}.",
+    "direct": "Lieber Ihr eigenes E-Mail-Programm? Schreiben Sie an"
   }
 }

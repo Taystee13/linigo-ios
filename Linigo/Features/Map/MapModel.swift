@@ -1,5 +1,7 @@
 import Foundation
 import MapKit
+import SwiftUI
+import UIKit
 import Observation
 
 /// Course ouverte sur la carte : tracé, arrêts, véhicule
@@ -72,6 +74,9 @@ final class MapModel {
     @ObservationIgnored private var boardTask: Task<Void, Never>?
     @ObservationIgnored private var tripTask: Task<Void, Never>?
     @ObservationIgnored private var animTask: Task<Void, Never>?
+    @ObservationIgnored private var liveTask: Task<Void, Never>?
+    /// Dernière nouvelle de la course ouverte (flux ou relecture)
+    @ObservationIgnored private var tripUpdate = Date.distantPast
 
     /// Namur, comme le site
     static let start = CLLocationCoordinate2D(latitude: 50.4673, longitude: 4.8719)
@@ -132,20 +137,36 @@ final class MapModel {
         }
     }
 
-    /// Ouvre la course sur la carte : tracé, arrêts, véhicule (relu toutes les 20 s)
+    /// Ouvre la course sur la carte : tracé, arrêts, véhicule. Mises à jour poussées par le flux continu
+    /// (comme la page d'une course) ; relecture de secours si le flux se tait plus de 70 s
     func openTrip(ref: String, date: Int?, stopId: String?) {
         tripTask?.cancel()
+        liveTask?.cancel()
         trip = MapTrip(ref: ref, date: date, stopId: stopId, detail: CourseCache.get(CourseCache.key(ref, date, stopId)), shape: [])
         shown = nil
         cut = 0
+        tripUpdate = .distantPast
         animate()
+        let key = CourseCache.key(ref, date, stopId)
+        let stream = [ref, date.map(String.init) ?? "", stopId ?? ""].joined(separator: "~").trimmingCharacters(in: CharacterSet(charactersIn: "~"))
+        liveTask = Task {
+            for await ev in Api.shared.live([("trains", stream)]) {
+                if Task.isCancelled { break }
+                guard ev.type == "train", let d = try? Api.shared.decoder.decode(TrainDetailResponse.self, from: ev.data),
+                      trip?.ref == ref else { continue }
+                tripUpdate = Date()
+                CourseCache.put(key, d)
+                trip?.detail = d
+            }
+        }
         tripTask = Task {
             let shape = ((try? await Api.shared.trainShape(ref, date: date))?.coordinates ?? [])
                 .compactMap { c in c.count >= 2 ? CLLocationCoordinate2D(latitude: c[1], longitude: c[0]) : nil }
             if Task.isCancelled { return }
             trip?.shape = shape
             while !Task.isCancelled {
-                if let d = try? await Api.shared.train(ref, date: date, stop: stopId), !Task.isCancelled {
+                if -tripUpdate.timeIntervalSinceNow > 70, let d = try? await Api.shared.train(ref, date: date, stop: stopId), !Task.isCancelled {
+                    tripUpdate = Date()
                     trip?.detail = d
                 }
                 try? await Task.sleep(nanoseconds: 20_000_000_000)
@@ -155,6 +176,7 @@ final class MapModel {
 
     func closeTrip() {
         tripTask?.cancel()
+        liveTask?.cancel()
         animTask?.cancel()
         trip = nil
         shown = nil
@@ -180,7 +202,13 @@ final class MapModel {
                 let target = path.target(d, now: now.timeIntervalSince1970)
                 var s = shown ?? target
                 if target > s || s - target > 40 { s += (target - s) * min(1, dt / 1.5) }
-                shown = s
+                // Chaque pas est animé sur sa durée : la carte fait glisser le véhicule entre deux pas
+                // au lieu de le faire sauter (pas d'animation avec Réduire les animations)
+                if shown == nil || UIAccessibility.isReduceMotionEnabled {
+                    shown = s
+                } else {
+                    withAnimation(.linear(duration: 0.1)) { shown = s }
+                }
                 if now.timeIntervalSince(lastCut) >= 1 {
                     lastCut = now
                     cut = s

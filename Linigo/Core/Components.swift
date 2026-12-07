@@ -33,6 +33,7 @@ struct ModeIcon: View {
 struct LiveIcon: View {
     var size: CGFloat = 14
     @State private var on = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Canvas { ctx, sz in
@@ -58,6 +59,8 @@ struct LiveIcon: View {
         }
         .frame(width: size, height: size)
         .onAppear {
+            // Réduire les animations : ondes fixes
+            guard !reduceMotion else { on = true; return }
             withAnimation(.linear(duration: 0.9).repeatForever(autoreverses: true)) { on = true }
         }
         .accessibilityLabel(t("departures.liveTime"))
@@ -342,11 +345,13 @@ struct YellowPanel<Content: View>: View {
 
 /// Chargement des départs : lignes grises qui pulsent.
 struct DepartureSkeleton: View {
+    var rows = 6
     @State private var dim = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 0) {
-            ForEach(0..<6, id: \.self) { i in
+            ForEach(0..<rows, id: \.self) { i in
                 HStack(spacing: 10) {
                     RoundedRectangle(cornerRadius: 2).fill(C.surface2).frame(width: 22, height: 22)
                     RoundedRectangle(cornerRadius: 2).fill(C.surface2).frame(width: 52, height: 30)
@@ -362,7 +367,12 @@ struct DepartureSkeleton: View {
             }
         }
         .opacity(dim ? 0.5 : 1)
-        .onAppear { withAnimation(.easeInOut(duration: 0.9).repeatForever()) { dim = true } }
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 0.9).repeatForever()) { dim = true }
+        }
+        .accessibilityElement()
+        .accessibilityLabel(t("map.loading"))
     }
 }
 
@@ -566,6 +576,24 @@ struct AlertsGroup: View {
         case "severe": return 0
         case "warning": return 1
         default: return 2
+        }
+    }
+}
+
+/* ── Horloge des écrans ───────────────────────────────────────────────────── */
+
+extension View {
+    /// Horloge de l'écran (comptes à rebours, véhicule) : `tick` toutes les `seconds`, seulement tant que l'écran
+    /// est affiché. La tâche s'arrête d'elle-même quand il disparaît (autre onglet, page ouverte par-dessus) et
+    /// repart avec l'heure juste à son retour : pas de redessins inutiles en arrière-plan.
+    func ticking(every seconds: Double, _ tick: @escaping (Date) -> Void) -> some View {
+        task {
+            await MainActor.run { tick(Date()) }
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+                if Task.isCancelled { return }
+                await MainActor.run { tick(Date()) }
+            }
         }
     }
 }

@@ -55,10 +55,26 @@ struct DepartureRow: View {
         .opacity(cancelled ? 0.75 : 1)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel([
+        .accessibilityLabel(spoken)
+        .accessibilityHint(d.train != nil ? t("departures.openTrain") : "")
+    }
+
+    /// Une phrase pour VoiceOver : « TEC, ligne 12, vers Namur, dans 4 min, départ prévu 16:21, quai A, +2 min de retard »
+    private var spoken: String {
+        let iso = d.estimatedTime ?? d.scheduledTime
+        let min = minutesUntil(iso, now: now)
+        let when: String
+        if d.st == Status.cancelled { when = "" }
+        else if min <= 0 { when = t("departures.atPlatform") }
+        else if min < 60 { when = "\(t("departures.srIn")) \(min) \(t("departures.min"))" }
+        else { when = "" }
+        var platform = shortPlatform(d) ?? ""
+        if d.platformChanged == true, !platform.isEmpty { platform = "\(t("departures.platformChanged")), \(platform)" }
+        return [
             t("departures.srLine", ["operator": operatorName(d.operator_)]) + " " + d.line.shortName,
-            d.headsign, formatTime(d.estimatedTime ?? d.scheduledTime), shortPlatform(d) ?? "", statusText(d),
-        ].filter { !$0.isEmpty }.joined(separator: ", "))
+            "\(t("departures.srTo")) \(d.headsign)", when,
+            "\(t("departures.srDeparture")) \(formatTime(iso))", platform, statusText(d),
+        ].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     /// Heure et quai ; en retard, l'heure réelle en orange avec l'écart (« 16:21 (+2) »)
@@ -74,7 +90,7 @@ struct DepartureRow: View {
         if let p = shortPlatform(d) {
             head = head + Text(" · ").foregroundColor(C.text2)
             if d.platformChanged == true {
-                head = head + Text(" ⇄ \(p) ").foregroundColor(C.yellow).font(lf(14, 700))
+                head = head + Text(" ⇄ \(p) ").foregroundColor(C.yellowText).font(lf(14, 700))
             } else {
                 head = head + Text(p).foregroundColor(C.text2)
             }

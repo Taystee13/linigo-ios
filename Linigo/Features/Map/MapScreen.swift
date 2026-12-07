@@ -27,7 +27,7 @@ struct MapScreen: View {
         // Panneau moyen dès qu'un arrêt ou une course s'ouvre, réduit à son titre sinon (comme le site)
         .onChange(of: model.selected?.key) { _, _ in resize(model.selected != nil || model.trip != nil ? 1 : 0) }
         .onChange(of: model.trip?.ref) { _, _ in resize(model.selected != nil || model.trip != nil ? 1 : 0) }
-        .onReceive(Timer.publish(every: 5, on: .main, in: .common).autoconnect()) { now = $0 }
+        .ticking(every: 5) { now = $0 }
         .occupancyPopup()
     }
 
@@ -82,6 +82,8 @@ struct MapScreen: View {
                     Annotation(p.name, coordinate: CLLocationCoordinate2D(latitude: p.lat, longitude: p.lon), anchor: .center) {
                         StopPin(p: p, selected: model.selected?.key == p.key)
                             .onTapGesture { withAnimation(.easeOut(duration: 0.2)) { model.select(p) } }
+                            .accessibilityAction { model.select(p) }
+                            .accessibilityHint(t("common.seeDepartures"))
                     }
                     .annotationTitles(.hidden)
                 }
@@ -279,7 +281,8 @@ struct MapScreen: View {
                     }
                 }
             } else {
-                StateMessage(text: t("map.loading"))
+                // Chargement : lignes grises à la place des départs, comme sur l'accueil
+                DepartureSkeleton(rows: 4).padding(.horizontal, 12).padding(.top, 8)
             }
             if let s = model.selected {
                 PanelLink(title: t("map.allDepartures")) { Router.shared.push(.stop(id: s.id, name: s.name)) }
@@ -329,7 +332,7 @@ struct MapScreen: View {
                     }
                 }
             } else {
-                StateMessage(text: t("map.loading"))
+                DepartureSkeleton(rows: 5).padding(.horizontal, 12).padding(.top, 4)
             }
         }
         .padding(.bottom, 8)

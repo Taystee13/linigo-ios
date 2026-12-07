@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "linigo — Horaires et départs en temps réel en Belgique",
-    "description": "TEC, SNCB, STIB et De Lijn réunis dans une seule interface : prochains départs en temps réel, retards, info trafic et accessibilité."
+    "description": "LETEC, SNCB, STIB et De Lijn réunis dans une seule interface : prochains départs en temps réel, retards, info trafic et accessibilité."
   },
   "common": {
     "skipToContent": "Aller au contenu",
@@ -62,7 +62,7 @@
   "privacyPolicy": {
     "revised": "Dernière mise à jour le <date></date>",
     "controllerTitle": "Responsable du traitement",
-    "controller": "linigo est un projet personnel et open source exploité en nom propre par Fabrice Collin. Pour toute question concernant vos données personnelles, écrivez à <email></email>.",
+    "controller": "linigo est un projet personnel et indépendant des opérateurs de transport, exploité en nom propre par Fabrice Collin, en Belgique. Pour toute question sur vos données, écrivez à <email></email> ou utilisez le <contact>formulaire de contact</contact>.",
     "processingTitle": "Données utilisées et finalités",
     "requestsTitle": "Navigation et sécurité",
     "requests": "Votre adresse IP et les données techniques de votre requête, dont l’URL demandée et l’heure de la requête, sont traitées pour afficher le site, diagnostiquer les incidents et protéger le service contre les abus. Ces traitements reposent sur l’intérêt légitime de faire fonctionner et de sécuriser le site (article 6, paragraphe 1, point f du RGPD). Les journaux techniques conservés par linigo sont supprimés au plus tard après 90 jours.",
@@ -77,19 +77,214 @@
     "language": "Ce cookie applique la langue que vous choisissez pendant la session. Si vous cochez « Mémoriser la langue » dans les préférences d’affichage, le choix est conservé pendant 30 jours à compter de son enregistrement.",
     "theme": "Ce cookie applique le thème clair ou sombre que vous choisissez pendant la session. Si vous cochez « Mémoriser le thème » dans les préférences d’affichage, le choix est conservé pendant 30 jours à compter de son enregistrement.",
     "recent": "Cette option est désactivée par défaut. Si vous l’activez, un cookie conserve votre accord pendant 30 jours. Jusqu’à cinq arrêts que vous sélectionnez sont enregistrés dans le stockage local du navigateur. Vous pouvez effacer la liste à tout moment. Si vous désactivez l’option, la liste et le cookie sont supprimés. Après expiration, la liste est effacée à la prochaine visite de l’accueil.",
-    "clearStorage": "Pour retirer votre accord, décochez l’option correspondante dans les préférences d’affichage ou dans « Arrêts récents ». Vous pouvez aussi effacer les données de linigo.be dans votre navigateur. linigo n’utilise pas d’outil de mesure d’audience ni de traceurs publicitaires.",
-    "providersTitle": "Hébergement et destinataires",
-    "providers": "Le site est hébergé par PulseHeberg sur un serveur à Paris, en France. Cloudflare fournit le DNS et relaie les requêtes web vers le serveur. Les données techniques de navigation peuvent donc être traitées par ces prestataires. Les messages que vous envoyez passent par les prestataires de messagerie qui assurent leur transmission et leur réception.",
-    "transfers": "Le réseau de Cloudflare peut traiter certaines données en dehors de l’Espace économique européen, notamment aux États-Unis. Son accord de traitement décrit les garanties applicables, dont le cadre de protection des données UE–États-Unis et, selon le cas, les clauses contractuelles types de la Commission européenne. Vous pouvez demander des précisions par e-mail.",
+    "clearStorage": "Vous pouvez effacer ces données à tout moment dans les réglages de votre navigateur (données du site linigo.be).",
+    "providersTitle": "Prestataires et destinataires",
+    "providers": [
+      {
+        "name": "PulseHeberg",
+        "role": "Hébergement du site",
+        "place": "France"
+      },
+      {
+        "name": "HostMyServers",
+        "role": "Hébergement de l’API et de la base de données",
+        "place": "France"
+      },
+      {
+        "name": "Cloudflare",
+        "role": "DNS et relais des requêtes vers le site et l’API",
+        "place": "États-Unis, réseau mondial"
+      },
+      {
+        "name": "Resend",
+        "role": "Envoi des e-mails (bêta, formulaire de contact)",
+        "place": "États-Unis"
+      },
+      {
+        "name": "komoot (Photon)",
+        "role": "Recherche d’adresses, texte saisi seulement",
+        "place": "Allemagne"
+      },
+      {
+        "name": "OpenFreeMap",
+        "role": "Fond de carte du site et de l’application Android",
+        "place": "Union européenne"
+      },
+      {
+        "name": "Apple",
+        "role": "Fond de carte de l’application iPhone, App Store",
+        "place": "États-Unis, Irlande"
+      },
+      {
+        "name": "Google",
+        "role": "Google Play (application Android)",
+        "place": "États-Unis, Irlande"
+      },
+      {
+        "name": "Services de notifications des navigateurs",
+        "role": "Envoi des alertes de train du site",
+        "place": "Selon votre navigateur"
+      }
+    ],
+    "transfers": "Cloudflare, Resend, Apple et Google peuvent traiter certaines données en dehors de l’Espace économique européen, notamment aux États-Unis. Ces transferts sont encadrés par le cadre de protection des données UE–États-Unis et, selon le cas, par les clauses contractuelles types de la Commission européenne. Vous pouvez nous demander des précisions.",
     "cloudflareAgreement": "Consulter l’accord de traitement de Cloudflare",
     "rightsTitle": "Vos droits",
-    "rights": "Selon les conditions prévues par le RGPD, vous pouvez demander l’accès à vos données, leur rectification, leur effacement, la limitation de leur traitement ou leur portabilité. Vous pouvez vous opposer aux traitements fondés sur l’intérêt légitime et retirer votre consentement à tout moment. linigo ne prend pas de décision automatisée ayant des effets juridiques ou des effets significatifs comparables à votre égard.",
-    "exercise": "Pour exercer vos droits, écrivez à <email></email>. Une réponse est apportée en principe sous un mois. Vous pouvez également déposer une réclamation auprès de l’Autorité de protection des données en Belgique.",
+    "rights": "Selon les conditions prévues par le RGPD, vous pouvez demander l’accès à vos données, leur rectification, leur effacement, la limitation de leur traitement ou leur portabilité. Vous pouvez vous opposer aux traitements fondés sur l’intérêt légitime et retirer votre consentement à tout moment, sans que cela remette en cause ce qui a été fait avant. linigo ne prend aucune décision automatisée ayant des effets juridiques à votre égard.",
+    "exercise": "Pour exercer vos droits, écrivez à <email></email> ou utilisez le <contact>formulaire de contact</contact>. Nous répondons en principe sous un mois. Vous pouvez aussi introduire une réclamation auprès de l’Autorité de protection des données, en Belgique.",
     "complaint": "Introduire une réclamation auprès de l’Autorité de protection des données",
     "betaTitle": "Inscription à la bêta de l’application",
     "beta": "Si vous vous inscrivez à la bêta (page /beta), nous gardons votre adresse e-mail, votre prénom si vous le donnez, votre type de téléphone, vos réseaux préférés et votre région. Ces données servent uniquement à vous inviter à la bêta et à choisir les testeurs ; base légale : votre consentement. Elles restent sur notre serveur en Europe ; le mail de confirmation est envoyé par notre prestataire Resend. Elles sont supprimées à la fin de la bêta, ou plus tôt sur simple demande (répondez au mail ou écrivez-nous).",
     "audienceTitle": "Mesure d’audience",
-    "audience": "Pour compter les visiteurs, nous calculons une empreinte anonyme à partir de votre adresse IP et de votre navigateur, mélangées à une valeur secrète qui change chaque mois. L’adresse IP n’est jamais enregistrée, aucun cookie n’est utilisé, et l’empreinte ne permet pas de vous identifier ni de vous suivre d’un mois à l’autre. Seuls des totaux par jour sont gardés, au plus 400 jours."
+    "audience": "Pour compter les visiteurs, nous calculons une empreinte anonyme à partir de votre adresse IP et de votre navigateur, mélangées à une valeur secrète qui change chaque mois. L’adresse IP n’est jamais enregistrée, aucun cookie n’est utilisé, et l’empreinte ne permet pas de vous identifier ni de vous suivre d’un mois à l’autre. Seuls des totaux par jour sont gardés, au plus 400 jours.",
+    "intro": "linigo affiche les horaires et le temps réel des transports en commun belges sur le site linigo.be et dans les applications linigo pour iPhone et Android. Cette page explique, pour ces trois services, quelles données sont traitées, pourquoi, combien de temps et avec qui.",
+    "summaryTitle": "En bref",
+    "summary": [
+      "Aucun compte n’est nécessaire : vous utilisez linigo sans donner votre nom ni votre adresse e-mail.",
+      "Pas de publicité, pas de traceur, pas d’outil de statistiques tiers, et aucune donnée vendue ou louée.",
+      "Vos favoris et vos réglages restent sur votre appareil.",
+      "Votre position n’est utilisée que si vous l’autorisez, au moment où vous en avez besoin, et n’est jamais enregistrée.",
+      "Le site n’utilise que des cookies nécessaires à vos propres choix (langue, thème) : aucun bandeau de consentement n’est donc nécessaire."
+    ],
+    "sectionsTitle": "Données traitées, finalités et durées",
+    "sections": [
+      {
+        "title": "Requêtes et sécurité",
+        "scope": "Site, iPhone, Android",
+        "paragraphs": [
+          "Chaque fois que le site ou une application demande des horaires à linigo, nos serveurs reçoivent votre adresse IP et des données techniques : l’adresse demandée, l’heure, le type de navigateur ou la version de l’application. Elles servent à répondre, à diagnostiquer les pannes et à protéger le service contre les abus, notamment en limitant le nombre de requêtes.",
+          "Les applications n’envoient aucun identifiant d’appareil ni identifiant publicitaire. Les journaux techniques sont supprimés au plus tard après 90 jours. Base légale : l’intérêt légitime de faire fonctionner et de sécuriser linigo (article 6, paragraphe 1, point f du RGPD)."
+        ]
+      },
+      {
+        "title": "Position",
+        "scope": "Site, iPhone, Android",
+        "paragraphs": [
+          "Votre position n’est utilisée que si vous l’autorisez dans votre navigateur, sur iOS ou sur Android, et seulement quand vous en avez besoin : trouver l’arrêt le plus proche, centrer la carte ou partir de « Ma position » dans un itinéraire. Les coordonnées sont alors envoyées à nos serveurs pour trouver les arrêts proches ou calculer le trajet, puis oubliées : elles ne sont ni enregistrées ni associées à vous.",
+          "Sur le site, un itinéraire qui part de votre position garde ces coordonnées dans l’adresse de la page, pour que vous puissiez y revenir. Évitez de partager ce lien si vous ne souhaitez pas communiquer votre position.",
+          "Vous pouvez retirer l’autorisation à tout moment dans les réglages ; linigo reste utilisable en cherchant un arrêt par son nom. Base légale : votre consentement, donné par l’autorisation de l’appareil."
+        ]
+      },
+      {
+        "title": "Mode compagnon",
+        "scope": "iPhone, Android",
+        "paragraphs": [
+          "Dans les applications, le mode compagnon vous prévient à l’approche de l’arrêt où vous descendez. Pendant le trajet, l’application lit votre position, y compris écran éteint : sur iPhone avec l’autorisation « Toujours », sur Android grâce à un service signalé en permanence par une notification.",
+          "Cette position reste sur votre téléphone : elle n’est jamais envoyée à linigo. Le suivi s’arrête à votre arrivée ou dès que vous quittez le mode compagnon. Le site ne propose pas ce mode."
+        ]
+      },
+      {
+        "title": "Signalements d’affluence",
+        "scope": "iPhone, Android",
+        "paragraphs": [
+          "Dans les applications, si vous indiquez l’affluence d’un bus, d’un tram ou d’un métro, linigo enregistre le véhicule, l’arrêt, le niveau choisi et l’heure du signalement. L’application garde un identifiant aléatoire et votre choix ; le serveur ne conserve de cet identifiant qu’une empreinte (hachage avec une clé secrète), qui sert à ne compter qu’un avis par personne et par départ.",
+          "Votre adresse IP sert uniquement à limiter les abus, sous forme d’empreinte gardée en mémoire et jamais écrite sur disque. Les signalements sont conservés 60 jours puis effacés ; ils servent à informer les autres voyageurs. Le véhicule, l’arrêt, la date et le niveau peuvent être partagés avec iRail, projet ouvert qui fournit une partie des données de linigo, sans aucune donnée vous concernant. Base légale : l’intérêt légitime d’informer les voyageurs."
+        ]
+      },
+      {
+        "title": "Recherche d’adresses",
+        "scope": "Site, iPhone, Android",
+        "paragraphs": [
+          "Quand vous tapez une adresse dans un itinéraire, le texte saisi est envoyé à nos serveurs, qui le transmettent à Photon, le service de recherche d’adresses de komoot (Allemagne) basé sur OpenStreetMap, sans votre adresse IP. Rien n’est enregistré."
+        ]
+      },
+      {
+        "title": "Carte",
+        "scope": "Site, iPhone, Android",
+        "paragraphs": [
+          "Pour afficher le fond de carte, le site et l’application Android le chargent depuis OpenFreeMap, et l’application iPhone depuis Apple Plans. Comme pour toute image chargée sur internet, ces services reçoivent votre adresse IP et la zone affichée. linigo ne leur transmet aucune autre donnée."
+        ]
+      },
+      {
+        "title": "Favoris, réglages et notifications",
+        "scope": "Site, iPhone, Android",
+        "paragraphs": [
+          "Vos arrêts et trajets favoris, vos réglages (langue, thème, réseaux) et, dans les applications, les widgets et les activités en direct sont enregistrés uniquement sur votre appareil.",
+          "Les notifications des applications (approche de votre arrêt, retards) sont créées par le téléphone lui-même : linigo n’utilise pas de service de notifications à distance et ne connaît pas votre appareil. Supprimer l’application, ou les données de linigo.be dans votre navigateur, efface tout."
+        ]
+      },
+      {
+        "title": "Alertes d’un train",
+        "scope": "Site",
+        "paragraphs": [
+          "Sur le site, vous pouvez demander une alerte en cas de retard, de suppression ou de changement de voie d’un train SNCB. Votre navigateur nous donne alors une adresse d’envoi de notifications, fournie par son service de notifications (Google, Mozilla, Apple ou Microsoft selon le navigateur). Nous la gardons avec le train, l’arrêt, la langue et la date de la demande.",
+          "Ces données sont effacées dès que le train est passé, ou si vous retirez l’autorisation de notifications. Les alertes transitent par le service de notifications de votre navigateur. Base légale : votre consentement."
+        ]
+      },
+      {
+        "title": "Formulaire de contact et e-mails",
+        "scope": "Site",
+        "paragraphs": [
+          "Si vous utilisez le formulaire de contact ou nous écrivez, votre nom (facultatif), votre adresse e-mail, le sujet et votre message servent uniquement à vous répondre. Le formulaire transmet le message par e-mail via notre prestataire Resend ; rien n’est enregistré sur le serveur du site. Votre adresse IP sert seulement, en mémoire, à limiter le nombre d’envois.",
+          "Les échanges sont conservés dans notre messagerie 90 jours après le dernier message, sauf obligation légale de les garder plus longtemps. Base légale : l’intérêt légitime de vous répondre ou, pour l’exercice de vos droits, une obligation légale (article 6, paragraphe 1, points f et c du RGPD)."
+        ]
+      },
+      {
+        "title": "Bêta des applications",
+        "scope": "Site",
+        "paragraphs": [
+          "Si vous vous inscrivez à la bêta (page /beta), nous gardons votre adresse e-mail, votre prénom si vous le donnez, votre type de téléphone, vos réseaux préférés et votre région. Ces données servent uniquement à vous inviter à la bêta et à choisir les testeurs. Elles restent sur notre serveur en France ; l’e-mail de confirmation est envoyé par Resend. L’équipe reçoit sur Discord une notification sans nom ni adresse (rang d’inscription, téléphone, réseaux, région).",
+          "Les données sont supprimées à la fin de la bêta, ou plus tôt sur simple demande. Base légale : votre consentement."
+        ]
+      },
+      {
+        "title": "Mesure d’audience",
+        "scope": "Site",
+        "paragraphs": [
+          "Pour compter les visiteurs, nous calculons une empreinte anonyme à partir de votre adresse IP et de votre navigateur, mélangées à une valeur secrète qui change chaque mois. L’adresse IP n’est jamais enregistrée, aucun cookie n’est utilisé, et l’empreinte ne permet ni de vous identifier ni de vous suivre d’un mois à l’autre. Seuls des totaux par jour sont gardés, pendant 400 jours au plus."
+        ]
+      },
+      {
+        "title": "Rapports de plantage",
+        "scope": "iPhone, Android",
+        "paragraphs": [
+          "Les applications n’intègrent aucun outil de statistiques, de suivi ou de publicité (pas de Firebase, de Google Analytics ni de kit publicitaire). Si vous avez accepté, dans les réglages de votre téléphone, de partager des données d’analyse avec les développeurs, Apple ou Google peuvent nous transmettre des rapports de plantage anonymes, selon leurs propres règles."
+        ]
+      }
+    ],
+    "storageIntro": "Le site linigo.be utilise uniquement les éléments suivants. Aucun ne sert à la publicité, à la mesure d’audience ou au suivi d’un site à l’autre.",
+    "cookiesTitle": "Cookies",
+    "localTitle": "Stockage local du navigateur",
+    "nameColumn": "Nom",
+    "purposeColumn": "Rôle",
+    "durationColumn": "Durée",
+    "cookies": [
+      {
+        "name": "linigo-locale",
+        "purpose": "Langue que vous avez choisie.",
+        "duration": "Session, ou 30 jours si vous cochez « Mémoriser la langue »"
+      },
+      {
+        "name": "linigo-appearance",
+        "purpose": "Thème clair ou sombre que vous avez choisi.",
+        "duration": "Session, ou 30 jours si vous cochez « Mémoriser le thème »"
+      },
+      {
+        "name": "linigo_preview",
+        "purpose": "Réservé à l’équipe : accès au site pendant les tests.",
+        "duration": "30 jours"
+      }
+    ],
+    "local": [
+      {
+        "name": "linigo.favorites.v1",
+        "purpose": "Vos arrêts et trajets favoris.",
+        "duration": "Jusqu’à ce que vous les retiriez"
+      },
+      {
+        "name": "linigo.follows.v1",
+        "purpose": "Trains pour lesquels vous avez demandé une alerte.",
+        "duration": "Jusqu’au passage du train"
+      },
+      {
+        "name": "linigo.map.view, linigo.journey.last",
+        "purpose": "Dernière vue de la carte et dernière recherche d’itinéraire.",
+        "duration": "Fermeture de l’onglet"
+      }
+    ],
+    "noBanner": "Ces éléments sont strictement nécessaires aux fonctions que vous demandez vous-même : ils sont dispensés de consentement (article 5, paragraphe 3 de la directive « vie privée et communications électroniques »). C’est pourquoi le site n’affiche pas de bandeau de cookies. Si linigo devait un jour utiliser des cookies de mesure d’audience ou de publicité, votre accord serait demandé avant leur dépôt.",
+    "providersIntro": "linigo ne vend ni ne loue aucune donnée. Seuls les prestataires suivants peuvent en recevoir, pour le service décrit :",
+    "changesTitle": "Modifications",
+    "changes": "Cette page est mise à jour quand nos traitements changent ; la date en haut de page indique la dernière version."
   },
   "serviceStatus": {
     "schedules": "Horaires SNCB",
@@ -140,7 +335,8 @@
     "recent": "Arrêts récents",
     "noRecent": "Aucun arrêt récent pour l’instant.",
     "noResult": "Aucune gare trouvée.",
-    "allNetworksTag": "Tous réseaux"
+    "allNetworksTag": "Tous réseaux",
+    "choose": "Choisir un arrêt"
   },
   "stopServices": {
     "title": "Services sur place",
@@ -171,7 +367,38 @@
     "inductionLoop": "Boucle à induction (malentendants)",
     "stopAccessible": "Arrêt accessible PMR",
     "ticketOfficeToday": "Guichets · {hours} aujourd’hui",
-    "ticketOfficeClosed": "Guichets (fermés aujourd’hui)"
+    "ticketOfficeClosed": "Guichets (fermés aujourd’hui)",
+    "titleAt": "Services sur place à {name}",
+    "short": {
+      "ticketOffice": "Guichet",
+      "open": "Ouvert",
+      "closed": "Fermé",
+      "closedToday": "Fermé aujourd’hui",
+      "machines24": "Automates 24h/24",
+      "machinesAvailable": "Automates disponibles",
+      "pmrTitle": "Accessibilité PMR",
+      "details": "Voir le détail",
+      "hide": "Masquer le détail",
+      "platformHigh": "quais hauts",
+      "platformMid": "quais semi-rehaussés",
+      "platformLow": "quais bas",
+      "elevator": "ascenseurs",
+      "assistance": "assistance",
+      "ramp": "rampe d’accès",
+      "disabledParking": "places PMR",
+      "inductionLoop": "boucle auditive",
+      "escalator": "escalators",
+      "toilets": "Toilettes",
+      "elevatorShort": "Ascenseurs",
+      "cash": "Point Cash",
+      "parking": "Parking",
+      "bikeParking": "Vélos",
+      "blueBike": "Blue-bike",
+      "taxi": "Taxis",
+      "luggageLockers": "Consignes",
+      "shops": "Commerces",
+      "escalatorShort": "Escalators"
+    }
   },
   "departures": {
     "title": "Prochains départs",
@@ -236,14 +463,16 @@
     "showLess": "Réduire"
   },
   "lines": {
-    "title": "Lignes à cette gare"
+    "title": "Lignes à cette gare",
+    "showMore": "{count, plural, one {Voir # autre ligne} other {Voir les # autres lignes}}",
+    "showLess": "Masquer les autres lignes"
   },
   "pages": {
-    "routesText": "Calcul d’itinéraires sur tous les réseaux belges (SNCB, TEC, STIB, De Lijn) et les trains internationaux.",
+    "routesText": "Calcul d’itinéraires sur tous les réseaux belges (SNCB, LETEC, STIB, De Lijn) et les trains internationaux.",
     "accountText": "Bientôt : arrêts favoris synchronisés entre vos appareils et alertes personnalisées.",
     "accessibilityText": "linigo vise la conformité WCAG 2.2 niveau AA : contrastes élevés, navigation au clavier, retards toujours explicités par du texte.",
-    "sourcesText": "Les horaires et le temps réel proviennent des données ouvertes de la SNCB (licence CC BY 4.0), du TEC, de la STIB-MIVB et de De Lijn, distribuées par Belgian Mobility Company, complétées par iRail (composition des trains, affluence prévue) et MobilityTwin.brussels (ULB) pour le suivi des véhicules STIB.",
-    "privacyText": "Si vous autorisez la géolocalisation, linigo utilise votre position pour trouver l’arrêt le plus proche à l’ouverture de l’accueil ou lorsque vous touchez « Autour de moi ». Vos coordonnées et vos arrêts récents restent sur votre appareil."
+    "sourcesText": "Les horaires et le temps réel proviennent des données ouvertes de la SNCB (licence CC BY 4.0), de LETEC, de la STIB-MIVB et de De Lijn, distribuées par Belgian Mobility Company, complétées par iRail (composition des trains, affluence prévue) et MobilityTwin.brussels (ULB) pour le suivi des véhicules STIB.",
+    "privacyText": "Si vous autorisez la géolocalisation, linigo utilise votre position pour trouver l’arrêt le plus proche à l’ouverture de l’accueil ou lorsque vous touchez le bouton de position du champ de recherche. Vos coordonnées restent sur votre appareil."
   },
   "dev": {
     "title": "API publique linigo",
@@ -292,7 +521,7 @@
     "vehicleNumber": "Véhicule n° {number}",
     "vehicleShort": "n° {number}",
     "probableVehicle": "Véhicule probable",
-    "probableVehicleHint": "Le TEC n’annonce le véhicule qu’au départ : voici celui qui assure le plus souvent cette ligne à cette heure.",
+    "probableVehicleHint": "LETEC n’annonce le véhicule qu’au départ : voici celui qui assure le plus souvent cette ligne à cette heure.",
     "busSingle": "Simple",
     "busArticulated": "Articulé",
     "busBiArticulated": "Bi-articulé"
@@ -357,14 +586,16 @@
     "cancelledTrip": "Course supprimée",
     "cancelledTripSub": "Cette course ne circule pas",
     "lineTitle": "Ligne {line} vers {destination}",
-    "liveTime": "Heure en temps réel"
+    "liveTime": "Heure en temps réel",
+    "siblings": "Départs",
+    "siblingAt": "Départ de {time} le {date}"
   },
   "appDownload": {
     "soon": "Bientôt disponible",
     "titleStart": "Tous vos trajets,",
     "titleHighlight": "dans votre poche.",
     "text": "L’application linigo arrive sur iPhone et Android. Retrouvez tous les horaires, suivez vos trajets en temps réel avec votre compagnon de voyage et consultez toute l’info trafic, au même endroit.",
-    "b1": "SNCB, TEC, STIB et De Lijn dans une seule app",
+    "b1": "SNCB, LETEC, STIB et De Lijn dans une seule app",
     "b2": "Horaires et départs en temps réel, sur tous les réseaux",
     "b3": "Un compagnon de voyage qui vous prévient en route",
     "appStoreTop": "Bientôt sur l’",
@@ -389,8 +620,8 @@
     "realtimeScope": "Nouvelles versions horodatées des flux reçues par Linigo.",
     "feeds": {
       "sncbTrips": "Horaires SNCB",
-      "tecTrips": "Horaires TEC",
-      "tecPositions": "Positions TEC"
+      "tecTrips": "Horaires LETEC",
+      "tecPositions": "Positions LETEC"
     },
     "vehicleModes": {
       "bus": "Bus en circulation",
@@ -406,7 +637,7 @@
     "sncbScope": "Courses non supprimées présentes dans le dernier flux d’horaires temps réel de la SNCB.",
     "tecVehicles": "Véhicules avec une position",
     "tecStops": "Arrêts dans les horaires",
-    "tecRegions": "Véhicules par région TEC",
+    "tecRegions": "Véhicules par région LETEC",
     "unknownRegion": "Région inconnue",
     "loading": "Chargement…",
     "unavailable": "Indisponible",
@@ -415,7 +646,7 @@
   "operators": {
     "titleStart": "Un seul réflexe,",
     "titleHighlight": "tous les réseaux.",
-    "text": "linigo réunit tous les opérateurs de transport en Belgique au même endroit : SNCB, TEC, STIB, De Lijn, ainsi que les trains internationaux Eurostar, SNCF, DB, NS et European Sleeper.",
+    "text": "linigo réunit tous les opérateurs de transport en Belgique au même endroit : SNCB, LETEC, STIB, De Lijn, ainsi que les trains internationaux Eurostar, SNCF, DB, NS et European Sleeper.",
     "live": "Disponible",
     "soon": "Bientôt"
   },
@@ -462,7 +693,7 @@
     "planBOpen": "Voir les étapes",
     "planBError": "Une recherche de plan B a échoué. Réessaye dans un instant.",
     "planBNone": "Aucune autre option trouvée pour cette correspondance.",
-    "intro": "Trains SNCB, Eurostar, TGV, ICE et trains de nuit, bus, trams et métros du TEC, de la STIB et de De Lijn : un seul itinéraire pour toute la Belgique.",
+    "intro": "Trains SNCB, Eurostar, TGV, ICE et trains de nuit, bus, trams et métros de LETEC, de la STIB et de De Lijn : un seul itinéraire pour toute la Belgique.",
     "from": "Départ",
     "to": "Arrivée",
     "fromPlaceholder": "Arrêt, gare ou adresse de départ",
@@ -509,9 +740,9 @@
     "companion": "Mode compagnon"
   },
   "favorites": {
-    "stops": "Mes gares",
-    "addStop": "Ajouter {name} à mes gares",
-    "removeStop": "Retirer {name} de mes gares"
+    "stops": "Mes favoris",
+    "addStop": "Ajouter {name} à mes favoris",
+    "removeStop": "Retirer {name} de mes favoris"
   },
   "occupancy": {
     "title": "Affluence",
@@ -610,7 +841,7 @@
     "allStops": "Gares et arrêts",
     "indexTitle": "Horaires des gares et arrêts en Belgique",
     "indexIntro": "Toutes les gares SNCB et les grands pôles d’échange, avec leurs prochains départs en temps réel. Pour un arrêt de bus, de tram ou de métro, utilisez la recherche.",
-    "indexMeta": "Horaires en temps réel de toutes les gares SNCB et des arrêts TEC, STIB et De Lijn en Belgique."
+    "indexMeta": "Horaires en temps réel de toutes les gares SNCB et des arrêts LETEC, STIB et De Lijn en Belgique."
   },
   "seoLine": {
     "title": "{name} : arrêts, itinéraire et horaires en temps réel",
@@ -620,8 +851,8 @@
     "direction": "Direction {headsign}",
     "allLines": "Lignes",
     "indexTitle": "Lignes de bus, tram et métro en Belgique",
-    "indexIntro": "Toutes les lignes TEC, STIB et De Lijn avec leurs arrêts et les horaires en temps réel.",
-    "indexMeta": "Toutes les lignes de bus, tram et métro TEC, STIB et De Lijn : arrêts et horaires en temps réel.",
+    "indexIntro": "Toutes les lignes LETEC, STIB et De Lijn avec leurs arrêts et les horaires en temps réel.",
+    "indexMeta": "Toutes les lignes de bus, tram et métro LETEC, STIB et De Lijn : arrêts et horaires en temps réel.",
     "mode": {
       "bus": "Bus",
       "tram": "Tram",
@@ -630,11 +861,11 @@
     }
   },
   "seoTrip": {
-    "title": "Train {from} → {to} : horaires, durée et prochains départs",
+    "title": "Train SNCB {from} → {to} : horaires et prochains départs",
     "description": "Train de {from} à {to} : prochains départs en temps réel, durée du trajet, correspondances et retards, sur linigo.",
     "h1": "Train {from} → {to}",
-    "introDirect": "Le train le plus rapide de {from} à {to} met {minutes} min, sans correspondance. Voici les prochains départs en temps réel.",
-    "introTransfer": "Le trajet le plus rapide de {from} à {to} prend {minutes} min, avec correspondance. Voici les prochains départs en temps réel.",
+    "introDirect": "Parmi les prochains départs de {from} à {to} affichés ci-dessous, le trajet le plus court dure {minutes} min, sans correspondance.",
+    "introTransfer": "Parmi les prochains départs de {from} à {to} affichés ci-dessous, le trajet le plus court dure {minutes} min, avec {count, plural, one {# correspondance} other {# correspondances}}.",
     "introNone": "Trajets en train de {from} à {to} : calculez votre itinéraire avec les horaires en temps réel.",
     "next": "Prochains départs",
     "duration": "{minutes} min",
@@ -683,7 +914,7 @@
   },
   "map": {
     "title": "Carte des arrêts",
-    "description": "Carte de tous les arrêts de bus, tram, métro et gares en Belgique (TEC, STIB, De Lijn, SNCB) : touchez un arrêt pour voir ses prochains départs en temps réel.",
+    "description": "Carte de tous les arrêts de bus, tram, métro et gares en Belgique (LETEC, STIB, De Lijn, SNCB) : touchez un arrêt pour voir ses prochains départs en temps réel.",
     "zoomIn": "Rapprochez la carte pour voir les arrêts",
     "aroundMe": "Ma position",
     "locating": "Localisation…",
@@ -701,5 +932,29 @@
     "tripDetails": "Détails de la course",
     "heading": "Carte",
     "hint": "Touchez un arrêt sur la carte pour voir ses prochains départs."
+  },
+  "contactForm": {
+    "name": "Nom",
+    "optional": "(facultatif)",
+    "email": "Adresse e-mail",
+    "topic": "Sujet",
+    "message": "Message",
+    "topics": {
+      "question": "Question",
+      "bug": "Problème sur le site ou une application",
+      "data": "Horaire ou donnée incorrecte",
+      "privacy": "Données personnelles",
+      "partnership": "Presse ou partenariat",
+      "other": "Autre"
+    },
+    "notice": "Votre nom, votre adresse et votre message servent uniquement à vous répondre. Ils sont transmis par e-mail et ne sont pas enregistrés sur notre serveur. Voir la <link>politique de confidentialité</link>.",
+    "send": "Envoyer le message",
+    "sending": "Envoi…",
+    "sentTitle": "Message envoyé",
+    "sent": "Merci ! Nous vous répondrons à l’adresse indiquée, en principe sous quelques jours.",
+    "invalid": "Vérifiez votre adresse e-mail et écrivez un message d’au moins 10 caractères.",
+    "rate": "Trop de messages envoyés depuis cette connexion. Réessayez dans une heure ou écrivez à {email}.",
+    "unavailable": "Le message n’a pas pu être envoyé. Réessayez plus tard ou écrivez directement à {email}.",
+    "direct": "Vous préférez votre messagerie ? Écrivez à"
   }
 }

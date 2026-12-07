@@ -67,19 +67,26 @@ struct LinigoApp: App {
     }
 }
 
-/// Assistant de configuration au premier lancement, puis les onglets. Tout est redessiné quand la langue change.
+/// Assistant de configuration au premier lancement, puis les onglets. Tout est redessiné quand la langue ou
+/// la taille du texte change.
 struct AppRoot: View {
     private var settings: AppSettings { AppSettings.shared }
+    /// Taille du texte d'iOS : les polices maison (lf) sont recalculées quand elle change
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
+        let _ = { AppFont.textSize = textSize }()
         ZStack {
             if settings.setupDone {
-                RootView().transition(.opacity)
+                RootView()
+                    // Connexion perdue : bandeau en haut de tous les onglets
+                    .safeAreaInset(edge: .top, spacing: 0) { OfflineBanner() }
+                    .transition(.opacity)
             } else {
                 SetupWizard().transition(.opacity)
             }
         }
-        .id(settings.lang)
+        .id("\(settings.lang)-\(textSize)")
         .onAppear { settings.applyTheme() }
     }
 }
@@ -87,6 +94,7 @@ struct AppRoot: View {
 /// Quatre onglets : « À proximité », « Itinéraires », « Carte » et « Réglages ». Chaque onglet garde sa pile de pages.
 struct RootView: View {
     @State private var router = Router.shared
+    @Namespace private var courseZoom
 
     var body: some View {
         TabView(selection: $router.tab) {
@@ -117,6 +125,7 @@ struct RootView: View {
             .tabItem { Label { Text(t("app.nav.settings")) } icon: { lucideTabImage("settings") } }
             .tag(3)
         }
+        .environment(\.courseZoom, courseZoom)
         .onAppear {
             if UserDefaults.standard.string(forKey: "demoTab") == "journeys" { router.tab = 1 }
         }
@@ -126,6 +135,7 @@ struct RootView: View {
         switch r {
         case let .course(ref, date, stop):
             CourseView(ref: ref, date: date, stop: stop).id("\(ref)~\(date ?? 0)~\(stop ?? "")")
+                .courseZoomDestination(courseZoomId(ref, date, stop))
         case let .stop(id, name):
             DeparturesView(fixedId: id, fixedName: name)
         case let .line(slug):

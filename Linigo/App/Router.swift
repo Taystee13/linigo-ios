@@ -79,3 +79,53 @@ enum CourseCache {
         }
     }
 }
+
+/* ── Transition « zoom » d'un départ vers sa course (iOS 18) ──────────────── */
+
+private struct CourseZoomKey: EnvironmentKey {
+    static let defaultValue: Namespace.ID? = nil
+}
+
+extension EnvironmentValues {
+    /// Espace commun aux lignes de départ (source) et aux pages Course (destination)
+    var courseZoom: Namespace.ID? {
+        get { self[CourseZoomKey.self] }
+        set { self[CourseZoomKey.self] = newValue }
+    }
+}
+
+/// Identifiant de la transition : le même que celui de la page Course (référence, jour, arrêt)
+func courseZoomId(_ ref: String, _ date: Int?, _ stop: String?) -> String { CourseCache.key(ref, date, stop) }
+
+private struct CourseZoomSource: ViewModifier {
+    let id: String
+    @Environment(\.courseZoom) private var ns
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *), let ns {
+            content.matchedTransitionSource(id: id, in: ns) { $0.clipShape(square2) }
+        } else {
+            content
+        }
+    }
+}
+
+private struct CourseZoomDestination: ViewModifier {
+    let id: String
+    @Environment(\.courseZoom) private var ns
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *), let ns {
+            content.navigationTransition(.zoom(sourceID: id, in: ns))
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// Ligne de départ d'où la page Course s'ouvre en zoom (iOS 18 ; avant : glissement habituel)
+    func courseZoomSource(_ id: String) -> some View { modifier(CourseZoomSource(id: id)) }
+    /// Page Course ouverte en zoom depuis sa ligne de départ ; un geste vers le bas la referme
+    func courseZoomDestination(_ id: String) -> some View { modifier(CourseZoomDestination(id: id)) }
+}

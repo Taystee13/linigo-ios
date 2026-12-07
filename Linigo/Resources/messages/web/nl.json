@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "linigo — Dienstregelingen en vertrekken in realtime in België",
-    "description": "NMBS, De Lijn, MIVB en TEC in één interface: volgende vertrekken in realtime, vertragingen, verkeersinfo en toegankelijkheid."
+    "description": "NMBS, De Lijn, MIVB en LETEC in één interface: volgende vertrekken in realtime, vertragingen, verkeersinfo en toegankelijkheid."
   },
   "common": {
     "skipToContent": "Naar de inhoud",
@@ -62,7 +62,7 @@
   "privacyPolicy": {
     "revised": "Laatst bijgewerkt op <date></date>",
     "controllerTitle": "Verwerkingsverantwoordelijke",
-    "controller": "linigo is een persoonlijk opensourceproject dat Fabrice Collin in eigen naam beheert. Hebt u vragen over uw persoonsgegevens? Mail naar <email></email>.",
+    "controller": "linigo is een persoonlijk project, onafhankelijk van de vervoersmaatschappijen, uitgebaat op eigen naam door Fabrice Collin, in België. Voor vragen over je gegevens schrijf je naar <email></email> of gebruik je het <contact>contactformulier</contact>.",
     "processingTitle": "Gegevens en doeleinden",
     "requestsTitle": "Navigatie en beveiliging",
     "requests": "Uw IP-adres en de technische gegevens van uw verzoek, waaronder de opgevraagde URL en het tijdstip, worden verwerkt om de site weer te geven, storingen te onderzoeken en de dienst te beschermen tegen misbruik. Dit gebeurt op grond van het gerechtvaardigde belang om de site te laten werken en te beveiligen (artikel 6, lid 1, punt f AVG). Technische logboeken die linigo bewaart, worden uiterlijk na 90 dagen verwijderd.",
@@ -73,23 +73,218 @@
     "mail": "Als u linigo mailt, worden uw e-mailadres, bericht en eventuele bijlagen gebruikt om uw verzoek te behandelen. De grondslag is het gerechtvaardigde belang om u te antwoorden of, bij verzoeken om uw rechten uit te oefenen, een wettelijke verplichting (artikel 6, lid 1, punten f en c AVG). Berichten worden tot 90 dagen na het laatste bericht bewaard, tenzij de wet een langere bewaartermijn vereist.",
     "occupancyTitle": "Drukte melden",
     "occupancy": "Als je de drukte van een trein meldt via de linigo-app, bewaart linigo de trein, de halte, het gekozen niveau en het tijdstip van de melding. De app bewaart op je toestel een willekeurige code en je keuze; de server bewaart van die code alleen een afdruk (hash met een geheime sleutel), zodat per persoon en per vertrek maar één melding telt. Je IP-adres dient alleen om misbruik te beperken, als afdruk die in het geheugen blijft en nooit op schijf wordt geschreven. Meldingen worden 60 dagen bewaard en daarna gewist; ze dienen om de drukte aan andere reizigers te tonen. Voor Belgische stations worden de trein, het station, de datum en het niveau ook doorgegeven aan iRail (open project dat een deel van de gegevens van linigo levert), zonder enige gegevens over jou.",
-    "storageTitle": "Cookies en browseropslag",
+    "storageTitle": "Cookies en opslag in de browser",
     "language": "Deze cookie past uw gekozen taal toe tijdens de sessie. Vinkt u ‘Taal onthouden’ aan in de weergavevoorkeuren, dan blijft uw keuze 30 dagen na het opslaan bewaard.",
     "theme": "Deze cookie past uw lichte of donkere thema toe tijdens de sessie. Vinkt u ‘Thema onthouden’ aan in de weergavevoorkeuren, dan blijft uw keuze 30 dagen na het opslaan bewaard.",
     "recent": "Deze optie staat standaard uit. Als u ze inschakelt, bewaart een cookie uw toestemming 30 dagen. Maximaal vijf haltes die u kiest, worden lokaal in uw browser opgeslagen. U kunt de lijst op elk moment wissen. Schakelt u de optie uit, dan worden de lijst en de cookie verwijderd. Na het verstrijken van de termijn wordt de lijst gewist bij uw volgende bezoek aan de startpagina.",
-    "clearStorage": "U kunt uw toestemming intrekken door de betreffende optie uit te vinken bij de weergavevoorkeuren of bij ‘Recente haltes’. U kunt ook de sitegegevens van linigo.be wissen in uw browser. linigo gebruikt geen bezoekersstatistieken of advertentietrackers.",
-    "providersTitle": "Hosting en ontvangers",
-    "providers": "PulseHeberg host de site op een server in Parijs, Frankrijk. Cloudflare verzorgt het DNS en stuurt webverzoeken door naar de server. Deze dienstverleners kunnen technische navigatiegegevens verwerken. E-mails worden verzonden en ontvangen via de betrokken e-maildienstverleners.",
-    "transfers": "Het netwerk van Cloudflare kan gegevens buiten de Europese Economische Ruimte verwerken, onder meer in de Verenigde Staten. De verwerkingsovereenkomst van Cloudflare beschrijft de toepasselijke waarborgen, waaronder het EU–VS-kader voor gegevensbescherming en, waar van toepassing, de standaardcontractbepalingen van de Europese Commissie. U kunt per e-mail meer informatie vragen.",
-    "cloudflareAgreement": "Verwerkingsovereenkomst van Cloudflare bekijken",
-    "rightsTitle": "Uw rechten",
-    "rights": "Onder de voorwaarden van de AVG kunt u inzage, rectificatie, wissing, beperking van de verwerking of overdraagbaarheid van uw gegevens vragen. U kunt bezwaar maken tegen verwerkingen op grond van een gerechtvaardigd belang en uw toestemming altijd intrekken. linigo neemt geen geautomatiseerde beslissingen met rechtsgevolgen of vergelijkbare aanzienlijke gevolgen voor u.",
-    "exercise": "Mail naar <email></email> om uw rechten uit te oefenen. U krijgt in principe binnen één maand antwoord. U kunt ook een klacht indienen bij de Belgische Gegevensbeschermingsautoriteit.",
+    "clearStorage": "Je kunt deze gegevens op elk moment wissen in de instellingen van je browser (gegevens van de website linigo.be).",
+    "providersTitle": "Dienstverleners en ontvangers",
+    "providers": [
+      {
+        "name": "PulseHeberg",
+        "role": "Hosting van de website",
+        "place": "Frankrijk"
+      },
+      {
+        "name": "HostMyServers",
+        "role": "Hosting van de API en de database",
+        "place": "Frankrijk"
+      },
+      {
+        "name": "Cloudflare",
+        "role": "DNS en doorgifte van verzoeken naar de website en de API",
+        "place": "Verenigde Staten, wereldwijd netwerk"
+      },
+      {
+        "name": "Resend",
+        "role": "Verzending van e-mails (bèta, contactformulier)",
+        "place": "Verenigde Staten"
+      },
+      {
+        "name": "komoot (Photon)",
+        "role": "Adressen zoeken, alleen de ingevoerde tekst",
+        "place": "Duitsland"
+      },
+      {
+        "name": "OpenFreeMap",
+        "role": "Achtergrondkaart van de website en de Android-app",
+        "place": "Europese Unie"
+      },
+      {
+        "name": "Apple",
+        "role": "Achtergrondkaart van de iPhone-app, App Store",
+        "place": "Verenigde Staten, Ierland"
+      },
+      {
+        "name": "Google",
+        "role": "Google Play (Android-app)",
+        "place": "Verenigde Staten, Ierland"
+      },
+      {
+        "name": "Meldingsdiensten van browsers",
+        "role": "Verzending van de treinmeldingen van de website",
+        "place": "Afhankelijk van je browser"
+      }
+    ],
+    "transfers": "Cloudflare, Resend, Apple en Google kunnen bepaalde gegevens buiten de Europese Economische Ruimte verwerken, met name in de Verenigde Staten. Die doorgiften vallen onder het EU-VS-kader voor gegevensbescherming en, naargelang het geval, onder de standaardcontractbepalingen van de Europese Commissie. Je kunt ons om meer uitleg vragen.",
+    "cloudflareAgreement": "De verwerkersovereenkomst van Cloudflare bekijken",
+    "rightsTitle": "Je rechten",
+    "rights": "Onder de voorwaarden van de AVG kun je inzage, rectificatie, wissing, beperking van de verwerking of overdraagbaarheid van je gegevens vragen. Je kunt bezwaar maken tegen verwerkingen op basis van gerechtvaardigd belang en je toestemming op elk moment intrekken, zonder dat dit afbreuk doet aan wat ervoor is gebeurd. linigo neemt geen geautomatiseerde beslissingen met rechtsgevolgen voor jou.",
+    "exercise": "Om je rechten uit te oefenen, schrijf je naar <email></email> of gebruik je het <contact>contactformulier</contact>. We antwoorden in principe binnen een maand. Je kunt ook een klacht indienen bij de Gegevensbeschermingsautoriteit in België.",
     "complaint": "Een klacht indienen bij de Gegevensbeschermingsautoriteit",
     "betaTitle": "Inschrijving voor de bèta van de app",
     "beta": "Als je je inschrijft voor de bèta (pagina /beta), bewaren we je e-mailadres, je voornaam als je die opgeeft, je type telefoon, je favoriete vervoersnetten en je regio. Deze gegevens dienen alleen om je uit te nodigen voor de bèta en testers te kiezen; rechtsgrond: jouw toestemming. Ze blijven op onze server in Europa; de bevestigingsmail wordt verstuurd via onze dienstverlener Resend. Ze worden gewist aan het einde van de bèta, of eerder op eenvoudig verzoek (beantwoord de mail of schrijf ons).",
     "audienceTitle": "Bezoekersmeting",
-    "audience": "Om bezoekers te tellen berekenen we een anonieme vingerafdruk op basis van je IP-adres en browser, gemengd met een geheime waarde die elke maand verandert. Het IP-adres wordt nooit opgeslagen, er worden geen cookies gebruikt en de vingerafdruk kan je niet identificeren of van maand tot maand volgen. Alleen dagtotalen worden bewaard, maximaal 400 dagen."
+    "audience": "Om bezoekers te tellen berekenen we een anonieme vingerafdruk op basis van je IP-adres en browser, gemengd met een geheime waarde die elke maand verandert. Het IP-adres wordt nooit opgeslagen, er worden geen cookies gebruikt en de vingerafdruk kan je niet identificeren of van maand tot maand volgen. Alleen dagtotalen worden bewaard, maximaal 400 dagen.",
+    "intro": "linigo toont de dienstregelingen en realtime-informatie van het Belgische openbaar vervoer op de website linigo.be en in de linigo-apps voor iPhone en Android. Op deze pagina lees je, voor die drie diensten, welke gegevens worden verwerkt, waarom, hoe lang en met wie.",
+    "summaryTitle": "In het kort",
+    "summary": [
+      "Je hebt geen account nodig: je gebruikt linigo zonder je naam of e-mailadres te geven.",
+      "Geen reclame, geen trackers, geen externe statistiektools, en er worden geen gegevens verkocht of verhuurd.",
+      "Je favorieten en instellingen blijven op je toestel.",
+      "Je locatie wordt alleen gebruikt als je dat toestaat, op het moment dat je ze nodig hebt, en wordt nooit opgeslagen.",
+      "De website gebruikt alleen cookies die nodig zijn voor je eigen keuzes (taal, thema): een toestemmingsbanner is dus niet nodig."
+    ],
+    "sectionsTitle": "Verwerkte gegevens, doeleinden en bewaartermijnen",
+    "sections": [
+      {
+        "title": "Verzoeken en beveiliging",
+        "scope": "Website, iPhone, Android",
+        "paragraphs": [
+          "Telkens wanneer de website of een app dienstregelingen opvraagt bij linigo, ontvangen onze servers je IP-adres en technische gegevens: het gevraagde adres, het tijdstip, het type browser of de versie van de app. Ze dienen om te antwoorden, storingen op te sporen en de dienst te beschermen tegen misbruik, onder meer door het aantal verzoeken te beperken.",
+          "De apps sturen geen toestel-ID en geen advertentie-ID. Technische logbestanden worden uiterlijk na 90 dagen verwijderd. Rechtsgrond: het gerechtvaardigd belang om linigo te laten werken en te beveiligen (artikel 6, lid 1, punt f van de AVG)."
+        ]
+      },
+      {
+        "title": "Locatie",
+        "scope": "Website, iPhone, Android",
+        "paragraphs": [
+          "Je locatie wordt alleen gebruikt als je dat toestaat in je browser, op iOS of op Android, en alleen wanneer je ze nodig hebt: de dichtstbijzijnde halte vinden, de kaart centreren of vertrekken vanaf « Mijn locatie » in een reisweg. De coördinaten worden dan naar onze servers gestuurd om haltes in de buurt te vinden of de reis te berekenen, en daarna vergeten: ze worden niet opgeslagen en niet aan jou gekoppeld.",
+          "Op de website blijven die coördinaten in het adres van de pagina staan bij een reisweg die vertrekt vanaf je locatie, zodat je ernaar kunt terugkeren. Deel die link liever niet als je je locatie niet wilt meedelen.",
+          "Je kunt de toestemming op elk moment intrekken in de instellingen; linigo blijft bruikbaar door een halte op naam te zoeken. Rechtsgrond: je toestemming, gegeven via de toestemming van het toestel."
+        ]
+      },
+      {
+        "title": "Begeleidingsmodus",
+        "scope": "iPhone, Android",
+        "paragraphs": [
+          "In de apps waarschuwt de begeleidingsmodus je wanneer je de halte nadert waar je uitstapt. Tijdens de rit leest de app je locatie, ook met het scherm uit: op iPhone met de toestemming « Altijd », op Android via een dienst die permanent met een melding wordt aangegeven.",
+          "Die locatie blijft op je telefoon: ze wordt nooit naar linigo gestuurd. Het volgen stopt bij je aankomst of zodra je de begeleidingsmodus verlaat. De website biedt deze modus niet aan."
+        ]
+      },
+      {
+        "title": "Drukte melden",
+        "scope": "iPhone, Android",
+        "paragraphs": [
+          "Als je in de apps aangeeft hoe druk een bus, tram of metro is, registreert linigo het voertuig, de halte, het gekozen niveau en het tijdstip van de melding. De app bewaart een willekeurige ID en je keuze; de server bewaart van die ID alleen een vingerafdruk (hash met een geheime sleutel), om maar één melding per persoon en per vertrek te tellen.",
+          "Je IP-adres dient alleen om misbruik te beperken, als vingerafdruk die in het geheugen blijft en nooit naar schijf wordt geschreven. Meldingen worden 60 dagen bewaard en daarna gewist; ze informeren andere reizigers. Het voertuig, de halte, de datum en het niveau kunnen worden gedeeld met iRail, een open project dat een deel van de gegevens van linigo levert, zonder enig gegeven over jou. Rechtsgrond: het gerechtvaardigd belang om reizigers te informeren."
+        ]
+      },
+      {
+        "title": "Adressen zoeken",
+        "scope": "Website, iPhone, Android",
+        "paragraphs": [
+          "Wanneer je een adres typt in een reisweg, wordt de ingevoerde tekst naar onze servers gestuurd, die hem doorgeven aan Photon, de adreszoekdienst van komoot (Duitsland) op basis van OpenStreetMap, zonder je IP-adres. Er wordt niets opgeslagen."
+        ]
+      },
+      {
+        "title": "Kaart",
+        "scope": "Website, iPhone, Android",
+        "paragraphs": [
+          "Om de achtergrondkaart te tonen, laden de website en de Android-app die van OpenFreeMap, en de iPhone-app van Apple Kaarten. Zoals bij elke afbeelding op internet ontvangen die diensten je IP-adres en het getoonde gebied. linigo geeft hun geen andere gegevens door."
+        ]
+      },
+      {
+        "title": "Favorieten, instellingen en meldingen",
+        "scope": "Website, iPhone, Android",
+        "paragraphs": [
+          "Je favoriete haltes en reizen, je instellingen (taal, thema, netwerken) en, in de apps, de widgets en live-activiteiten worden alleen op je toestel opgeslagen.",
+          "De meldingen van de apps (nadering van je halte, vertragingen) worden door de telefoon zelf aangemaakt: linigo gebruikt geen dienst voor pushmeldingen en kent je toestel niet. Wie de app verwijdert, of de gegevens van linigo.be in de browser wist, wist alles."
+        ]
+      },
+      {
+        "title": "Meldingen voor een trein",
+        "scope": "Website",
+        "paragraphs": [
+          "Op de website kun je een melding vragen bij vertraging, afschaffing of spoorwijziging van een NMBS-trein. Je browser geeft ons dan een verzendadres voor meldingen, geleverd door zijn meldingsdienst (Google, Mozilla, Apple of Microsoft, afhankelijk van de browser). We bewaren dat samen met de trein, de halte, de taal en de datum van de aanvraag.",
+          "Die gegevens worden gewist zodra de trein voorbij is, of als je de toestemming voor meldingen intrekt. De meldingen lopen via de meldingsdienst van je browser. Rechtsgrond: je toestemming."
+        ]
+      },
+      {
+        "title": "Contactformulier en e-mails",
+        "scope": "Website",
+        "paragraphs": [
+          "Als je het contactformulier gebruikt of ons schrijft, dienen je naam (optioneel), je e-mailadres, het onderwerp en je bericht alleen om je te antwoorden. Het formulier stuurt het bericht per e-mail via onze dienstverlener Resend; er wordt niets op de server van de website opgeslagen. Je IP-adres dient alleen, in het geheugen, om het aantal berichten te beperken.",
+          "Berichten worden tot 90 dagen na het laatste bericht in onze mailbox bewaard, tenzij een wettelijke verplichting een langere bewaring vereist. Rechtsgrond: het gerechtvaardigd belang om je te antwoorden of, voor de uitoefening van je rechten, een wettelijke verplichting (artikel 6, lid 1, punten f en c van de AVG)."
+        ]
+      },
+      {
+        "title": "Bèta van de apps",
+        "scope": "Website",
+        "paragraphs": [
+          "Als je je inschrijft voor de bèta (pagina /beta), bewaren we je e-mailadres, je voornaam als je die opgeeft, je type telefoon, je favoriete netwerken en je regio. Die gegevens dienen alleen om je uit te nodigen voor de bèta en testers te kiezen. Ze blijven op onze server in Frankrijk; de bevestigingsmail wordt verstuurd door Resend. Het team krijgt op Discord een melding zonder naam of adres (rangnummer, telefoon, netwerken, regio).",
+          "De gegevens worden gewist aan het einde van de bèta, of eerder op eenvoudig verzoek. Rechtsgrond: je toestemming."
+        ]
+      },
+      {
+        "title": "Bezoekersmeting",
+        "scope": "Website",
+        "paragraphs": [
+          "Om bezoekers te tellen, berekenen we een anonieme vingerafdruk op basis van je IP-adres en je browser, gemengd met een geheime waarde die elke maand verandert. Het IP-adres wordt nooit opgeslagen, er wordt geen cookie gebruikt en met de vingerafdruk kun je niet worden geïdentificeerd of van maand tot maand gevolgd. Alleen dagtotalen worden bewaard, hoogstens 400 dagen."
+        ]
+      },
+      {
+        "title": "Crashrapporten",
+        "scope": "iPhone, Android",
+        "paragraphs": [
+          "De apps bevatten geen statistiek-, tracking- of advertentietools (geen Firebase, geen Google Analytics, geen advertentiekit). Als je in de instellingen van je telefoon hebt aanvaard om analysegegevens met ontwikkelaars te delen, kunnen Apple of Google ons anonieme crashrapporten bezorgen, volgens hun eigen regels."
+        ]
+      }
+    ],
+    "storageIntro": "De website linigo.be gebruikt alleen de volgende elementen. Geen enkel element dient voor reclame, bezoekersmeting of tracking van site tot site.",
+    "cookiesTitle": "Cookies",
+    "localTitle": "Lokale opslag van de browser",
+    "nameColumn": "Naam",
+    "purposeColumn": "Doel",
+    "durationColumn": "Duur",
+    "cookies": [
+      {
+        "name": "linigo-locale",
+        "purpose": "De taal die je hebt gekozen.",
+        "duration": "Sessie, of 30 dagen als je « Taal onthouden » aanvinkt"
+      },
+      {
+        "name": "linigo-appearance",
+        "purpose": "Het lichte of donkere thema dat je hebt gekozen.",
+        "duration": "Sessie, of 30 dagen als je « Thema onthouden » aanvinkt"
+      },
+      {
+        "name": "linigo_preview",
+        "purpose": "Alleen voor het team: toegang tot de website tijdens de tests.",
+        "duration": "30 dagen"
+      }
+    ],
+    "local": [
+      {
+        "name": "linigo.favorites.v1",
+        "purpose": "Je favoriete haltes en reizen.",
+        "duration": "Tot je ze verwijdert"
+      },
+      {
+        "name": "linigo.follows.v1",
+        "purpose": "Treinen waarvoor je een melding hebt gevraagd.",
+        "duration": "Tot de trein voorbij is"
+      },
+      {
+        "name": "linigo.map.view, linigo.journey.last",
+        "purpose": "Laatste kaartweergave en laatste zoekopdracht voor een reisweg.",
+        "duration": "Sluiten van het tabblad"
+      }
+    ],
+    "noBanner": "Deze elementen zijn strikt noodzakelijk voor functies die je zelf vraagt: er is geen toestemming voor nodig (artikel 5, lid 3 van de e-privacyrichtlijn). Daarom toont de website geen cookiebanner. Mocht linigo ooit cookies voor bezoekersmeting of reclame gebruiken, dan wordt je toestemming vooraf gevraagd.",
+    "providersIntro": "linigo verkoopt of verhuurt geen gegevens. Alleen de volgende dienstverleners kunnen er ontvangen, voor de beschreven dienst:",
+    "changesTitle": "Wijzigingen",
+    "changes": "Deze pagina wordt bijgewerkt wanneer onze verwerkingen veranderen; de datum bovenaan geeft de laatste versie aan."
   },
   "serviceStatus": {
     "schedules": "NMBS-dienstregeling",
@@ -140,7 +335,8 @@
     "recent": "Recente haltes",
     "noRecent": "Nog geen recente haltes.",
     "noResult": "Geen station gevonden.",
-    "allNetworksTag": "Alle netwerken"
+    "allNetworksTag": "Alle netwerken",
+    "choose": "Kies een halte"
   },
   "stopServices": {
     "title": "Diensten ter plaatse",
@@ -171,7 +367,38 @@
     "inductionLoop": "Ringleiding (slechthorenden)",
     "stopAccessible": "Toegankelijke halte",
     "ticketOfficeToday": "Loketten · vandaag {hours}",
-    "ticketOfficeClosed": "Loketten (vandaag gesloten)"
+    "ticketOfficeClosed": "Loketten (vandaag gesloten)",
+    "titleAt": "Diensten ter plaatse in {name}",
+    "short": {
+      "ticketOffice": "Loket",
+      "open": "Open",
+      "closed": "Gesloten",
+      "closedToday": "Vandaag gesloten",
+      "machines24": "Automaten 24/7",
+      "machinesAvailable": "Biljetautomaten beschikbaar",
+      "pmrTitle": "Toegankelijkheid",
+      "details": "Details tonen",
+      "hide": "Details verbergen",
+      "platformHigh": "verhoogde perrons",
+      "platformMid": "half verhoogde perrons",
+      "platformLow": "lage perrons",
+      "elevator": "liften",
+      "assistance": "assistentie",
+      "ramp": "oprijplaat",
+      "disabledParking": "PBM-parkeerplaatsen",
+      "inductionLoop": "ringleiding",
+      "escalator": "roltrappen",
+      "toilets": "Toiletten",
+      "elevatorShort": "Liften",
+      "cash": "Geldautomaat",
+      "parking": "Parking",
+      "bikeParking": "Fietsen",
+      "blueBike": "Blue-bike",
+      "taxi": "Taxi’s",
+      "luggageLockers": "Kluizen",
+      "shops": "Winkels",
+      "escalatorShort": "Roltrappen"
+    }
   },
   "departures": {
     "title": "Volgende vertrekken",
@@ -236,14 +463,16 @@
     "showLess": "Minder tonen"
   },
   "lines": {
-    "title": "Lijnen in dit station"
+    "title": "Lijnen in dit station",
+    "showMore": "{count, plural, one {Nog # lijn tonen} other {Nog # lijnen tonen}}",
+    "showLess": "Minder lijnen tonen"
   },
   "pages": {
-    "routesText": "Routeplanning over alle Belgische netten (NMBS, TEC, MIVB, De Lijn) en de internationale treinen.",
+    "routesText": "Routeplanning over alle Belgische netten (NMBS, LETEC, MIVB, De Lijn) en de internationale treinen.",
     "accountText": "Binnenkort: favoriete haltes gesynchroniseerd tussen uw toestellen en persoonlijke meldingen.",
     "accessibilityText": "linigo streeft naar WCAG 2.2 niveau AA: hoge contrasten, toetsenbordnavigatie, vertragingen altijd in tekst.",
-    "sourcesText": "Dienstregelingen en realtime gegevens komen uit de open data van NMBS (licentie CC BY 4.0), TEC, MIVB-STIB en De Lijn, verspreid door Belgian Mobility Company, aangevuld met iRail (treinsamenstelling, verwachte drukte) en MobilityTwin.brussels (ULB) voor het volgen van MIVB-voertuigen.",
-    "privacyText": "Als u geolocatie toestaat, gebruikt linigo uw locatie om de dichtstbijzijnde halte te zoeken wanneer u de startpagina opent of op ‘In mijn buurt’ tikt. Uw coördinaten en recente haltes blijven op uw toestel."
+    "sourcesText": "Dienstregelingen en realtime gegevens komen uit de open data van NMBS (licentie CC BY 4.0), LETEC, MIVB-STIB en De Lijn, verspreid door Belgian Mobility Company, aangevuld met iRail (treinsamenstelling, verwachte drukte) en MobilityTwin.brussels (ULB) voor het volgen van MIVB-voertuigen.",
+    "privacyText": "Als u geolocatie toestaat, gebruikt linigo uw locatie om de dichtstbijzijnde halte te zoeken wanneer u de startpagina opent of op de locatieknop in het zoekveld tikt. Uw coördinaten blijven op uw toestel."
   },
   "dev": {
     "title": "Open API van linigo",
@@ -292,7 +521,7 @@
     "vehicleNumber": "Voertuig nr. {number}",
     "vehicleShort": "nr. {number}",
     "probableVehicle": "Waarschijnlijk voertuig",
-    "probableVehicleHint": "TEC maakt het voertuig pas bij vertrek bekend: dit is het voertuig dat deze lijn op dit uur meestal rijdt.",
+    "probableVehicleHint": "LETEC maakt het voertuig pas bij vertrek bekend: dit is het voertuig dat deze lijn op dit uur meestal rijdt.",
     "busSingle": "Standaard",
     "busArticulated": "Geleed",
     "busBiArticulated": "Dubbelgeleed"
@@ -357,14 +586,16 @@
     "cancelledTrip": "Rit geschrapt",
     "cancelledTripSub": "Deze rit rijdt niet",
     "lineTitle": "Lijn {line} naar {destination}",
-    "liveTime": "Realtime tijdstip"
+    "liveTime": "Realtime tijdstip",
+    "siblings": "Vertrekken",
+    "siblingAt": "Vertrek om {time} op {date}"
   },
   "appDownload": {
     "soon": "Binnenkort beschikbaar",
     "titleStart": "Al je verplaatsingen,",
     "titleHighlight": "op zak.",
     "text": "De linigo-app komt naar iPhone en Android. Vind alle dienstregelingen, volg je reis in realtime met je reisgenoot en bekijk alle verkeersinfo, op één plek.",
-    "b1": "NMBS, TEC, MIVB en De Lijn in één app",
+    "b1": "NMBS, LETEC, MIVB en De Lijn in één app",
     "b2": "Dienstregelingen en vertrekken in realtime, op alle netten",
     "b3": "Een reisgenoot die je onderweg verwittigt",
     "appStoreTop": "Binnenkort in de",
@@ -389,8 +620,8 @@
     "realtimeScope": "Nieuwe versies met tijdstempel die Linigo heeft ontvangen.",
     "feeds": {
       "sncbTrips": "NMBS-dienstregeling",
-      "tecTrips": "TEC-dienstregeling",
-      "tecPositions": "TEC-posities"
+      "tecTrips": "LETEC-dienstregeling",
+      "tecPositions": "LETEC-posities"
     },
     "vehicleModes": {
       "bus": "Bussen in dienst",
@@ -406,7 +637,7 @@
     "sncbScope": "Ritten uit de recentste realtime dienstregelingsgegevens van de NMBS, behalve geschrapte ritten.",
     "tecVehicles": "Voertuigen met een positie",
     "tecStops": "Haltes in de dienstregeling",
-    "tecRegions": "Voertuigen per TEC-regio",
+    "tecRegions": "Voertuigen per LETEC-regio",
     "unknownRegion": "Onbekende regio",
     "loading": "Laden…",
     "unavailable": "Niet beschikbaar",
@@ -415,7 +646,7 @@
   "operators": {
     "titleStart": "Eén reflex,",
     "titleHighlight": "alle netten.",
-    "text": "linigo brengt alle vervoersmaatschappijen van België samen op één plek: NMBS, TEC, MIVB, De Lijn en de internationale treinen van Eurostar, SNCF, DB, NS en European Sleeper.",
+    "text": "linigo brengt alle vervoersmaatschappijen van België samen op één plek: NMBS, LETEC, MIVB, De Lijn en de internationale treinen van Eurostar, SNCF, DB, NS en European Sleeper.",
     "live": "Beschikbaar",
     "soon": "Binnenkort"
   },
@@ -462,7 +693,7 @@
     "planBOpen": "Bekijk de stappen",
     "planBError": "Een zoekopdracht is mislukt. Probeer het straks opnieuw.",
     "planBNone": "Geen alternatief gevonden voor deze overstap.",
-    "intro": "Treinen van NMBS, Eurostar, TGV, ICE en nachttreinen, bussen, trams en metro’s van TEC, MIVB en De Lijn: één route voor heel België.",
+    "intro": "Treinen van NMBS, Eurostar, TGV, ICE en nachttreinen, bussen, trams en metro’s van LETEC, MIVB en De Lijn: één route voor heel België.",
     "from": "Vertrek",
     "to": "Aankomst",
     "fromPlaceholder": "Halte, station of vertrekadres",
@@ -509,9 +740,9 @@
     "companion": "Begeleidingsmodus"
   },
   "favorites": {
-    "stops": "Mijn stations",
-    "addStop": "{name} toevoegen aan mijn stations",
-    "removeStop": "{name} verwijderen uit mijn stations"
+    "stops": "Mijn favorieten",
+    "addStop": "{name} toevoegen aan mijn favorieten",
+    "removeStop": "{name} verwijderen uit mijn favorieten"
   },
   "occupancy": {
     "title": "Drukte",
@@ -610,7 +841,7 @@
     "allStops": "Stations en haltes",
     "indexTitle": "Dienstregeling van stations en haltes in België",
     "indexIntro": "Alle NMBS-stations en grote knooppunten, met hun volgende vertrekken in realtime. Voor een bus-, tram- of metrohalte gebruik je de zoekfunctie.",
-    "indexMeta": "Realtime dienstregeling van alle NMBS-stations en haltes van TEC, MIVB en De Lijn in België."
+    "indexMeta": "Realtime dienstregeling van alle NMBS-stations en haltes van LETEC, MIVB en De Lijn in België."
   },
   "seoLine": {
     "title": "{name}: haltes, route en realtime dienstregeling",
@@ -620,8 +851,8 @@
     "direction": "Richting {headsign}",
     "allLines": "Lijnen",
     "indexTitle": "Bus-, tram- en metrolijnen in België",
-    "indexIntro": "Alle lijnen van TEC, MIVB en De Lijn met hun haltes en realtime dienstregeling.",
-    "indexMeta": "Alle bus-, tram- en metrolijnen van TEC, MIVB en De Lijn: haltes en realtime dienstregeling.",
+    "indexIntro": "Alle lijnen van LETEC, MIVB en De Lijn met hun haltes en realtime dienstregeling.",
+    "indexMeta": "Alle bus-, tram- en metrolijnen van LETEC, MIVB en De Lijn: haltes en realtime dienstregeling.",
     "mode": {
       "bus": "Bus",
       "tram": "Tram",
@@ -630,11 +861,11 @@
     }
   },
   "seoTrip": {
-    "title": "Trein {from} → {to}: dienstregeling, reistijd en volgende vertrekken",
+    "title": "NMBS-trein {from} → {to}: dienstregeling en volgende vertrekken",
     "description": "Trein van {from} naar {to}: volgende vertrekken in realtime, reistijd, overstappen en vertragingen, op linigo.",
     "h1": "Trein {from} → {to}",
-    "introDirect": "De snelste trein van {from} naar {to} doet er {minutes} min over, zonder overstap. Dit zijn de volgende vertrekken in realtime.",
-    "introTransfer": "De snelste reis van {from} naar {to} duurt {minutes} min, met overstap. Dit zijn de volgende vertrekken in realtime.",
+    "introDirect": "Van de volgende vertrekken van {from} naar {to} hieronder duurt de kortste reis {minutes} min, zonder overstap.",
+    "introTransfer": "Van de volgende vertrekken van {from} naar {to} hieronder duurt de kortste reis {minutes} min, met {count, plural, one {# overstap} other {# overstappen}}.",
     "introNone": "Treinreizen van {from} naar {to}: plan je route met de realtime dienstregeling.",
     "next": "Volgende vertrekken",
     "duration": "{minutes} min",
@@ -683,7 +914,7 @@
   },
   "map": {
     "title": "Haltekaart",
-    "description": "Kaart van alle bus-, tram- en metrohaltes en stations in België (TEC, MIVB, De Lijn, NMBS): tik op een halte voor de volgende vertrekken in realtime.",
+    "description": "Kaart van alle bus-, tram- en metrohaltes en stations in België (LETEC, MIVB, De Lijn, NMBS): tik op een halte voor de volgende vertrekken in realtime.",
     "zoomIn": "Zoom in om de haltes te zien",
     "aroundMe": "Mijn positie",
     "locating": "Lokaliseren…",
@@ -701,5 +932,29 @@
     "tripDetails": "Details van de rit",
     "heading": "Kaart",
     "hint": "Tik op een halte op de kaart om de volgende vertrekken te zien."
+  },
+  "contactForm": {
+    "name": "Naam",
+    "optional": "(optioneel)",
+    "email": "E-mailadres",
+    "topic": "Onderwerp",
+    "message": "Bericht",
+    "topics": {
+      "question": "Vraag",
+      "bug": "Probleem met de site of een app",
+      "data": "Foute dienstregeling of gegevens",
+      "privacy": "Persoonsgegevens",
+      "partnership": "Pers of samenwerking",
+      "other": "Andere"
+    },
+    "notice": "Je naam, adres en bericht worden alleen gebruikt om je te antwoorden. Ze worden per e-mail doorgestuurd en niet op onze server bewaard. Zie het <link>privacybeleid</link>.",
+    "send": "Bericht versturen",
+    "sending": "Versturen…",
+    "sentTitle": "Bericht verstuurd",
+    "sent": "Bedankt! We antwoorden op het opgegeven adres, normaal binnen enkele dagen.",
+    "invalid": "Controleer je e-mailadres en schrijf een bericht van minstens 10 tekens.",
+    "rate": "Te veel berichten vanaf deze verbinding. Probeer het over een uur opnieuw of schrijf naar {email}.",
+    "unavailable": "Het bericht kon niet worden verstuurd. Probeer het later opnieuw of schrijf rechtstreeks naar {email}.",
+    "direct": "Liever je eigen mailprogramma? Schrijf naar"
   }
 }

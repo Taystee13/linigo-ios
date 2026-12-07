@@ -6,6 +6,8 @@ import CoreText
 /// Chaque couleur suit le thème de la fenêtre (réglage de l'app ou de l'appareil).
 enum C {
     static let yellow = dyn(0xFFE45C, 0xFFE45C)
+    /// Jaune pour du texte : le jaune de la charte est illisible sur fond clair (1,1:1), or foncé en clair (5,5:1)
+    static let yellowText = dyn(0xFFE45C, 0x7A5C00)
     static let violet = dyn(0xB6A6FF, 0x654CC4)
     static let bg = dyn(0x0E1013, 0xF5F7F9)
     static let surface = dyn(0x191D23, 0xFFFFFF)
@@ -79,8 +81,32 @@ enum AppFont {
 
     private static var cache: [String: Font] = [:]
 
-    /// Police à la taille et à la graisse demandées (axe « wght » de la police variable)
-    static func font(_ size: CGFloat, _ weight: Int) -> Font {
+    /// Taille du texte d'iOS (Dynamic Type), relevée par AppRoot dans l'environnement avant de dessiner l'app
+    static var textSize: DynamicTypeSize = .large
+
+    /// Facteur de la taille du texte, 1 à la taille par défaut (corps 17 pt d'iOS). Plafonné à 1,75 :
+    /// au-delà, badges de ligne, heures et panneaux ne tiennent plus sur un téléphone.
+    static var textScale: CGFloat {
+        let body: CGFloat
+        switch textSize {
+        case .xSmall: body = 14
+        case .small: body = 15
+        case .medium: body = 16
+        case .large: body = 17
+        case .xLarge: body = 19
+        case .xxLarge: body = 21
+        case .xxxLarge: body = 23
+        case .accessibility1: body = 28
+        case .accessibility2: body = 33
+        default: body = 40
+        }
+        return min(body / 17, 1.75)
+    }
+
+    /// Police à la taille et à la graisse demandées (axe « wght » de la police variable), mise à l'échelle
+    /// selon la taille du texte choisie dans iOS
+    static func font(_ base: CGFloat, _ weight: Int) -> Font {
+        let size = (base * textScale * 2).rounded() / 2
         let key = "\(size)-\(weight)"
         if let f = cache[key] { return f }
         let f: Font
@@ -99,12 +125,13 @@ enum AppFont {
 /// Raccourci : police linigo (taille en points, graisse 400 à 900)
 func lf(_ size: CGFloat, _ weight: Int = 400) -> Font { AppFont.font(size, weight) }
 
+/// Styles de texte ; recalculés à chaque lecture pour suivre la taille du texte d'iOS
 enum T {
-    static let body = lf(16)
-    static let row = lf(17, 500)
-    static let small = lf(14)
-    static let tiny = lf(13)
-    static let countdown = lf(24, 700)
+    static var body: Font { lf(16) }
+    static var row: Font { lf(17, 500) }
+    static var small: Font { lf(14) }
+    static var tiny: Font { lf(13) }
+    static var countdown: Font { lf(24, 700) }
 }
 
 /// Coins droits : 2 pt au plus, comme sur le site.

@@ -86,6 +86,16 @@ final class CourseModel {
         })
     }
 
+    /// Relecture immédiate (tirer pour actualiser, retour du réseau)
+    func refresh() async {
+        guard let a = args, let k = key else { return }
+        guard let d = try? await Api.shared.train(a.0, date: a.1, stop: a.2), key == k else { return }
+        lastUpdate = Date()
+        CourseCache.put(k, d)
+        detail = d
+        error = false
+    }
+
     /// Même véhicule avant / après : préchargé pour s'ouvrir sans attente
     private func prefetchLinked(_ d: TrainDetailResponse, _ stop: String?) {
         for l in [d.continuesAs, d.continuedFrom].compactMap({ $0 }) {

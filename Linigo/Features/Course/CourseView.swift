@@ -58,7 +58,10 @@ struct CourseView: View {
                 model.onBackground()
             }
         }
-        .onReceive(Timer.publish(every: 10, on: .main, in: .common).autoconnect()) { now = $0 }
+        .ticking(every: 10) { now = $0 }
+        // Course qui prend du retard ou est supprimée pendant qu'on la regarde : vibration d'alerte
+        .sensoryFeedback(.warning, trigger: watch) { old, new in old.ref == new.ref && !old.ref.isEmpty && new.level >= old.level + 2 }
+        .onChange(of: NetworkStatus.shared.online) { _, ok in if ok { Task { await model.refresh() } } }
         // Confirmation d'un signalement d'affluence (encart du véhicule)
         .occupancyPopup()
         .fullScreenCover(isPresented: $mapOpen) {
@@ -125,6 +128,22 @@ struct CourseView: View {
             }
         }
         .scrollIndicators(.hidden)
+        // Tirer pour actualiser : la course est relue tout de suite
+        .refreshable { await model.refresh() }
+    }
+
+    /// Retard à mon arrêt (minutes), ou suppression : une vibration d'alerte quand il grandit de 2 min ou plus
+    private struct Watch: Equatable {
+        let ref: String
+        let level: Int
+    }
+
+    private var watch: Watch {
+        guard let d = model.detail else { return Watch(ref: "", level: 0) }
+        if d.progress == "cancelled" { return Watch(ref: d.train.ref, level: 10_000) }
+        let sel = d.stops.first(where: { $0.isSelected }) ?? d.stops.first
+        let late = sel.map { minutesBetween($0.scheduledDeparture ?? $0.scheduledArrival, $0.estimatedDeparture ?? $0.estimatedArrival) } ?? 0
+        return Watch(ref: d.train.ref, level: max(0, late))
     }
 
     private func header(_ d: TrainDetailResponse) -> some View {
