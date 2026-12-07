@@ -25,15 +25,6 @@ private enum W {
         guard h.count == 6, let v = UInt32(h, radix: 16) else { return fallback }
         return Color(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
     }
-
-    static func symbol(_ mode: String) -> String {
-        switch mode {
-        case "train": return "train.side.front.car"
-        case "tram": return "tram.fill"
-        case "metro": return "tram.fill.tunnel"
-        default: return "bus.fill"
-        }
-    }
 }
 
 struct CompanionLiveActivity: Widget {
@@ -51,39 +42,30 @@ struct CompanionLiveActivity: Widget {
                     LineBadge(a: a).padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    if let r = s.remaining {
-                        VStack(alignment: .trailing, spacing: 0) {
-                            Text("\(r)").font(.system(size: 30, weight: .bold)).monospacedDigit().foregroundStyle(accent)
-                                .contentTransition(.numericText(value: Double(r)))
-                            Text(s.stopsText).font(.caption2).foregroundStyle(W.text2).lineLimit(1)
-                        }
-                        .padding(.trailing, 4)
-                    } else if s.ended {
-                        Image(systemName: "checkmark.circle.fill").font(.title).foregroundStyle(W.violet)
-                    }
-                }
-                DynamicIslandExpandedRegion(.center) {
-                    Text(s.title).font(.caption).foregroundStyle(W.text2).lineLimit(1)
+                    Remaining(s: s, accent: accent, unit: W.text2).padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(s.headline).font(.system(size: 17, weight: .bold)).foregroundStyle(s.urgent ? W.yellow : W.text)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(s.headline).font(.system(size: 16, weight: .bold)).foregroundStyle(s.urgent ? W.yellow : W.text)
                             .lineLimit(2)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        ProgressRow(s: s, accent: accent, track: W.surface2, text: W.text2)
+                        Detail(s: s, color: W.text2)
+                        Bar(progress: s.progress, accent: accent, track: W.surface2)
                     }
                     .padding(.horizontal, 4)
                 }
             } compactLeading: {
-                Image(systemName: W.symbol(a.mode)).foregroundStyle(accent)
+                // Numéro de ligne seul, sans pictogramme
+                LineBadge(a: a, compact: true)
             } compactTrailing: {
                 Text(s.chip).font(.system(size: 14, weight: .bold)).monospacedDigit().foregroundStyle(accent)
                     .lineLimit(1).minimumScaleFactor(0.6)
             } minimal: {
                 if let r = s.remaining, !s.urgent {
-                    Text("\(r)").font(.system(size: 14, weight: .bold)).foregroundStyle(accent)
+                    Text("\(r)").font(.system(size: 14, weight: .bold)).monospacedDigit().foregroundStyle(accent)
                 } else {
-                    Image(systemName: s.urgent ? "bell.and.waves.left.and.right.fill" : W.symbol(a.mode)).foregroundStyle(accent)
+                    Text(a.lineShort).font(.system(size: 12, weight: .bold)).foregroundStyle(accent)
+                        .lineLimit(1).minimumScaleFactor(0.5)
                 }
             }
             .widgetURL(URL(string: a.url))
@@ -92,7 +74,8 @@ struct CompanionLiveActivity: Widget {
     }
 }
 
-/// Écran verrouillé : ligne, descente, prochain arrêt, arrêts restants et barre d'avancement
+/// Écran verrouillé, compact comme l'encart de l'app : numéro de ligne, message, une ligne de détail,
+/// arrêts restants à droite et fine barre d'avancement
 private struct LockScreenView: View {
     let a: CompanionAttributes
     let s: CompanionAttributes.ContentState
@@ -102,69 +85,90 @@ private struct LockScreenView: View {
         let fg2 = s.urgent ? W.onYellow.opacity(0.75) : W.text2
         let accent = s.urgent ? W.onYellow : W.violet
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 LineBadge(a: a)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(s.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(fg2).lineLimit(1)
-                    Text(s.headline).font(.system(size: 18, weight: .bold)).foregroundStyle(fg).lineLimit(2)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(s.headline).font(.system(size: 17, weight: .bold)).foregroundStyle(fg)
+                        .lineLimit(2).minimumScaleFactor(0.85)
+                    Detail(s: s, color: fg2)
                 }
-                Spacer(minLength: 4)
-                if let r = s.remaining {
-                    VStack(alignment: .trailing, spacing: 0) {
-                        Text("\(r)").font(.system(size: 34, weight: .bold)).monospacedDigit().foregroundStyle(accent)
-                            .contentTransition(.numericText(value: Double(r)))
-                        Text(s.stopsText).font(.caption2).foregroundStyle(fg2).lineLimit(1)
-                    }
-                } else if s.ended {
-                    Image(systemName: "checkmark.circle.fill").font(.largeTitle).foregroundStyle(W.violet)
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Remaining(s: s, accent: accent, unit: fg2)
             }
-            ProgressRow(s: s, accent: accent, track: s.urgent ? W.onYellow.opacity(0.2) : W.surface2, text: fg2)
+            Bar(progress: s.progress, accent: accent, track: s.urgent ? W.onYellow.opacity(0.2) : W.surface2)
         }
-        .padding(16)
+        .padding(14)
     }
 }
 
-/// Barre d'avancement et heure d'arrivée
-private struct ProgressRow: View {
+/// Une ligne : « Descente à Hannut · 16:42 »
+private struct Detail: View {
+    let s: CompanionAttributes.ContentState
+    let color: Color
+
+    var body: some View {
+        Group {
+            if let arr = s.arrival, !s.ended {
+                Text(s.title) + Text(" · ") + Text(arr, style: .time)
+            } else {
+                Text(s.title)
+            }
+        }
+        .font(.system(size: 13, weight: .medium)).monospacedDigit()
+        .foregroundStyle(color)
+        .lineLimit(1)
+    }
+}
+
+/// Arrêts restants en grand (ou coche à l'arrivée)
+private struct Remaining: View {
     let s: CompanionAttributes.ContentState
     let accent: Color
-    let track: Color
-    let text: Color
+    let unit: Color
 
     var body: some View {
-        HStack(spacing: 10) {
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(track)
-                    Capsule().fill(accent).frame(width: max(6, geo.size.width * s.progress))
-                }
+        if let r = s.remaining {
+            VStack(alignment: .trailing, spacing: -2) {
+                Text("\(r)").font(.system(size: 28, weight: .bold)).monospacedDigit().foregroundStyle(accent)
+                    .contentTransition(.numericText(value: Double(r)))
+                Text(s.stopsText).font(.system(size: 10, weight: .semibold)).foregroundStyle(unit).lineLimit(1)
             }
-            .frame(height: 6)
-            if let arr = s.arrival {
-                HStack(spacing: 4) {
-                    Image(systemName: "clock").font(.caption2)
-                    Text(arr, style: .time).font(.system(size: 13, weight: .semibold)).monospacedDigit()
-                }
-                .foregroundStyle(text)
-                .fixedSize()
-            }
+            .fixedSize()
+        } else if s.ended {
+            Image(systemName: "checkmark.circle.fill").font(.title2).foregroundStyle(W.violet)
         }
     }
 }
 
-/// Numéro de ligne aux couleurs de la ligne
-private struct LineBadge: View {
-    let a: CompanionAttributes
+/// Fine barre d'avancement jusqu'à la descente
+private struct Bar: View {
+    let progress: Double
+    let accent: Color
+    let track: Color
 
     var body: some View {
-        HStack(spacing: 4) {
-            Image(systemName: W.symbol(a.mode)).font(.system(size: 13, weight: .semibold))
-            Text(a.lineShort).font(.system(size: 17, weight: .bold)).monospacedDigit().lineLimit(1)
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(track)
+                Capsule().fill(accent).frame(width: max(4, geo.size.width * progress))
+            }
         }
-        .foregroundStyle(W.hex(a.lineText, W.text))
-        .padding(.horizontal, 8)
-        .frame(minWidth: 44, minHeight: 34)
-        .background(W.hex(a.lineColor, W.surface2), in: RoundedRectangle(cornerRadius: 3))
+        .frame(height: 4)
+    }
+}
+
+/// Numéro de ligne aux couleurs de la ligne, sans pictogramme de mode
+private struct LineBadge: View {
+    let a: CompanionAttributes
+    var compact = false
+
+    var body: some View {
+        Text(a.lineShort)
+            .font(.system(size: compact ? 13 : 18, weight: .bold)).monospacedDigit()
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .foregroundStyle(W.hex(a.lineText, W.text))
+            .padding(.horizontal, compact ? 5 : 8)
+            .frame(minWidth: compact ? 24 : 46, minHeight: compact ? 20 : 36)
+            .background(W.hex(a.lineColor, W.surface2), in: RoundedRectangle(cornerRadius: compact ? 2 : 3))
     }
 }

@@ -319,7 +319,9 @@ final class CompanionSession: NSObject, CLLocationManagerDelegate {
         return CompanionAttributes.ContentState(
             title: t("companion.alightAt", ["name": stopName(tr)]),
             headline: headline(p, d, alight: tr.alightIndex),
-            stopsText: counting ? t("app.companion.chipStops", ["count": p.remaining]) : "",
+            // Unité seule (« arrêts ») : le nombre est affiché en grand juste au-dessus
+            stopsText: counting ? t("app.companion.chipStops", ["count": p.remaining])
+                .replacingOccurrences(of: "\(p.remaining)", with: "").trimmingCharacters(in: .whitespaces) : "",
             remaining: counting ? p.remaining : nil,
             progress: counting ? fraction(p, d, alight: tr.alightIndex) : (p.phase == .arrived ? 1 : 0),
             arrival: p.arrival,
