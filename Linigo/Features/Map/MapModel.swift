@@ -50,6 +50,23 @@ final class MapModel {
     var geoDenied = false
     /// Région gardée : au retour sur l'onglet, même endroit
     var region: MKCoordinateRegion?
+    /// Réseaux affichés (aucun = tous), comme le filtre du site ; les départs du quai ouvert suivent
+    private(set) var operators: Set<String> = []
+
+    func setOperators(_ ops: Set<String>) {
+        guard ops != operators else { return }
+        operators = ops
+        if let p = selected { reloadBoard(p) }
+    }
+
+    /// Arrêts de la zone filtrés par réseau (trains internationaux rangés avec la SNCB)
+    var visibleStops: [MapPoint] {
+        operators.isEmpty ? stops : stops.filter { ($0.operators ?? []).contains { operators.contains(filterGroup($0)) } }
+    }
+
+    private var operatorsParam: String? {
+        operators.isEmpty ? nil : FILTER_OPERATORS.filter { operators.contains($0) }.map(operatorsOf).joined(separator: ",")
+    }
 
     @ObservationIgnored private var areaTask: Task<Void, Never>?
     @ObservationIgnored private var boardTask: Task<Void, Never>?
@@ -85,13 +102,23 @@ final class MapModel {
         boardTask?.cancel()
         closeTrip()
         selected = p
+        guard let p else {
+            board = nil
+            boardError = false
+            return
+        }
+        reloadBoard(p)
+    }
+
+    /// Prochains départs du quai, relus toutes les 30 s
+    private func reloadBoard(_ p: MapPoint) {
+        boardTask?.cancel()
         board = nil
         boardError = false
-        guard let p else { return }
         boardTask = Task {
             while !Task.isCancelled {
                 do {
-                    let d = try await Api.shared.departures(p.id, limit: 8, operators: nil, quay: p.quay)
+                    let d = try await Api.shared.departures(p.id, limit: 8, operators: operatorsParam, quay: p.quay)
                     if Task.isCancelled { return }
                     board = d
                     boardError = false

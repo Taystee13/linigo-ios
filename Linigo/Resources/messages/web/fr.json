@@ -698,6 +698,8 @@
     "gpsLive": "Position GPS du véhicule en direct",
     "estimated": "Position estimée d’après l’horaire (pas de GPS pour ce véhicule)",
     "resize": "Agrandir ou réduire le panneau",
-    "tripDetails": "Détails de la course"
+    "tripDetails": "Détails de la course",
+    "heading": "Carte",
+    "hint": "Touchez un arrêt sur la carte pour voir ses prochains départs."
   }
 }

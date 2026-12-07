@@ -24,9 +24,9 @@ struct MapScreen: View {
         .background(C.bg.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .onAppear(perform: begin)
-        // Nouvel arrêt ou nouvelle course : panneau réduit rouvert
-        .onChange(of: model.selected?.key) { _, _ in if sheet == 0 { sheet = 1 } }
-        .onChange(of: model.trip?.ref) { _, _ in if sheet == 0 { sheet = 1 } }
+        // Panneau moyen dès qu'un arrêt ou une course s'ouvre, réduit à son titre sinon (comme le site)
+        .onChange(of: model.selected?.key) { _, _ in resize(model.selected != nil || model.trip != nil ? 1 : 0) }
+        .onChange(of: model.trip?.ref) { _, _ in resize(model.selected != nil || model.trip != nil ? 1 : 0) }
         .onReceive(Timer.publish(every: 5, on: .main, in: .common).autoconnect()) { now = $0 }
         .occupancyPopup()
     }
@@ -34,6 +34,7 @@ struct MapScreen: View {
     private func begin() {
         guard !started else { return }
         started = true
+        sheet = tripRef != nil || model.selected != nil ? 1 : 0
         if let tr = tripRef {
             model.openTrip(ref: tr.ref, date: tr.date, stopId: tr.stop)
         } else if let r = model.region {
@@ -77,7 +78,7 @@ struct MapScreen: View {
                     .annotationTitles(.hidden)
                 }
             } else if !model.tooFar {
-                ForEach(model.stops, id: \.key) { p in
+                ForEach(model.visibleStops, id: \.key) { p in
                     Annotation(p.name, coordinate: CLLocationCoordinate2D(latitude: p.lat, longitude: p.lon), anchor: .center) {
                         StopPin(p: p, selected: model.selected?.key == p.key)
                             .onTapGesture { withAnimation(.easeOut(duration: 0.2)) { model.select(p) } }
@@ -99,36 +100,29 @@ struct MapScreen: View {
         guard let pts = trip.path?.coords, pts.count >= 2 else { return }
         framedTrip = trip.ref
         let lats = pts.map(\.latitude), lons = pts.map(\.longitude)
-        let center = CLLocationCoordinate2D(latitude: (lats.min()! + lats.max()!) / 2, longitude: (lons.min()! + lons.max()!) / 2)
-        let span = MKCoordinateSpan(latitudeDelta: (lats.max()! - lats.min()!) * 1.4 + 0.004, longitudeDelta: (lons.max()! - lons.min()!) * 1.4 + 0.004)
+        // Le panneau couvre le bas de l'écran (~55 %) : le tracé est cadré dans la moitié haute, comme le site
+        let latSpan = (lats.max()! - lats.min()!) * 1.3 + 0.003
+        let regionLat = latSpan / 0.42
+        let center = CLLocationCoordinate2D(latitude: (lats.min()! + lats.max()!) / 2 - regionLat * 0.27, longitude: (lons.min()! + lons.max()!) / 2)
+        let span = MKCoordinateSpan(latitudeDelta: regionLat, longitudeDelta: (lons.max()! - lons.min()!) * 1.3 + 0.004)
         withAnimation(.easeInOut(duration: 0.7)) { position = .region(MKCoordinateRegion(center: center, span: span)) }
     }
 
+    /// Haut de la carte : fermer à gauche, ma position à droite, invitation à rapprocher la carte au centre
     @ViewBuilder private func overlays(height: CGFloat) -> some View {
-        VStack(spacing: 0) {
+        ZStack(alignment: .top) {
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
+                panel(height: height)
+            }
             HStack(alignment: .top) {
                 if let onClose {
                     FloatingButton(symbol: "x", label: t("map.close"), action: onClose)
                 }
                 Spacer()
-            }
-            .padding(12)
-            if model.tooFar && model.trip == nil {
-                Text(t("map.zoomIn"))
-                    .font(T.small).foregroundStyle(C.text)
-                    .padding(.horizontal, 12).padding(.vertical, 8)
-                    .glassSurface()
-                    .padding(.top, onClose == nil ? 12 : 0)
-            }
-            Spacer()
-            if model.selected == nil && model.trip == nil {
-                HStack {
-                    Spacer()
+                if model.trip == nil {
                     VStack(alignment: .trailing, spacing: 6) {
-                        if model.geoDenied {
-                            Text(t("map.geoDenied")).font(T.tiny).foregroundStyle(C.late).padding(8).glassSurface()
-                        }
-                        FloatingButton(symbol: "locateFixed", label: t("map.aroundMe"), tint: model.locating ? C.violet : C.text) {
+                        FloatingButton(symbol: "locateFixed", label: t("map.aroundMe"), tint: model.locating ? C.violet.opacity(0.5) : C.violet) {
                             Task {
                                 if let c = await model.locate() {
                                     withAnimation(.easeInOut(duration: 0.8)) {
@@ -137,144 +131,228 @@ struct MapScreen: View {
                                 }
                             }
                         }
+                        if model.geoDenied {
+                            Text(t("map.geoDenied")).font(T.small).foregroundStyle(C.text2)
+                                .frame(maxWidth: 240, alignment: .leading)
+                                .padding(.horizontal, 12).padding(.vertical, 8)
+                                .card()
+                        }
                     }
                 }
-                .padding(12)
             }
-            if model.selected != nil || model.trip != nil {
-                panel(height: height).transition(.move(edge: .bottom).combined(with: .opacity))
+            .padding(12)
+            if model.tooFar && model.trip == nil {
+                Text(t("map.zoomIn"))
+                    .font(lf(15, 600)).foregroundStyle(C.text)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 16).padding(.vertical, 8)
+                    .card()
+                    .shadow(color: .black.opacity(0.25), radius: 8, y: 2)
+                    .padding(.horizontal, 68).padding(.top, 16)
+                    .allowsHitTesting(false)
             }
         }
     }
 
-    /// Panneau de l'arrêt ou de la course, posé en bas sur la carte (verre sur iOS 26). Poignée : glisser vers
-    /// le haut l'agrandit, vers le bas le réduit ; un toucher bascule réduit ↔ moyen (comme le site)
+    /// Panneau du bas (stop-map.tsx du site) : filet jaune, en-tête toujours visible, contenu à hauteur de son
+    /// texte jusqu'à 55 % (moyen) ou 88 % (grand) de l'écran. Poignée : glisser vers le haut l'agrandit, vers le
+    /// bas le réduit ; un toucher bascule réduit ↔ moyen
     private func panel(height: CGFloat) -> some View {
-        let maxH: CGFloat = sheet == 2 ? max(420, height * 0.82) : 420
-        return VStack(spacing: 0) {
-            Capsule().fill(C.text2.opacity(0.5)).frame(width: 40, height: 5)
-                .frame(maxWidth: .infinity, minHeight: 22)
-                .contentShape(Rectangle())
-                .onTapGesture { withAnimation(.easeOut(duration: 0.25)) { sheet = sheet == 0 ? 1 : 0 } }
-                .accessibilityElement()
-                .accessibilityLabel(t("map.resize"))
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction { withAnimation { sheet = sheet == 0 ? 1 : 0 } }
-            HStack(spacing: 0) {
-                if model.trip != nil && model.selected != nil {
-                    IconButton(symbol: "chevronLeft", label: t("map.backToStop")) { withAnimation { model.closeTrip() } }
+        VStack(alignment: .leading, spacing: 0) {
+            Rectangle().fill(C.yellow).frame(height: 4)
+            VStack(alignment: .leading, spacing: 0) {
+                Capsule().fill(C.line).frame(width: 40, height: 4)
+                    .frame(maxWidth: .infinity, minHeight: 20)
+                    .contentShape(Rectangle())
+                    .onTapGesture { resize(sheet == 0 ? 1 : 0) }
+                    .accessibilityElement()
+                    .accessibilityLabel(t("map.resize"))
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction { resize(sheet == 0 ? 1 : 0) }
+                header
+                    .padding(.horizontal, 16).padding(.bottom, 12)
+            }
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 20).onEnded { g in
+                    let dy = g.translation.height
+                    if dy < -25 { resize(dy < -160 ? 2 : min(2, sheet + 1)) }
+                    else if dy > 25 { resize(dy > 160 ? 0 : max(0, sheet - 1)) }
                 }
-                VStack(alignment: .leading, spacing: 1) {
-                    if let s = model.selected {
-                        Text(s.name).font(lf(20, 700)).foregroundStyle(C.text).lineLimit(1)
-                        Text((s.operators ?? []).map(operatorName).joined(separator: " · ")).font(T.tiny).foregroundStyle(C.text2)
-                    } else if let d = model.trip?.detail {
-                        Text(t("app.course.openMap")).font(lf(20, 700)).foregroundStyle(C.text).lineLimit(1)
-                        Text(operatorName(d.train.operator_)).font(T.tiny).foregroundStyle(C.text2)
+            )
+            if sheet > 0 {
+                // Contenu court : pas de défilement ; plus long : il défile sous l'en-tête
+                ViewThatFits(in: .vertical) {
+                    panelContent
+                    ScrollView { panelContent }.scrollIndicators(.hidden)
+                }
+                .frame(maxHeight: height * (sheet == 2 ? 0.88 : 0.55) - 90, alignment: .top)
+                .transition(.opacity)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(C.surface.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Rectangle().fill(C.line).frame(height: 1).offset(y: -1) }
+        .shadow(color: .black.opacity(0.3), radius: 16, y: -2)
+    }
+
+    private func resize(_ s: Int) {
+        withAnimation(.easeOut(duration: 0.22)) { sheet = s }
+    }
+
+    @ViewBuilder private var header: some View {
+        if let trip = model.trip {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 8) {
+                    if model.selected != nil {
+                        IconButton(symbol: "chevronLeft", label: t("map.backToStop")) { withAnimation { model.closeTrip() } }
+                            .padding(.leading, -12)
+                    }
+                    if let d = trip.detail { LineBadge(line: d.train.line, small: true) }
+                    Text(trip.detail?.train.headsign ?? t("map.loading"))
+                        .font(lf(22, 700)).foregroundStyle(C.text).lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                // GPS : les ondes du véhicule suffisent ; on ne signale que la position estimée
+                if let d = trip.detail, trip.running, d.vehiclePosition == nil {
+                    Text(t("map.estimated")).font(T.tiny).foregroundStyle(C.text2)
+                }
+            }
+        } else if let s = model.selected {
+            HStack(alignment: .top, spacing: 4) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(s.name).font(lf(28, 700)).foregroundStyle(C.text).lineLimit(2)
+                        .accessibilityAddTraits(.isHeader)
+                    if !towards.isEmpty {
+                        Text(t("map.towards", ["list": towards.joined(separator: ", ")]))
+                            .font(T.small).foregroundStyle(C.text2).lineLimit(1)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 8)
-                .padding(.leading, model.trip != nil && model.selected != nil ? 0 : 12)
-                if onClose == nil || model.selected != nil {
-                    IconButton(symbol: "x", label: t("map.close")) { withAnimation { model.select(nil) } }
-                }
+                IconButton(symbol: "x", label: t("map.close")) { withAnimation { model.select(nil) } }
+                    .padding(.trailing, -12)
             }
-            if sheet > 0 {
-                Divider().overlay(C.line)
-                if let trip = model.trip {
-                    tripPanel(trip)
-                } else {
-                    boardPanel
-                }
-            }
+        } else {
+            Text(t("map.heading")).font(lf(32, 700)).foregroundStyle(C.text)
+                .accessibilityAddTraits(.isHeader)
         }
-        .frame(maxHeight: maxH)
-        .glassSurface(tint: C.bg.opacity(0.55), fill: C.bg)
-        .gesture(
-            DragGesture(minimumDistance: 20).onEnded { g in
-                let dy = g.translation.height
-                withAnimation(.easeOut(duration: 0.25)) {
-                    if dy < -25 { sheet = dy < -160 ? 2 : min(2, sheet + 1) }
-                    else if dy > 25 { sheet = dy > 160 ? 0 : max(0, sheet - 1) }
-                }
+    }
+
+    /// Sens du quai : destinations desservies (trois au plus)
+    private var towards: [String] {
+        guard model.selected?.quay != nil, let b = model.board else { return [] }
+        return Array(b.departures.map(\.headsign).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.prefix(3))
+    }
+
+    @ViewBuilder private var panelContent: some View {
+        if let trip = model.trip {
+            tripPanel(trip)
+        } else if model.selected != nil {
+            boardPanel
+        } else {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(t("map.hint")).font(T.body).foregroundStyle(C.text2)
+                    .fixedSize(horizontal: false, vertical: true)
+                NetworkTabs(nets: FILTER_OPERATORS, selected: model.operators) { model.setOperators($0) }
             }
-        )
-        .padding(.horizontal, 8).padding(.bottom, 8)
+            .padding(.horizontal, 16).padding(.bottom, 20)
+        }
     }
 
     private var boardPanel: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                if model.boardError {
-                    StateMessage(text: t("map.error"), color: C.cancel)
-                } else if let b = model.board {
-                    if b.departures.isEmpty {
-                        StateMessage(text: t("map.none"))
-                    } else {
-                        ForEach(Array(b.departures.enumerated()), id: \.offset) { i, d in
-                            Button {
-                                if let tr = d.train { withAnimation { model.openTrip(ref: tr.ref, date: tr.serviceDate, stopId: model.selected?.id) } }
-                            } label: {
-                                DepartureRow(d: d, now: now, index: i)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
+        VStack(spacing: 0) {
+            Rectangle().fill(C.line).frame(height: 1)
+            if model.boardError {
+                StateMessage(text: t("map.error"), color: C.cancel)
+            } else if let b = model.board {
+                if b.departures.isEmpty {
+                    StateMessage(text: t("map.none"))
                 } else {
-                    StateMessage(text: t("map.loading"))
-                }
-                if let s = model.selected {
-                    OutlineButton(title: t("map.allDepartures"), icon: "arrowRight") {
-                        Router.shared.push(.stop(id: s.id, name: s.name))
+                    ForEach(Array(b.departures.enumerated()), id: \.offset) { i, d in
+                        Button {
+                            if let tr = d.train { withAnimation { model.openTrip(ref: tr.ref, date: tr.serviceDate, stopId: model.selected?.id) } }
+                        } label: {
+                            DepartureRow(d: d, now: now, index: i)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .padding(12)
                 }
+            } else {
+                StateMessage(text: t("map.loading"))
+            }
+            if let s = model.selected {
+                PanelLink(title: t("map.allDepartures")) { Router.shared.push(.stop(id: s.id, name: s.name)) }
             }
         }
-        .scrollIndicators(.hidden)
     }
 
+    /// Aperçu de la course (TrainPreview du site) : statut, véhicule et affluence, perturbations, tous les arrêts
     private func tripPanel(_ trip: MapTrip) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if let d = trip.detail {
-                HStack(spacing: 10) {
-                    LineBadge(line: d.train.line)
-                    Text(d.train.headsign).font(T.row).foregroundStyle(C.text).lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 8) {
+                    StatusCard(d: d, now: now, hasStop: trip.stopId != nil)
+                    if d.train.operator_ == "sncb" || d.composition != nil {
+                        if d.train.operator_ == "sncb" && d.train.mode == Mode.bus {
+                            ReplacementBusCard(d: d)
+                        } else {
+                            CompositionCard(d: d)
+                        }
+                    } else if let info = d.occupancy {
+                        // Pas de véhicule annoncé : encart d'affluence seul ; un toucher ouvre le signalement
+                        ChipsWithOccupancy(d: d) {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(t("occupancy.title")).font(lf(15, 600)).foregroundStyle(C.text)
+                                Text(t("occupancy.atStop", ["stop": info.stopName])).font(T.tiny).foregroundStyle(C.text2).lineLimit(1)
+                            }
+                            .frame(minHeight: 48)
+                        }
+                        .padding(14)
+                        .card()
+                    }
                 }
-                if let n = d.nextStopName {
-                    Text(t("train.nextStop", ["name": n])).font(T.small).foregroundStyle(C.text2).padding(.top, 6)
+                .id(OccupancyReporter.key(d))
+                .padding(.horizontal, 12).padding(.top, 4)
+                if !(d.alerts ?? []).isEmpty {
+                    AlertsGroup(alerts: d.alerts ?? [], compact: true).padding(.top, 8)
                 }
-                let gps = d.vehiclePosition != nil
-                HStack(spacing: 8) {
-                    square2.fill(gps ? C.violet : C.surface2).frame(width: 10, height: 10)
-                    Text(t(gps ? "map.gpsLive" : "map.estimated")).font(T.tiny).foregroundStyle(C.text2)
+                VStack(spacing: 0) {
+                    ForEach(Array(d.stops.enumerated()), id: \.offset) { i, s in
+                        TimelineRow(s: s, index: i, count: d.stops.count, mode: d.train.mode)
+                    }
                 }
-                .padding(.top, 6)
+                .padding(.top, 8)
                 if onClose == nil {
-                    OutlineButton(title: t("map.tripDetails"), icon: "arrowRight") {
+                    PanelLink(title: t("map.tripDetails")) {
                         Router.shared.push(.course(ref: trip.ref, date: trip.date, stop: trip.stopId))
                     }
-                    .padding(.top, 10)
-                }
-                // Affluence au départ de l'arrêt ; un toucher ouvre le signalement (comme l'encart du véhicule)
-                if let info = d.occupancy, info.value != nil || OccupancyReporter.shared.canReport(d) {
-                    ChipsWithOccupancy(d: d) {
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(t("occupancy.title")).font(lf(15, 600)).foregroundStyle(C.text)
-                            Text(t("occupancy.atStop", ["stop": info.stopName])).font(T.tiny).foregroundStyle(C.text2).lineLimit(1)
-                        }
-                        .frame(minHeight: 48)
-                    }
-                    .id(OccupancyReporter.key(d))
-                    .padding(.top, 10)
                 }
             } else {
                 StateMessage(text: t("map.loading"))
             }
         }
-        .padding(12)
+        .padding(.bottom, 8)
+    }
+}
+
+/// Lien en bas du panneau (« Tous les départs… », « Détails de la course ») : violet, filet au-dessus
+private struct PanelLink: View {
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Text(title).font(lf(16, 600))
+                LucideIcon(name: "chevronRight", size: 18, tint: C.violet)
+            }
+            .foregroundStyle(C.violet)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .top) { Rectangle().fill(C.line).frame(height: 1) }
     }
 }
 

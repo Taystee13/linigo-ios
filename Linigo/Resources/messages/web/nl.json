@@ -698,6 +698,8 @@
     "gpsLive": "Live GPS-positie van het voertuig",
     "estimated": "Geschatte positie volgens de dienstregeling (geen GPS voor dit voertuig)",
     "resize": "Paneel vergroten of verkleinen",
-    "tripDetails": "Details van de rit"
+    "tripDetails": "Details van de rit",
+    "heading": "Kaart",
+    "hint": "Tik op een halte op de kaart om de volgende vertrekken te zien."
   }
 }

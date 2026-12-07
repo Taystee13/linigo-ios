@@ -221,8 +221,8 @@ private struct Destination: View {
     }
 }
 
-/// Encart de statut (StatusCard de train-view.tsx).
-private struct StatusCard: View {
+/// Encart de statut (StatusCard de train-view.tsx), repris dans l'aperçu d'une course sur la carte.
+struct StatusCard: View {
     let d: TrainDetailResponse
     let now: Date
     let hasStop: Bool

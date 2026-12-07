@@ -698,6 +698,8 @@
     "gpsLive": "Live vehicle GPS position",
     "estimated": "Estimated position from the timetable (no GPS for this vehicle)",
     "resize": "Expand or collapse the panel",
-    "tripDetails": "Trip details"
+    "tripDetails": "Trip details",
+    "heading": "Map",
+    "hint": "Tap a stop on the map to see its next departures."
   }
 }

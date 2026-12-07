@@ -698,6 +698,8 @@
     "gpsLive": "Live-GPS-Position des Fahrzeugs",
     "estimated": "Geschätzte Position laut Fahrplan (kein GPS für dieses Fahrzeug)",
     "resize": "Bereich vergrößern oder verkleinern",
-    "tripDetails": "Fahrtdetails"
+    "tripDetails": "Fahrtdetails",
+    "heading": "Karte",
+    "hint": "Tippen Sie auf eine Haltestelle auf der Karte, um die nächsten Abfahrten zu sehen."
   }
 }

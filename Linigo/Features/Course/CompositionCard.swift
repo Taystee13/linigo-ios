@@ -151,7 +151,9 @@ struct ChipsWithOccupancy<Content: View>: View {
     private var reporter: OccupancyReporter { .shared }
 
     var body: some View {
-        let canReport = reporter.canReport(d)
+        // Une fois l'avis envoyé, la pastille n'ouvre plus rien : le panneau se replie
+        let voted = reporter.vote(d) != nil
+        let canReport = reporter.canReport(d) && !voted
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 6) {
                 FlowLayout(spacing: 6) { chips }
@@ -165,6 +167,8 @@ struct ChipsWithOccupancy<Content: View>: View {
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
         }
+        .animation(reduceMotion ? .easeInOut(duration: 0.15) : .snappy(duration: 0.28), value: voted)
+        .onChange(of: voted) { _, v in if v { reporting = false } }
     }
 }
 
