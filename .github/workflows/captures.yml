@@ -46,7 +46,7 @@ jobs:
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl ui "$UDID" appearance dark || true
-          xcrun simctl status_bar "$UDID" override --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          xcrun simctl status_bar "$UDID" override --time "$(TZ=Europe/Brussels date +%H:%M)" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
           xcrun simctl install "$UDID" build-sim/Build/Products/Debug-iphonesimulator/linigo.app
           xcrun simctl privacy "$UDID" grant location app.linigo || true
           # Gare de Liège-Guillemins, comme les captures Android
