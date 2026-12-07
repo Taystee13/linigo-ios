@@ -245,7 +245,7 @@ struct MapScreen: View {
                 if let n = d.nextStopName {
                     Text(t("train.nextStop", ["name": n])).font(T.small).foregroundStyle(C.text2).padding(.top, 6)
                 }
-                let gps = d.vehiclePosition != nil && d.vehiclePosition?.prediction == nil
+                let gps = d.vehiclePosition != nil
                 HStack(spacing: 8) {
                     square2.fill(gps ? C.violet : C.surface2).frame(width: 10, height: 10)
                     Text(t(gps ? "map.gpsLive" : "map.estimated")).font(T.tiny).foregroundStyle(C.text2)
@@ -305,7 +305,7 @@ private struct VehicleMarker: View {
     let d: TrainDetailResponse
 
     var body: some View {
-        let gps = d.vehiclePosition != nil && d.vehiclePosition?.prediction == nil
+        let gps = d.vehiclePosition != nil
         let bg = Color(api: d.train.line.color, fallback: C.violet)
         let fg = Color(api: d.train.line.textColor, fallback: C.text)
         LucideIcon(name: Lucide.mode(d.train.mode), size: 20, tint: fg, stroke: 2.4)
