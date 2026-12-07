@@ -23,6 +23,19 @@ struct CourseView: View {
     private var currentDate: Int? { shownRef == nil ? date : shownDate }
 
     var body: some View {
+        lifecycle(screen)
+            // Course qui prend du retard ou est supprimée pendant qu'on la regarde : vibration d'alerte
+            .sensoryFeedback(.warning, trigger: watch) { old, new in shouldWarn(old, new) }
+            .onChange(of: NetworkStatus.shared.online) { _, ok in if ok { Task { await model.refresh() } } }
+            // Confirmation d'un signalement d'affluence (encart du véhicule)
+            .occupancyPopup()
+            .fullScreenCover(isPresented: $mapOpen) {
+                MapScreen(tripRef: (currentRef, currentDate, stop), onClose: { mapOpen = false })
+            }
+    }
+
+    /// Contenu de la page : course, ou retour, erreur et chargement
+    private var screen: some View {
         ZStack {
             C.bg.ignoresSafeArea()
             if let d = model.detail {
@@ -46,6 +59,11 @@ struct CourseView: View {
             }
         }
         .animation(.easeOut(duration: 0.22), value: model.detail == nil)
+    }
+
+    /// Démarrage, arrêt, premier plan et horloge de la page
+    private func lifecycle<V: View>(_ v: V) -> some View {
+        v
         // En-tête maison : bouton retour en verre à côté du numéro de ligne (retour par glissement conservé)
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { model.start(currentRef, currentDate, stop) }
@@ -59,14 +77,10 @@ struct CourseView: View {
             }
         }
         .ticking(every: 10) { now = $0 }
-        // Course qui prend du retard ou est supprimée pendant qu'on la regarde : vibration d'alerte
-        .sensoryFeedback(.warning, trigger: watch) { old, new in old.ref == new.ref && !old.ref.isEmpty && new.level >= old.level + 2 }
-        .onChange(of: NetworkStatus.shared.online) { _, ok in if ok { Task { await model.refresh() } } }
-        // Confirmation d'un signalement d'affluence (encart du véhicule)
-        .occupancyPopup()
-        .fullScreenCover(isPresented: $mapOpen) {
-            MapScreen(tripRef: (currentRef, currentDate, stop), onClose: { mapOpen = false })
-        }
+    }
+
+    private func shouldWarn(_ old: Watch, _ new: Watch) -> Bool {
+        old.ref == new.ref && !old.ref.isEmpty && new.level >= old.level + 2
     }
 
     private func show(_ ref: String, _ date: Int) {

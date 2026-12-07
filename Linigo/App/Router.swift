@@ -95,7 +95,7 @@ extension EnvironmentValues {
 }
 
 /// Identifiant de la transition : le même que celui de la page Course (référence, jour, arrêt)
-func courseZoomId(_ ref: String, _ date: Int?, _ stop: String?) -> String { CourseCache.key(ref, date, stop) }
+func courseZoomId(_ ref: String, _ date: Int?, _ stop: String?) -> String { "\(ref)~\(date.map(String.init) ?? "")~\(stop ?? "")" }
 
 private struct CourseZoomSource: ViewModifier {
     let id: String
