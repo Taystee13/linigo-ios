@@ -110,7 +110,7 @@ struct ReplacementBusCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if let svg = Illustrations.shared.replacementBus() { SvgImage(svg: svg) }
+            if let svg = Illustrations.shared.replacementBus() { SvgImage(svg: svg, scale: vehicleScale(Illustrations.size(svg).height)) }
             Text(t("train.replacementBus")).font(lf(13, 700)).foregroundStyle(C.bg)
                 .padding(.horizontal, 10).padding(.vertical, 4).background(C.violet)
                 .padding(.top, 8)

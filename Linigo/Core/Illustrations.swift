@@ -124,16 +124,24 @@ final class Illustrations {
     }
 }
 
-/// SVG à sa taille déclarée
+/// SVG à sa taille déclarée, multipliée par `scale`
 struct SvgImage: View {
     let svg: String
     var color: Color? = nil
+    var scale: CGFloat = 1
 
     var body: some View {
         let s = Illustrations.size(svg)
-        SVGView(svg: svg, color: color).frame(width: s.width, height: s.height)
+        SVGView(svg: svg, color: color).frame(width: s.width * scale, height: s.height * scale)
     }
 }
+
+/// Hauteur commune des dessins de véhicules : bus, tram, rame de train ou car de remplacement sont tous mis
+/// à l'échelle pour l'occuper (hauteur d'un bus), quelle que soit la hauteur de leur dessin d'origine
+let VEHICLE_DRAWING_HEIGHT: CGFloat = 136
+
+/// Échelle qui ramène un dessin de hauteur `height` à la hauteur commune
+func vehicleScale(_ height: CGFloat) -> CGFloat { VEHICLE_DRAWING_HEIGHT / max(1, height) }
 
 /// Pictogramme d'équipement
 struct EquipmentIcon: View {
@@ -205,41 +213,41 @@ struct TrainIllustration: View {
 
     private func drawing(_ svg: String) -> some View {
         let size = Illustrations.size(svg)
+        let k = vehicleScale(size.height)
+        let w = size.width * k
         let items = r.zoneItems ?? []
-        let roof = CGFloat(r.roof ?? 20)
-        // Haut des pictogrammes dans le dessin ; l'espace vide au-dessus est retiré de la mise en page
-        let iconY = roof - Self.iconGap - 24
-        let crop: CGFloat = items.isEmpty ? 0 : max(0, iconY)
-        let pad: CGFloat = items.isEmpty ? 0 : max(0, -iconY)
+        // Pictogrammes à 6 pt au-dessus du toit, dans la hauteur commune (jamais au-dessus du dessin)
+        let iconY = max(0, CGFloat(r.roof ?? 20) * k - Self.iconGap - 24)
         return ZStack(alignment: .topLeading) {
-            SVGView(svg: svg).frame(width: size.width, height: size.height)
+            SVGView(svg: svg).frame(width: w, height: VEHICLE_DRAWING_HEIGHT)
             if !items.isEmpty {
                 ForEach(Array((r.zones ?? []).enumerated()), id: \.offset) { _, x in
                     EquipmentChips(items: items)
-                        .offset(x: CGFloat(x * (r.scale ?? 1)) - CGFloat(items.count * 21), y: iconY)
+                        .offset(x: CGFloat(x * (r.scale ?? 1)) * k - CGFloat(items.count * 21), y: iconY)
                 }
             }
-            Color.clear.frame(width: 1, height: 1).id("head").padding(.leading, max(0, size.width - 1))
+            Color.clear.frame(width: 1, height: 1).id("head").padding(.leading, max(0, w - 1))
         }
-        .frame(width: size.width, height: size.height, alignment: .topLeading)
-        .offset(y: pad - crop)
-        .frame(height: size.height - crop + pad, alignment: .top)
+        .frame(width: w, height: VEHICLE_DRAWING_HEIGHT, alignment: .topLeading)
         .accessibilityLabel(r.name ?? "")
     }
 
     private var cars: some View {
         let list = r.cars ?? []
+        // Une seule échelle pour toute la rame (la plus haute voiture prend la hauteur commune) : locomotive et
+        // voitures gardent leurs proportions entre elles
+        let k = vehicleScale(list.map { Illustrations.size($0.svg).height }.max() ?? VEHICLE_DRAWING_HEIGHT)
         return HStack(alignment: .bottom, spacing: 2) {
             ForEach(Array(list.enumerated()), id: \.offset) { i, car in
                 VStack(spacing: 8) {
-                    if !(car.equipment ?? []).isEmpty {
-                        // Sans hauteur propre : posés à 6 pt au-dessus du toit de la voiture (8 pt d'écart de la colonne)
-                        EquipmentChips(items: car.equipment ?? [])
-                            .frame(height: 0, alignment: .top)
-                            .offset(y: CGFloat(car.roof ?? 48) - Self.iconGap - 24 + 8)
-                            .zIndex(1)
-                    }
-                    SvgImage(svg: car.svg)
+                    SvgImage(svg: car.svg, scale: k)
+                        .overlay(alignment: .top) {
+                            if !(car.equipment ?? []).isEmpty {
+                                // Posés à 6 pt au-dessus du toit de la voiture, sans dépasser le dessin
+                                EquipmentChips(items: car.equipment ?? [])
+                                    .offset(y: max(0, CGFloat(car.roof ?? 48) * k - Self.iconGap - 24))
+                            }
+                        }
                     if car.loco == true {
                         Text(t("composition.locomotive")).font(lf(13, 700)).foregroundStyle(C.text2).padding(.vertical, 4)
                     } else {
