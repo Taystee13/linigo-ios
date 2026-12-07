@@ -75,7 +75,7 @@ final class AppSettings {
     }
 }
 
-private let LANGUAGE_NAMES = ["fr": "Français", "nl": "Nederlands", "de": "Deutsch", "en": "English"]
+let LANGUAGE_NAMES = ["fr": "Français", "nl": "Nederlands", "de": "Deutsch", "en": "English"]
 private let STEPS = 4
 
 /// Assistant de configuration montré une seule fois après l'installation (SetupWizard.kt d'Android) :
