@@ -165,6 +165,15 @@
       "open": "Geöffnet",
       "closed": "Geschlossen",
       "machines24": "Automaten rund um die Uhr"
+    },
+    "occupancy": {
+      "sending": "Ihre Meldung wird gesendet…",
+      "sent": "Meldung gesendet",
+      "yours": "Ihre Meldung: {level}",
+      "closed": "Die Auslastung kann nur für Abfahrten von heute gemeldet werden.",
+      "offline": "Keine Verbindung. Prüfen Sie Ihr Netzwerk und versuchen Sie es erneut.",
+      "retry": "Erneut versuchen",
+      "close": "Schließen"
     }
   }
 }

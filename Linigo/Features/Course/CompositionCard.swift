@@ -142,15 +142,28 @@ private struct ChipValue: View {
 }
 
 /// Pastilles d'équipement à gauche (passent à la ligne si besoin) et affluence toujours à droite.
+/// Un toucher sur l'affluence ouvre le signalement (bus, tram, métro du jour), comme sur Android.
 struct ChipsWithOccupancy<Content: View>: View {
     let d: TrainDetailResponse
     @ViewBuilder let chips: Content
+    @State private var reporting = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var reporter: OccupancyReporter { .shared }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 6) {
-            FlowLayout(spacing: 6) { chips }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            OccupancyChip(value: d.occupancy?.value)
+        let canReport = reporter.canReport(d)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 6) {
+                FlowLayout(spacing: 6) { chips }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                OccupancyChip(value: reporter.value(d), expanded: reporting, onTap: canReport ? {
+                    withAnimation(reduceMotion ? .easeInOut(duration: 0.15) : .snappy(duration: 0.28)) { reporting.toggle() }
+                } : nil)
+            }
+            if reporting && canReport {
+                OccupancyReportPanel(d: d)
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
+            }
         }
     }
 }
@@ -173,11 +186,32 @@ struct OccupancyGauge: View {
     }
 }
 
-/// Pastille d'affluence alignée sur les équipements.
+/// Pastille d'affluence alignée sur les équipements ; touchable quand les voyageurs peuvent la signaler.
 struct OccupancyChip: View {
     let value: Occupancy?
+    var expanded = false
+    var onTap: (() -> Void)? = nil
 
     var body: some View {
+        if let onTap {
+            Button(action: onTap) { chip }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(label)
+                .accessibilityHint(t("occupancy.suggest"))
+                .accessibilityAddTraits(.isButton)
+        } else {
+            chip
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(label)
+        }
+    }
+
+    private var label: String {
+        value.map { t("occupancy.sr", ["level": t("occupancy.\($0.level)")]) } ?? t("occupancy.unknownShort")
+    }
+
+    private var chip: some View {
         HStack(spacing: 8) {
             if let value {
                 OccupancyGauge(o: value)
@@ -185,12 +219,16 @@ struct OccupancyChip: View {
                 LucideIcon(name: "users", size: 20, tint: C.text2)
                 Text("?").font(lf(17, 700)).foregroundStyle(C.text2)
             }
+            if onTap != nil {
+                LucideIcon(name: "chevronDown", size: 14, tint: C.text2)
+                    .rotationEffect(.degrees(expanded ? 180 : 0))
+            }
         }
         .padding(.horizontal, 11)
         .frame(minHeight: 48)
         .background(C.surface2, in: square2)
-        .accessibilityElement(children: value == nil ? .ignore : .contain)
-        .accessibilityLabel(value == nil ? t("occupancy.unknownShort") : "")
+        .overlay(square2.stroke(expanded ? C.violet : .clear, lineWidth: 1))
+        .contentShape(square2)
     }
 }
 

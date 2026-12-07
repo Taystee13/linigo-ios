@@ -165,6 +165,15 @@
       "open": "Ouvert",
       "closed": "Fermé",
       "machines24": "Automates 24h/24"
+    },
+    "occupancy": {
+      "sending": "Envoi de votre signalement…",
+      "sent": "Signalement envoyé",
+      "yours": "Votre avis : {level}",
+      "closed": "On ne peut signaler l’affluence que pour un départ du jour.",
+      "offline": "Pas de connexion. Vérifiez votre réseau et réessayez.",
+      "retry": "Réessayer",
+      "close": "Fermer"
     }
   }
 }

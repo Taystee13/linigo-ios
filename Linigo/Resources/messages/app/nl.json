@@ -165,6 +165,15 @@
       "open": "Open",
       "closed": "Gesloten",
       "machines24": "Automaten 24/7"
+    },
+    "occupancy": {
+      "sending": "Je melding wordt verstuurd…",
+      "sent": "Melding verstuurd",
+      "yours": "Jouw melding: {level}",
+      "closed": "Drukte melden kan alleen voor een vertrek van vandaag.",
+      "offline": "Geen verbinding. Controleer je netwerk en probeer opnieuw.",
+      "retry": "Opnieuw proberen",
+      "close": "Sluiten"
     }
   }
 }

@@ -165,6 +165,15 @@
       "open": "Open",
       "closed": "Closed",
       "machines24": "Ticket machines 24/7"
+    },
+    "occupancy": {
+      "sending": "Sending your report…",
+      "sent": "Report sent",
+      "yours": "Your report: {level}",
+      "closed": "Crowding can only be reported for today’s departures.",
+      "offline": "No connection. Check your network and try again.",
+      "retry": "Try again",
+      "close": "Close"
     }
   }
 }

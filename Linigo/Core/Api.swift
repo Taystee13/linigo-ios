@@ -78,6 +78,27 @@ final class Api {
         return try decoder.decode(T.self, from: data)
     }
 
+    /// Requête POST au corps JSON ; mêmes erreurs que `get` (statut HTTP et code de l'API)
+    func post<T: Decodable>(_ path: String, json body: [String: Any]) async throws -> T {
+        var r = request(url(path))
+        r.httpMethod = "POST"
+        r.setValue("application/json", forHTTPHeaderField: "content-type")
+        r.httpBody = try JSONSerialization.data(withJSONObject: body)
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: r)
+        } catch {
+            throw ApiError(code: "network", status: 0)
+        }
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(status) else {
+            let code = (try? decoder.decode(ApiErrorBody.self, from: data))?.error.code ?? "http_\(status)"
+            throw ApiError(code: code, status: status)
+        }
+        return try decoder.decode(T.self, from: data)
+    }
+
     private func enc(_ s: String) -> String {
         s.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-._~"))) ?? s
     }
@@ -138,6 +159,15 @@ final class Api {
 
     func line(_ slug: String) async throws -> LineDetailResponse {
         try await get("/lines/\(enc(slug))", [("lang", appLang)])
+    }
+
+    /// Signalement d'affluence (un avis par départ et par appareil, identifiant aléatoire) ; rend l'affluence
+    /// recalculée. Erreurs : 429 « rate_limited », 409 « report_closed » (départ d'un autre jour).
+    func reportOccupancy(operator op: String, ref: String, date: Int, stopId: String, level: String, clientId: String) async throws -> Occupancy {
+        let r: OccupancyReportReply = try await post("/occupancy", json: [
+            "operator": op, "ref": ref, "date": date, "stopId": stopId, "level": level, "clientId": clientId,
+        ])
+        return r.occupancy
     }
 
     // MARK: Flux continu (SSE)

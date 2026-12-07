@@ -59,6 +59,8 @@ struct CourseView: View {
             }
         }
         .onReceive(Timer.publish(every: 10, on: .main, in: .common).autoconnect()) { now = $0 }
+        // Confirmation d'un signalement d'affluence (encart du véhicule)
+        .occupancyPopup()
         .fullScreenCover(isPresented: $mapOpen) {
             MapScreen(tripRef: (currentRef, currentDate, stop), onClose: { mapOpen = false })
         }

@@ -28,6 +28,7 @@ struct MapScreen: View {
         .onChange(of: model.selected?.key) { _, _ in if sheet == 0 { sheet = 1 } }
         .onChange(of: model.trip?.ref) { _, _ in if sheet == 0 { sheet = 1 } }
         .onReceive(Timer.publish(every: 5, on: .main, in: .common).autoconnect()) { now = $0 }
+        .occupancyPopup()
     }
 
     private func begin() {
@@ -255,6 +256,18 @@ struct MapScreen: View {
                     OutlineButton(title: t("map.tripDetails"), icon: "arrowRight") {
                         Router.shared.push(.course(ref: trip.ref, date: trip.date, stop: trip.stopId))
                     }
+                    .padding(.top, 10)
+                }
+                // Affluence au départ de l'arrêt ; un toucher ouvre le signalement (comme l'encart du véhicule)
+                if let info = d.occupancy, info.value != nil || OccupancyReporter.shared.canReport(d) {
+                    ChipsWithOccupancy(d: d) {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(t("occupancy.title")).font(lf(15, 600)).foregroundStyle(C.text)
+                            Text(t("occupancy.atStop", ["stop": info.stopName])).font(T.tiny).foregroundStyle(C.text2).lineLimit(1)
+                        }
+                        .frame(minHeight: 48)
+                    }
+                    .id(OccupancyReporter.key(d))
                     .padding(.top, 10)
                 }
             } else {

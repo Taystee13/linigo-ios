@@ -46,6 +46,13 @@ struct TrainRef: Codable, Hashable {
 struct Occupancy: Codable, Hashable {
     let level: String
     let source: String
+    /// Nombre de signalements pris en compte (source « reports » ou « history »)
+    var reports: Int? = nil
+}
+
+/// Réponse de `POST /v1/occupancy` : affluence recalculée du départ
+struct OccupancyReportReply: Codable {
+    let occupancy: Occupancy
 }
 
 struct Departure: Codable, Hashable, Identifiable {
