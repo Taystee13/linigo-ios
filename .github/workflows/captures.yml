@@ -1,0 +1,84 @@
+name: Captures iOS
+
+# Captures du simulateur pour le site (encart des applications), en FR / NL / DE / EN.
+# Ne tourne pas sur main : lancement manuel ou push sur une branche claude/captures*.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/captures.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  captures:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      LINIGO_API_KEY: ${{ secrets.LINIGO_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Outils
+        run: |
+          brew install xcodegen xcbeautify || true
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
+          xcodegen generate
+
+      - name: Build simulateur
+        run: |
+          set -o pipefail
+          xcodebuild -project Linigo.xcodeproj -scheme Linigo -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build-sim \
+            CODE_SIGNING_ALLOWED=NO LINIGO_API_KEY="$LINIGO_API_KEY" build | xcbeautify --renderer github-actions
+
+      - name: Captures
+        run: |
+          xcrun simctl list devices available | grep -i iphone || true
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices[] | .[] | select(.name | test("^iPhone 1[6-7] Pro$"))] | last | .udid')
+          if [ -z "$UDID" ] || [ "$UDID" = "null" ]; then
+            UDID=$(xcrun simctl list devices available -j | jq -r '[.devices[] | .[] | select(.name | test("^iPhone"))] | last | .udid')
+          fi
+          echo "Simulateur $UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl ui "$UDID" appearance dark || true
+          xcrun simctl status_bar "$UDID" override --time "$(TZ=Europe/Brussels date +%H:%M)" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          xcrun simctl install "$UDID" build-sim/Build/Products/Debug-iphonesimulator/linigo.app
+          xcrun simctl privacy "$UDID" grant location app.linigo || true
+          # Gare de Liège-Guillemins, comme les captures Android
+          xcrun simctl location "$UDID" set 50.6245,5.5669 || true
+          mkdir -p shots
+          for L in fr nl de en; do
+            A="-lang $L -AppleLanguages ($L) -setupDone YES -theme dark"
+            xcrun simctl launch "$UDID" app.linigo $A; sleep 18
+            xcrun simctl io "$UDID" screenshot "shots/$L-departs.png"
+            xcrun simctl terminate "$UDID" app.linigo
+            xcrun simctl launch "$UDID" app.linigo $A -demoOpenFirst YES; sleep 20
+            xcrun simctl io "$UDID" screenshot "shots/$L-course.png"
+            xcrun simctl terminate "$UDID" app.linigo
+            xcrun simctl launch "$UDID" app.linigo $A -demoOpenFirst YES -demoTrain YES; sleep 20
+            xcrun simctl io "$UDID" screenshot "shots/$L-train.png"
+            xcrun simctl terminate "$UDID" app.linigo
+          done
+          ls -la shots
+
+      # Les captures sont aussi déposées dans la branche (dossier captures/), hors de main
+      - name: Déposer dans la branche
+        if: github.ref != 'refs/heads/main'
+        run: |
+          mkdir -p captures && cp shots/*.png captures/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add captures && git commit -m "Captures iOS du simulateur (FR, NL, DE, EN)" && git push origin HEAD:${GITHUB_REF_NAME}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures
+          path: shots/
+          if-no-files-found: ignore
+          retention-days: 7
