@@ -754,7 +754,7 @@
     "fromHistory": "Habituellement, d’après {count} signalements des semaines précédentes",
     "fromIrail": "Prévision iRail (SNCB et voyageurs Spitsgids)",
     "unknown": "Pas encore d’information sur l’affluence de ce train.",
-    "ask": "Vous êtes dans ce train ou sur le quai ? Dites-nous comment c’est :",
+    "ask": "Vous êtes à bord ou à l’arrêt ? Dites-nous comment c’est :",
     "choiceLow": "Places libres",
     "choiceMedium": "Quelques places",
     "choiceHigh": "Bondé",

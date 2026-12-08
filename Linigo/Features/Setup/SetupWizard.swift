@@ -78,12 +78,34 @@ final class AppSettings {
 let LANGUAGE_NAMES = ["fr": "Français", "nl": "Nederlands", "de": "Deutsch", "en": "English"]
 private let STEPS = 4
 
+/// Position et notifications : les deux sont obligatoires pour quitter l'assistant
+@Observable
+@MainActor
+final class SetupPermissions {
+    static let shared = SetupPermissions()
+
+    private(set) var located = false
+    private(set) var notified = false
+    var granted: Bool { located && notified }
+
+    func refresh() async {
+        let s = LocationProvider.shared.status
+        located = s == .authorizedWhenInUse || s == .authorizedAlways
+        let n = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        notified = n == .authorized || n == .provisional || n == .ephemeral
+    }
+}
+
+private let PERMISSIONS_STEP = 2
+
 /// Assistant de configuration montré une seule fois après l'installation (SetupWizard.kt d'Android) :
-/// langue, favoris, position, puis l'écran À proximité. Chaque étape peut être passée.
+/// langue, favoris, autorisations (obligatoires), puis l'écran À proximité.
 struct SetupWizard: View {
     @State private var step = 0
     @State private var forward = true
+    @Environment(\.scenePhase) private var phase
     private var settings: AppSettings { AppSettings.shared }
+    private var permissions: SetupPermissions { SetupPermissions.shared }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -104,15 +126,17 @@ struct SetupWizard: View {
                 }
                 .accessibilityElement()
                 .accessibilityLabel(t("app.setup.progress", ["step": step + 1, "total": STEPS]))
-                // Dernière étape : la coche verte prend la place de « Passer »
+                // Dernière étape : la coche verte prend la place de « Passer ». « Passer » mène aux autorisations
+                // tant qu'elles manquent, et disparaît sur leur étape
+                let hideSkip = step == STEPS - 1 || (step == PERMISSIONS_STEP && !permissions.granted)
                 ZStack {
-                    Button { finish() } label: {
+                    Button { permissions.granted ? finish() : go(PERMISSIONS_STEP) } label: {
                         Text(t("app.setup.skip")).font(lf(15, 600)).foregroundStyle(C.text2)
                             .padding(.horizontal, 14).frame(minHeight: 48)
                     }
                     .buttonStyle(.plain)
-                    .opacity(step == STEPS - 1 ? 0 : 1)
-                    .disabled(step == STEPS - 1)
+                    .opacity(hideSkip ? 0 : 1)
+                    .disabled(hideSkip)
                     if step == STEPS - 1 {
                         LucideIcon(name: "check", size: 22, tint: C.ok)
                             .frame(width: 40, height: 40)
@@ -145,17 +169,28 @@ struct SetupWizard: View {
                 if step > 0 {
                     OutlineButton(title: t("app.setup.back"), icon: "chevronLeft") { go(step - 1) }
                 }
+                let locked = step == PERMISSIONS_STEP && !permissions.granted
                 PrimaryButton(title: step == STEPS - 1 ? t("app.setup.start") : t("app.setup.next"), icon: step == STEPS - 1 ? "mapPin" : nil) {
                     go(step + 1)
                 }
+                .disabled(locked)
+                .opacity(locked ? 0.4 : 1)
             }
             .padding(16)
         }
         .background(C.bg.ignoresSafeArea())
+        .task { await permissions.refresh() }
+        .onChange(of: phase) { _, p in if p == .active { Task { await permissions.refresh() } } }
     }
 
     private func go(_ to: Int) {
         hideKeyboard()
+        // Au-delà des autorisations sans les avoir accordées : retour à leur étape
+        if to > PERMISSIONS_STEP && !permissions.granted {
+            forward = step < PERMISSIONS_STEP
+            withAnimation(.easeOut(duration: 0.26)) { step = PERMISSIONS_STEP }
+            return
+        }
         if to >= STEPS { finish(); return }
         forward = to > step
         withAnimation(.easeOut(duration: 0.26)) { step = max(0, to) }
@@ -366,6 +401,10 @@ private struct PermissionsStep: View {
             VStack(alignment: .leading, spacing: 14) {
                 LocationSection().entrance(3)
                 NotificationsSection().entrance(4)
+                if !SetupPermissions.shared.granted {
+                    Text(t("app.setup.permissionsRequired")).font(lf(14, 600)).foregroundStyle(C.late)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Text(t("app.setup.locationPrivacy")).font(T.tiny).foregroundStyle(C.text2).padding(.top, 2).entrance(5)
             }
             .padding(.horizontal, 16)
@@ -416,6 +455,7 @@ private struct LocationSection: View {
                                     Task {
                                         _ = await LocationProvider.shared.requestPermission()
                                         withAnimation { status = LocationProvider.shared.status }
+                                        await SetupPermissions.shared.refresh()
                                     }
                                 }
                             }
@@ -480,6 +520,7 @@ private struct NotificationsSection: View {
     private func refresh() async {
         let s = await UNUserNotificationCenter.current().notificationSettings()
         withAnimation { status = s.authorizationStatus }
+        await SetupPermissions.shared.refresh()
     }
 }
 

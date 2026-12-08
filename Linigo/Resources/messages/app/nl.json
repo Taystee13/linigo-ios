@@ -117,7 +117,8 @@
       "reasonDelays": "Vertragingen, afschaffingen en stakingen die je reis raken.",
       "notificationsRefused": "Meldingen geweigerd. Je kunt ze toestaan in de iOS-instellingen.",
       "permissionsTitle": "Toestemmingen",
-      "permissionsText": "linigo heeft twee toestemmingen nodig. Je kunt ze altijd wijzigen in de iOS-instellingen."
+      "permissionsText": "linigo heeft twee toestemmingen nodig. Je kunt ze altijd wijzigen in de iOS-instellingen.",
+      "permissionsRequired": "Beide toestemmingen zijn nodig om verder te gaan."
     },
     "journeys": {
       "pickTime": "Uur",

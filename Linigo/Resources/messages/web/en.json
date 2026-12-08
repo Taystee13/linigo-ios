@@ -754,7 +754,7 @@
     "fromHistory": "Usually, based on {count} reports from previous weeks",
     "fromIrail": "iRail forecast (SNCB and Spitsgids travellers)",
     "unknown": "No crowding information for this train yet.",
-    "ask": "On this train or on the platform? Tell us how busy it is:",
+    "ask": "On board or at the stop? Tell us how busy it is:",
     "choiceLow": "Plenty of seats",
     "choiceMedium": "A few seats",
     "choiceHigh": "Packed",

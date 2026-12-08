@@ -117,7 +117,8 @@
       "reasonDelays": "Delays, cancellations and strikes affecting your journey.",
       "notificationsRefused": "Notifications refused. You can allow them in iOS Settings.",
       "permissionsTitle": "Permissions",
-      "permissionsText": "linigo needs two permissions. You can change them at any time in iOS Settings."
+      "permissionsText": "linigo needs two permissions. You can change them at any time in iOS Settings.",
+      "permissionsRequired": "Both permissions are required to continue."
     },
     "journeys": {
       "pickTime": "Time",

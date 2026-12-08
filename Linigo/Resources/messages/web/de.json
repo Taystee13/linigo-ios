@@ -754,7 +754,7 @@
     "fromHistory": "Üblicherweise, laut {count} Meldungen der letzten Wochen",
     "fromIrail": "Prognose von iRail (SNCB und Spitsgids-Fahrgäste)",
     "unknown": "Noch keine Angaben zur Auslastung dieses Zuges.",
-    "ask": "Sie sind im Zug oder am Bahnsteig? Sagen Sie uns, wie voll es ist:",
+    "ask": "Sie sind an Bord oder an der Haltestelle? Sagen Sie uns, wie voll es ist:",
     "choiceLow": "Freie Plätze",
     "choiceMedium": "Wenige Plätze",
     "choiceHigh": "Überfüllt",
