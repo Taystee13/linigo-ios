@@ -17,6 +17,11 @@ final class AppSettings {
     var theme: ThemeChoice = ThemeChoice(rawValue: UserDefaults.standard.string(forKey: "theme") ?? "") ?? .dark
 
     /// Page À proximité à l'ouverture : nil = arrêt le plus proche, sinon l'arrêt favori choisi
+    /// Secouer le téléphone ouvre « Signaler un problème ou une idée » (actif par défaut pendant la bêta)
+    var shakeToReport: Bool = UserDefaults.standard.object(forKey: "feedbackShake") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(shakeToReport, forKey: "feedbackShake") }
+    }
+
     var homeStop: SavedStop? = UserDefaults.standard.data(forKey: "homeStop").flatMap { try? JSONDecoder().decode(SavedStop.self, from: $0) }
 
     func setHomeStop(_ s: SavedStop?) {

@@ -170,6 +170,29 @@ final class Api {
         return r.occupancy
     }
 
+    /// Retour de la bêta (problème ou idée) avec la capture JPEG de l'écran.
+    /// Erreurs : 429 « rate_limited » (10 par heure), 400 (texte, e-mail ou capture refusés).
+    func sendFeedback(kind: String, message: String, email: String?, screen: String, osVersion: String, screenshotJpeg: Data?) async throws {
+        var body: [String: Any] = [
+            "kind": kind, "message": message, "platform": "ios",
+            "appVersion": "\(version) (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0"))",
+            "lang": appLang, "screen": screen,
+            "device": Self.deviceModel, "osVersion": osVersion,
+        ]
+        if let email { body["email"] = email }
+        if let screenshotJpeg { body["screenshot"] = screenshotJpeg.base64EncodedString() }
+        let _: FeedbackReceipt = try await post("/feedback", json: body)
+    }
+
+    /// Identifiant du modèle (« iPhone15,2 »)
+    private static var deviceModel: String {
+        var info = utsname()
+        uname(&info)
+        return withUnsafeBytes(of: &info.machine) { raw in
+            String(decoding: raw.prefix { $0 != 0 }, as: UTF8.self)
+        }
+    }
+
     // MARK: Flux continu (SSE)
 
     /// Abonnement au flux continu : les mises à jour sont poussées dès qu'une nouvelle version du temps réel

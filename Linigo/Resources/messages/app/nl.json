@@ -180,6 +180,35 @@
       "title": "Offline",
       "body": "De getoonde tijden zijn mogelijk niet meer actueel.",
       "back": "Weer online"
+    },
+    "feedback": {
+      "title": "Een probleem of idee melden",
+      "intro": "linigo is in bèta: laat ons weten wat er misgaat of wat u mist.",
+      "kindProblem": "Een probleem",
+      "kindIdea": "Een idee",
+      "placeholderProblem": "Wat is er gebeurd? Wat verwachtte u?",
+      "placeholderIdea": "Uw idee in een paar woorden",
+      "email": "E-mail (optioneel, om u te antwoorden)",
+      "emailInvalid": "Ongeldig e-mailadres.",
+      "screenshot": "Schermafbeelding",
+      "screenshotRemove": "Schermafbeelding verwijderen",
+      "screenshotAdd": "Schermafbeelding toevoegen",
+      "screenshotRemoved": "De schermafbeelding wordt niet verstuurd.",
+      "details": "Ook verstuurd: de versie van de app, het model van de telefoon, de taal en het geopende scherm.",
+      "send": "Versturen",
+      "sending": "Versturen…",
+      "sent": "Bedankt, goed ontvangen!",
+      "sentDetail": "We lezen elke melding tijdens de bèta.",
+      "rateLimited": "Te veel meldingen verstuurd. Probeer het over een uur opnieuw.",
+      "offline": "Geen verbinding. Probeer opnieuw zodra u online bent.",
+      "error": "Versturen mislukt. Probeer het later opnieuw.",
+      "close": "Sluiten",
+      "retry": "Opnieuw",
+      "settingsTitle": "Bèta",
+      "settingsReport": "Een probleem of idee melden",
+      "settingsReportDescription": "Naar het linigo-team, met een schermafbeelding.",
+      "shake": "Schudden om te melden",
+      "shakeDescription": "Schud de telefoon om dit formulier vanuit elk scherm te openen, met een schermafbeelding."
     }
   }
 }

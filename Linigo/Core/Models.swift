@@ -51,6 +51,11 @@ struct Occupancy: Codable, Hashable {
 }
 
 /// Réponse de `POST /v1/occupancy` : affluence recalculée du départ
+/// Accusé de réception d'un retour de la bêta (`POST /v1/feedback`)
+struct FeedbackReceipt: Codable {
+    let id: String
+}
+
 struct OccupancyReportReply: Codable {
     let occupancy: Occupancy
 }

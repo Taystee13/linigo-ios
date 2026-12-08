@@ -180,6 +180,35 @@
       "title": "Hors ligne",
       "body": "Les horaires affichés peuvent ne plus être à jour.",
       "back": "De nouveau en ligne"
+    },
+    "feedback": {
+      "title": "Signaler un problème ou une idée",
+      "intro": "linigo est en bêta : dites-nous ce qui ne va pas ou ce qui vous manque.",
+      "kindProblem": "Un problème",
+      "kindIdea": "Une idée",
+      "placeholderProblem": "Que s’est-il passé ? À quoi vous attendiez-vous ?",
+      "placeholderIdea": "Votre idée en quelques mots",
+      "email": "E-mail (facultatif, pour vous répondre)",
+      "emailInvalid": "Adresse e-mail invalide.",
+      "screenshot": "Capture de l’écran",
+      "screenshotRemove": "Retirer la capture",
+      "screenshotAdd": "Joindre la capture",
+      "screenshotRemoved": "La capture ne sera pas envoyée.",
+      "details": "Sont aussi envoyés : la version de l’app, le modèle du téléphone, la langue et l’écran ouvert.",
+      "send": "Envoyer",
+      "sending": "Envoi…",
+      "sent": "Merci, c’est bien reçu !",
+      "sentDetail": "Nous lisons chaque retour pendant la bêta.",
+      "rateLimited": "Trop de retours envoyés. Réessayez dans une heure.",
+      "offline": "Pas de connexion. Réessayez une fois en ligne.",
+      "error": "Envoi impossible. Réessayez plus tard.",
+      "close": "Fermer",
+      "retry": "Réessayer",
+      "settingsTitle": "Bêta",
+      "settingsReport": "Signaler un problème ou une idée",
+      "settingsReportDescription": "Envoyé à l’équipe linigo, avec une capture d’écran.",
+      "shake": "Secouer pour signaler",
+      "shakeDescription": "Secouer le téléphone ouvre ce formulaire depuis n’importe quel écran, avec une capture de l’écran."
     }
   }
 }

@@ -101,6 +101,7 @@ struct RootView: View {
             NavigationStack(path: $router.nearby) {
                 DeparturesView()
                     .navigationDestination(for: Route.self, destination: page)
+                    .onAppear { FeedbackReporter.shared.screen = "nearby" }
             }
             .tabItem { Label { Text(t("nav.nearby")) } icon: { lucideTabImage("mapPin") } }
             .tag(0)
@@ -108,6 +109,7 @@ struct RootView: View {
             NavigationStack(path: $router.journeys) {
                 JourneysView()
                     .navigationDestination(for: Route.self, destination: page)
+                    .onAppear { FeedbackReporter.shared.screen = "journeys" }
             }
             .tabItem { Label { Text(t("nav.routes")) } icon: { lucideTabImage("arrowLeftRight") } }
             .tag(1)
@@ -115,23 +117,31 @@ struct RootView: View {
             NavigationStack(path: $router.map) {
                 MapScreen()
                     .navigationDestination(for: Route.self, destination: page)
+                    .onAppear { FeedbackReporter.shared.screen = "map" }
             }
             .tabItem { Label { Text(t("nav.map")) } icon: { lucideTabImage("map") } }
             .tag(2)
 
             NavigationStack {
                 SettingsView()
+                    .onAppear { FeedbackReporter.shared.screen = "settings" }
             }
             .tabItem { Label { Text(t("app.nav.settings")) } icon: { lucideTabImage("settings") } }
             .tag(3)
         }
         .environment(\.courseZoom, courseZoom)
+        // « Signaler un problème ou une idée » : secousse du téléphone ou Réglages
+        .feedbackSheet()
         .onAppear {
             if UserDefaults.standard.string(forKey: "demoTab") == "journeys" { router.tab = 1 }
         }
     }
 
     @ViewBuilder private func page(_ r: Route) -> some View {
+        pageContent(r).onAppear { FeedbackReporter.shared.screen = FeedbackReporter.screenName(r) }
+    }
+
+    @ViewBuilder private func pageContent(_ r: Route) -> some View {
         switch r {
         case let .course(ref, date, stop):
             CourseView(ref: ref, date: date, stop: stop).id("\(ref)~\(date ?? 0)~\(stop ?? "")")

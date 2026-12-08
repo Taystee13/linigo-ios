@@ -180,6 +180,35 @@
       "title": "Offline",
       "body": "Die angezeigten Zeiten sind möglicherweise nicht mehr aktuell.",
       "back": "Wieder online"
+    },
+    "feedback": {
+      "title": "Problem oder Idee melden",
+      "intro": "linigo ist in der Beta: Sagen Sie uns, was nicht funktioniert oder was Ihnen fehlt.",
+      "kindProblem": "Ein Problem",
+      "kindIdea": "Eine Idee",
+      "placeholderProblem": "Was ist passiert? Was haben Sie erwartet?",
+      "placeholderIdea": "Ihre Idee in wenigen Worten",
+      "email": "E-Mail (optional, für eine Antwort)",
+      "emailInvalid": "Ungültige E-Mail-Adresse.",
+      "screenshot": "Bildschirmfoto",
+      "screenshotRemove": "Bildschirmfoto entfernen",
+      "screenshotAdd": "Bildschirmfoto anhängen",
+      "screenshotRemoved": "Das Bildschirmfoto wird nicht gesendet.",
+      "details": "Ebenfalls gesendet: App-Version, Telefonmodell, Sprache und die geöffnete Ansicht.",
+      "send": "Senden",
+      "sending": "Wird gesendet…",
+      "sent": "Danke, ist angekommen!",
+      "sentDetail": "Wir lesen jede Rückmeldung während der Beta.",
+      "rateLimited": "Zu viele Rückmeldungen gesendet. Versuchen Sie es in einer Stunde erneut.",
+      "offline": "Keine Verbindung. Versuchen Sie es erneut, sobald Sie online sind.",
+      "error": "Senden nicht möglich. Versuchen Sie es später erneut.",
+      "close": "Schließen",
+      "retry": "Erneut versuchen",
+      "settingsTitle": "Beta",
+      "settingsReport": "Problem oder Idee melden",
+      "settingsReportDescription": "An das linigo-Team, mit einem Bildschirmfoto.",
+      "shake": "Schütteln zum Melden",
+      "shakeDescription": "Schütteln Sie das Telefon, um dieses Formular aus jeder Ansicht zu öffnen, mit einem Bildschirmfoto."
     }
   }
 }

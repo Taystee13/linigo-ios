@@ -54,6 +54,32 @@ struct SettingsView: View {
                     }
                 }
 
+                // Bêta : signaler un problème ou une idée (même feuille que la secousse du téléphone)
+                SettingsGroup(title: t("app.feedback.settingsTitle")) {
+                    VStack(spacing: 0) {
+                        SettingsRow(
+                            icon: "mail", title: t("app.feedback.settingsReport"),
+                            subtitle: t("app.feedback.settingsReportDescription"), trailing: "chevronRight"
+                        ) {
+                            FeedbackReporter.shared.open()
+                        }
+                        RowDivider()
+                        Toggle(isOn: Binding(get: { settings.shakeToReport }, set: { settings.shakeToReport = $0 })) {
+                            HStack(spacing: 12) {
+                                LucideIcon(name: "smartphone", size: 20, tint: C.text).frame(width: 24)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(t("app.feedback.shake")).font(lf(16, 600)).foregroundStyle(C.text)
+                                    Text(t("app.feedback.shakeDescription")).font(T.tiny).foregroundStyle(C.text2)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                        }
+                        .tint(C.yellow)
+                        .padding(.horizontal, 14).padding(.vertical, 10)
+                        .frame(minHeight: 52)
+                    }
+                }
+
                 // Sources des données : licence CC BY 4.0 des opérateurs, mentionnée ici plutôt que sous chaque tableau
                 SettingsGroup(title: t("footer.sources")) {
                     VStack(alignment: .leading, spacing: 0) {

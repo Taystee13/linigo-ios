@@ -180,6 +180,35 @@
       "title": "Offline",
       "body": "The times shown may be out of date.",
       "back": "Back online"
+    },
+    "feedback": {
+      "title": "Report a problem or an idea",
+      "intro": "linigo is in beta: tell us what goes wrong or what you miss.",
+      "kindProblem": "A problem",
+      "kindIdea": "An idea",
+      "placeholderProblem": "What happened? What did you expect?",
+      "placeholderIdea": "Your idea in a few words",
+      "email": "Email (optional, so we can reply)",
+      "emailInvalid": "Invalid email address.",
+      "screenshot": "Screenshot",
+      "screenshotRemove": "Remove screenshot",
+      "screenshotAdd": "Attach screenshot",
+      "screenshotRemoved": "The screenshot will not be sent.",
+      "details": "Also sent: the app version, the phone model, the language and the open screen.",
+      "send": "Send",
+      "sending": "Sending…",
+      "sent": "Thanks, we got it!",
+      "sentDetail": "We read every report during the beta.",
+      "rateLimited": "Too many reports sent. Try again in an hour.",
+      "offline": "No connection. Try again once you are online.",
+      "error": "Could not send. Try again later.",
+      "close": "Close",
+      "retry": "Try again",
+      "settingsTitle": "Beta",
+      "settingsReport": "Report a problem or an idea",
+      "settingsReportDescription": "Sent to the linigo team, with a screenshot.",
+      "shake": "Shake to report",
+      "shakeDescription": "Shaking the phone opens this form from any screen, with a screenshot of it."
     }
   }
 }
