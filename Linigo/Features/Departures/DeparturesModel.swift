@@ -182,6 +182,9 @@ final class DeparturesModel {
             // ou au plus tard toutes les 30 s si le flux continu ne pousse rien.
             while !Task.isCancelled {
                 await fetch(id)
+                // Fiche de l'arrêt (services, perturbations) manquée, par exemple pendant que l'API recharge
+                // les horaires après un redémarrage : relue à chaque tour jusqu'à l'avoir
+                if detail == nil, stopId == id { await loadDetail(id) }
                 let next = parseDate(data?.nextRefreshAt)?.timeIntervalSinceNow ?? 20
                 try? await Task.sleep(nanoseconds: UInt64(min(30, max(8, next)) * 1_000_000_000))
                 while !Task.isCancelled && -lastUpdate.timeIntervalSinceNow < 25 {
