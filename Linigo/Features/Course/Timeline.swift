@@ -9,6 +9,8 @@ struct StopsFocus: View {
     /// Mode compagnon : arrêt de descente choisi, et prochain arrêt suivi
     var alightIndex: Int? = nil
     var nextIndex: Int? = nil
+    /// Véhicule sur la ligne (API) : à quai ou entre deux arrêts
+    var progress: VehicleProgress? = nil
     /// Choix de la descente en cours : arrêts que l'on peut toucher
     var pickable: (Int, TrainStop) -> Bool = { _, _ in false }
     var onPick: (Int) -> Void = { _ in }
@@ -28,7 +30,10 @@ struct StopsFocus: View {
                     ForEach(Array(stops.enumerated()), id: \.offset) { i, s in
                         let canPick = pickable(i, s)
                         TimelineRow(s: s, index: i, count: stops.count, mode: mode,
-                                    isAlight: i == alightIndex, isNext: i == nextIndex, pickable: canPick)
+                                    isAlight: i == alightIndex, isNext: i == nextIndex, pickable: canPick,
+                                    vehicle: VehicleOnRow.of(progress, row: i, stops: stops))
+                            // La pastille d'un véhicule entre deux arrêts déborde sur la ligne suivante
+                            .zIndex(progress?.afterStop == i ? 1 : 0)
                             .contentShape(Rectangle())
                             .onTapGesture { if canPick { onPick(i) } }
                             .accessibilityAddTraits(canPick ? .isButton : [])
@@ -59,6 +64,78 @@ struct StopsFocus: View {
     }
 }
 
+/// Véhicule et rail parcouru sur une ligne de la timeline (même rendu que le site et Android)
+struct VehicleOnRow: Equatable {
+    /// Pastille à quai sur le point de cet arrêt
+    var at = false
+    /// Course pas encore partie (pastille au premier arrêt)
+    var waiting = false
+    /// Pastille entre cet arrêt et le suivant, avancée de cette fraction
+    var leaving: Double? = nil
+    var gps = false
+    /// Rail plein (parcouru) en haut de la ligne, en bas jusqu'à `leaving` ou entièrement
+    var topDone = true
+    var bottomDone = true
+    /// Mention sous le nom de l'arrêt (« Le véhicule est ici », « … arrive ici »)
+    var note: String? = nil
+    /// Phrase lue par VoiceOver sur la pastille
+    var spoken = ""
+
+    static func of(_ p: VehicleProgress?, row i: Int, stops: [TrainStop]) -> VehicleOnRow {
+        guard let p else { return VehicleOnRow() }
+        let gps = p.source == "gps"
+        let suffix = gps ? " · GPS" : " · " + t("train.vehicleEstimated")
+        var v = VehicleOnRow(gps: gps, topDone: i <= p.afterStop, bottomDone: i < p.afterStop)
+        if i == p.afterStop {
+            let here = stops[i].name
+            if p.atStop {
+                v.at = true
+                v.waiting = p.notStarted
+                v.note = (p.notStarted ? t("train.vehicleWaiting") : t("companion.vehicleAt")) + suffix
+                v.spoken = p.notStarted ? t("train.vehicleSrWaiting", ["stop": here]) : t("train.vehicleSrAt", ["stop": here])
+            } else {
+                v.leaving = p.fraction
+                let next = p.nextStop.map { stops[$0].name } ?? ""
+                v.spoken = t("train.vehicleSrBetween", ["from": here, "to": next])
+            }
+        }
+        if !p.atStop, i == p.nextStop { v.note = t("companion.vehicleNext") + suffix }
+        return v
+    }
+}
+
+/// Pastille du véhicule : pleine avec le GPS, en contour quand la position vient des horaires
+struct VehicleBadge: View {
+    let mode: String
+    let gps: Bool
+
+    var body: some View {
+        ZStack {
+            Circle().fill(gps ? C.violet : C.bg)
+            Circle().strokeBorder(C.violet, lineWidth: gps ? 0 : 2.5)
+            LucideIcon(name: Lucide.mode(mode), size: 18, tint: gps ? C.bg : C.violet)
+        }
+        .frame(width: 36, height: 36)
+        .background(Circle().fill(C.violet.opacity(0.3)).frame(width: 44, height: 44))
+    }
+}
+
+/// Rail d'une ligne : plein (parcouru) ou en pointillés (à venir), coupé à `split` (en points depuis le haut)
+private struct RailSegment: View {
+    let done: Bool
+    var body: some View {
+        GeometryReader { g in
+            Path { p in
+                p.move(to: CGPoint(x: 2, y: 0))
+                p.addLine(to: CGPoint(x: 2, y: g.size.height))
+            }
+            .stroke(done ? C.violet : C.violet.opacity(0.45),
+                    style: StrokeStyle(lineWidth: 4, lineCap: .butt, dash: done ? [] : [6, 5]))
+        }
+        .frame(width: 4)
+    }
+}
+
 /// Une ligne de la liste des arrêts (Timeline de train-view.tsx) : heure, rail violet, nom et mentions.
 struct TimelineRow: View {
     let s: TrainStop
@@ -68,6 +145,8 @@ struct TimelineRow: View {
     var isAlight = false
     var isNext = false
     var pickable = false
+    var vehicle = VehicleOnRow()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let isLast = index == count - 1
@@ -98,13 +177,23 @@ struct TimelineRow: View {
             // Point de l'arrêt sur le rail (le rail lui-même est dessiné en fond, sur toute la hauteur)
             let size: CGFloat = s.isSelected || isAlight ? 28 : 20
             ZStack {
-                Circle().fill(C.bg)
-                Circle().strokeBorder(C.violet, lineWidth: 4)
-                if s.isSelected || isAlight { Circle().fill(isAlight ? C.yellow : C.violet).frame(width: 8, height: 8) }
-                if isNext && !isAlight { Circle().fill(C.violet).frame(width: 10, height: 10) }
+                if vehicle.at {
+                    // Véhicule à quai : sa pastille remplace le point
+                    VehicleBadge(mode: mode, gps: vehicle.gps)
+                        .accessibilityElement()
+                        .accessibilityLabel(vehicle.spoken)
+                } else if s.isPassed && !s.isSelected && !isAlight {
+                    // Arrêt quitté : point plein, plus petit
+                    Circle().fill(C.violet).frame(width: 14, height: 14)
+                } else {
+                    Circle().fill(C.bg)
+                    Circle().strokeBorder(C.violet, lineWidth: 4)
+                    if s.isSelected || isAlight { Circle().fill(isAlight ? C.yellow : C.violet).frame(width: 8, height: 8) }
+                    if isNext && !isAlight { Circle().fill(C.violet).frame(width: 10, height: 10) }
+                }
             }
-            .frame(width: size, height: size)
-            .padding(.top, 24 - size / 2)
+            .frame(width: vehicle.at ? 36 : size, height: vehicle.at ? 36 : size)
+            .padding(.top, 24 - (vehicle.at ? 18 : size / 2))
             .frame(width: 36)
 
             VStack(alignment: .leading, spacing: 2) {
@@ -126,12 +215,36 @@ struct TimelineRow: View {
             .padding(.vertical, 12).padding(.leading, 8).padding(.trailing, 12)
         }
         .background(alignment: .topLeading) {
-            // Rail violet : centre à 86 + 18 pt (colonne des heures + moitié de la colonne du rail)
-            VStack(spacing: 0) {
-                Rectangle().fill(isFirst ? Color.clear : C.violet).frame(width: 4, height: 24)
-                Rectangle().fill(isLast ? Color.clear : C.violet).frame(width: 4)
+            // Rail : centre à 86 + 18 pt (colonne des heures + moitié de la colonne du rail). Plein jusqu'au
+            // véhicule, pointillés ensuite ; la distance d'un point au suivant est la hauteur de la ligne.
+            GeometryReader { g in
+                let h = g.size.height
+                let cut = vehicle.leaving.map { 24 + h * $0 } ?? 24
+                ZStack(alignment: .topLeading) {
+                    if !isFirst { RailSegment(done: vehicle.topDone).frame(height: 24) }
+                    if !isLast {
+                        if let _ = vehicle.leaving {
+                            RailSegment(done: true).frame(height: max(0, min(h, cut) - 24)).offset(y: 24)
+                            RailSegment(done: false).frame(height: max(0, h - min(h, cut))).offset(y: min(h, cut))
+                        } else {
+                            RailSegment(done: vehicle.bottomDone).frame(height: max(0, h - 24)).offset(y: 24)
+                        }
+                    }
+                }
+                .padding(.leading, 102)
             }
-            .padding(.leading, 102)
+        }
+        .overlay(alignment: .topLeading) {
+            // Véhicule entre cet arrêt et le suivant : à sa position estimée, peut déborder sur la ligne suivante
+            if let f = vehicle.leaving {
+                GeometryReader { g in
+                    VehicleBadge(mode: mode, gps: vehicle.gps)
+                        .position(x: 104, y: 24 + g.size.height * f)
+                        .animation(reduceMotion ? nil : .easeInOut(duration: 0.7), value: f)
+                        .accessibilityElement()
+                        .accessibilityLabel(vehicle.spoken)
+                }
+            }
         }
         .background(isAlight ? C.yellow.opacity(0.16) : s.isSelected ? C.violet.opacity(0.15) : .clear)
         .opacity(dim ? 0.6 : 1)
@@ -139,6 +252,7 @@ struct TimelineRow: View {
 
     private func notes(isFirst: Bool, isLast: Bool) -> [(String, Color)] {
         var n: [(String, Color)] = []
+        if let v = vehicle.note { n.append((v, C.violet)) }
         if isAlight { n.append((t("companion.alightLabel"), C.text)) }
         if s.isSelected { n.append((t("train.yourStopLabel"), C.violet)) }
         if s.isSkipped {

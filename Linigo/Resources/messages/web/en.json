@@ -23,7 +23,9 @@
     "clearRecent": "Clear history",
     "theme": "Theme",
     "themeDark": "Dark",
-    "themeLight": "Light"
+    "themeLight": "Light",
+    "toLight": "Switch to light mode",
+    "toDark": "Switch to dark mode"
   },
   "nav": {
     "nearby": "Nearby",
@@ -119,11 +121,6 @@
         "name": "Google",
         "role": "Google Play (Android app)",
         "place": "United States, Ireland"
-      },
-      {
-        "name": "Browser notification services",
-        "role": "Delivering the website’s train alerts",
-        "place": "Depending on your browser"
       }
     ],
     "transfers": "Cloudflare, Resend, Apple and Google may process some data outside the European Economic Area, in particular in the United States. These transfers are covered by the EU–US Data Privacy Framework and, where applicable, by the European Commission’s standard contractual clauses. You can ask us for details.",
@@ -203,14 +200,6 @@
         ]
       },
       {
-        "title": "Train alerts",
-        "scope": "Website",
-        "paragraphs": [
-          "On the website, you can request an alert if an SNCB train is delayed, cancelled or changes platform. Your browser then gives us a notification delivery address, provided by its notification service (Google, Mozilla, Apple or Microsoft depending on the browser). We keep it together with the train, the stop, the language and the date of the request.",
-          "This data is erased as soon as the train has passed, or if you withdraw the notification permission. Alerts go through your browser’s notification service. Legal basis: your consent."
-        ]
-      },
-      {
         "title": "Contact form and emails",
         "scope": "Website",
         "paragraphs": [
@@ -251,12 +240,12 @@
       {
         "name": "linigo-locale",
         "purpose": "The language you chose.",
-        "duration": "Session, or 30 days if you tick “Remember language”"
+        "duration": "30 days, renewed each time you change language"
       },
       {
         "name": "linigo-appearance",
         "purpose": "The light or dark theme you chose.",
-        "duration": "Session, or 30 days if you tick “Remember theme”"
+        "duration": "30 days, renewed each time you change theme"
       },
       {
         "name": "linigo_preview",
@@ -269,11 +258,6 @@
         "name": "linigo.favorites.v1",
         "purpose": "Your favourite stops and journeys.",
         "duration": "Until you remove them"
-      },
-      {
-        "name": "linigo.follows.v1",
-        "purpose": "Trains for which you requested an alert.",
-        "duration": "Until the train has passed"
       },
       {
         "name": "linigo.map.view, linigo.journey.last",
@@ -397,8 +381,10 @@
       "taxi": "Taxis",
       "luggageLockers": "Lockers",
       "shops": "Shops",
-      "escalatorShort": "Escalators"
-    }
+      "escalatorShort": "Escalators",
+      "parcelLocker": "bpost parcels"
+    },
+    "parcelLocker": "bpost parcel locker (bbox)"
   },
   "departures": {
     "title": "Next departures",
@@ -575,7 +561,7 @@
     "doorsRight": "Doors on the right",
     "doorsNote": "Probable door side in the direction of travel, based on OpenStreetMap (© OSM contributors).",
     "replacementBus": "Replacement bus",
-    "punctualityTitle": "Reliability of this train",
+    "punctualityTitle": "Punctuality",
     "punctualityOnTime": "On time {rate}% of the time over the last {days} recorded days",
     "punctualityDetail": "Average delay at the terminus: {delay} min · {cancelled, plural, =0 {never cancelled} one {cancelled once} other {cancelled # times}} · measured by linigo (under 5 min = on time)",
     "follow": "Notify me of changes",
@@ -588,7 +574,21 @@
     "lineTitle": "Line {line} to {destination}",
     "liveTime": "Real-time time",
     "siblings": "Departures",
-    "siblingAt": "Departure at {time} on {date}"
+    "siblingAt": "Departure at {time} on {date}",
+    "vehiclePending": "Vehicle not announced yet",
+    "vehicleWaiting": "Departs from this stop",
+    "vehicleEstimated": "estimated position",
+    "vehicleSrWaiting": "The vehicle is waiting to depart at {stop}",
+    "vehicleSrAt": "The vehicle is at the stop {stop}",
+    "vehicleSrBetween": "The vehicle is running between {from} and {to}",
+    "viewList": "List",
+    "viewMap": "Map",
+    "punctualityPeriod": "last {days} days",
+    "punctualityOnTimeDays": "on time",
+    "punctualityMinutes": "{minutes} min",
+    "punctualityUnderMinute": "Under 1 min",
+    "punctualityNote": "On time: reached the terminus less than 5 min late.",
+    "punctualitySummary": "Average delay {delay} · {cancelled, plural, =0 {never cancelled} one {cancelled once} other {cancelled # times}}"
   },
   "appDownload": {
     "soon": "Coming soon",
@@ -956,5 +956,33 @@
     "rate": "Too many messages from this connection. Try again in an hour or write to {email}.",
     "unavailable": "The message could not be sent. Try again later or write directly to {email}.",
     "direct": "Prefer your own email app? Write to"
+  },
+  "adminFeedback": {
+    "title": "Beta feedback",
+    "intro": "Problems and ideas sent from the apps (by shaking the phone or from Settings), with a screenshot of the screen the report came from.",
+    "counts": "{open, plural, =0 {Nothing to handle} one {# item to handle} other {# items to handle}} of {total}",
+    "filterStatus": "Status",
+    "filterKind": "Type",
+    "filterPlatform": "Platform",
+    "all": "All",
+    "statusOpen": "To handle",
+    "statusHandled": "Handled",
+    "kindProblem": "Problem",
+    "kindIdea": "Idea",
+    "refresh": "Refresh",
+    "loading": "Loading…",
+    "empty": "No feedback for these filters.",
+    "loadError": "Could not load ({reason})",
+    "saveError": "Could not save ({reason})",
+    "screen": "Screen",
+    "app": "App",
+    "device": "Device",
+    "email": "Email",
+    "handledAt": "Handled on",
+    "markHandled": "Mark as handled",
+    "markOpen": "Reopen",
+    "noScreenshot": "No screenshot",
+    "screenshotAlt": "Screenshot of the screen the feedback came from",
+    "openScreenshot": "Enlarge screenshot"
   }
 }

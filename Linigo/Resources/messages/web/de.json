@@ -23,7 +23,9 @@
     "clearRecent": "Verlauf löschen",
     "theme": "Design",
     "themeDark": "Dunkel",
-    "themeLight": "Hell"
+    "themeLight": "Hell",
+    "toLight": "Zum hellen Modus wechseln",
+    "toDark": "Zum dunklen Modus wechseln"
   },
   "nav": {
     "nearby": "In der Nähe",
@@ -119,11 +121,6 @@
         "name": "Google",
         "role": "Google Play (Android-App)",
         "place": "Vereinigte Staaten, Irland"
-      },
-      {
-        "name": "Benachrichtigungsdienste der Browser",
-        "role": "Versand der Zugbenachrichtigungen der Website",
-        "place": "Je nach Browser"
       }
     ],
     "transfers": "Cloudflare, Resend, Apple und Google können bestimmte Daten außerhalb des Europäischen Wirtschaftsraums verarbeiten, insbesondere in den Vereinigten Staaten. Diese Übermittlungen sind durch den EU-US-Datenschutzrahmen und je nach Fall durch die Standardvertragsklauseln der Europäischen Kommission abgesichert. Sie können uns um nähere Angaben bitten.",
@@ -203,14 +200,6 @@
         ]
       },
       {
-        "title": "Benachrichtigungen zu einem Zug",
-        "scope": "Website",
-        "paragraphs": [
-          "Auf der Website können Sie eine Benachrichtigung bei Verspätung, Ausfall oder Gleiswechsel eines SNCB-Zuges anfordern. Ihr Browser gibt uns dann eine Zustelladresse für Benachrichtigungen, die sein Benachrichtigungsdienst bereitstellt (Google, Mozilla, Apple oder Microsoft, je nach Browser). Wir speichern sie zusammen mit dem Zug, der Haltestelle, der Sprache und dem Datum der Anfrage.",
-          "Diese Daten werden gelöscht, sobald der Zug vorbei ist oder wenn Sie die Erlaubnis für Benachrichtigungen widerrufen. Die Benachrichtigungen laufen über den Benachrichtigungsdienst Ihres Browsers. Rechtsgrundlage: Ihre Einwilligung."
-        ]
-      },
-      {
         "title": "Kontaktformular und E-Mails",
         "scope": "Website",
         "paragraphs": [
@@ -251,12 +240,12 @@
       {
         "name": "linigo-locale",
         "purpose": "Die von Ihnen gewählte Sprache.",
-        "duration": "Sitzung, oder 30 Tage, wenn Sie « Sprache merken » ankreuzen"
+        "duration": "30 Tage, bei jedem Sprachwechsel verlängert"
       },
       {
         "name": "linigo-appearance",
         "purpose": "Das von Ihnen gewählte helle oder dunkle Design.",
-        "duration": "Sitzung, oder 30 Tage, wenn Sie « Design merken » ankreuzen"
+        "duration": "30 Tage, bei jedem Designwechsel verlängert"
       },
       {
         "name": "linigo_preview",
@@ -269,11 +258,6 @@
         "name": "linigo.favorites.v1",
         "purpose": "Ihre Lieblingshaltestellen und -verbindungen.",
         "duration": "Bis Sie sie entfernen"
-      },
-      {
-        "name": "linigo.follows.v1",
-        "purpose": "Züge, für die Sie eine Benachrichtigung angefordert haben.",
-        "duration": "Bis der Zug vorbei ist"
       },
       {
         "name": "linigo.map.view, linigo.journey.last",
@@ -397,8 +381,10 @@
       "taxi": "Taxis",
       "luggageLockers": "Schließfächer",
       "shops": "Geschäfte",
-      "escalatorShort": "Rolltreppen"
-    }
+      "escalatorShort": "Rolltreppen",
+      "parcelLocker": "bpost-Pakete"
+    },
+    "parcelLocker": "bpost-Paketautomat (bbox)"
   },
   "departures": {
     "title": "Nächste Abfahrten",
@@ -575,7 +561,7 @@
     "doorsRight": "Türen rechts",
     "doorsNote": "Voraussichtliche Ausstiegsseite in Fahrtrichtung, berechnet nach OpenStreetMap (© OSM-Mitwirkende).",
     "replacementBus": "Ersatzbus",
-    "punctualityTitle": "Zuverlässigkeit dieses Zuges",
+    "punctualityTitle": "Pünktlichkeit",
     "punctualityOnTime": "Pünktlich in {rate} % der Fälle an den letzten {days} erfassten Tagen",
     "punctualityDetail": "Durchschnittliche Verspätung am Ziel: {delay} Min. · {cancelled, plural, =0 {nie ausgefallen} one {# Mal ausgefallen} other {# Mal ausgefallen}} · gemessen von linigo (unter 5 Min. = pünktlich)",
     "follow": "Bei Änderungen benachrichtigen",
@@ -588,7 +574,21 @@
     "lineTitle": "Linie {line} nach {destination}",
     "liveTime": "Echtzeit-Uhrzeit",
     "siblings": "Abfahrten",
-    "siblingAt": "Abfahrt um {time} am {date}"
+    "siblingAt": "Abfahrt um {time} am {date}",
+    "vehiclePending": "Fahrzeug noch nicht angekündigt",
+    "vehicleWaiting": "Abfahrt an dieser Haltestelle",
+    "vehicleEstimated": "geschätzte Position",
+    "vehicleSrWaiting": "Das Fahrzeug wartet in {stop} auf die Abfahrt",
+    "vehicleSrAt": "Das Fahrzeug steht an der Haltestelle {stop}",
+    "vehicleSrBetween": "Das Fahrzeug fährt zwischen {from} und {to}",
+    "viewList": "Liste",
+    "viewMap": "Karte",
+    "punctualityPeriod": "letzte {days} Tage",
+    "punctualityOnTimeDays": "pünktlich",
+    "punctualityMinutes": "{minutes} Min.",
+    "punctualityUnderMinute": "Unter 1 Min.",
+    "punctualityNote": "Pünktlich: am Endbahnhof mit weniger als 5 Min. Verspätung angekommen.",
+    "punctualitySummary": "Ø Verspätung {delay} · {cancelled, plural, =0 {kein Ausfall} one {# Ausfall} other {# Ausfälle}}"
   },
   "appDownload": {
     "soon": "Bald verfügbar",
@@ -956,5 +956,33 @@
     "rate": "Zu viele Nachrichten von dieser Verbindung. Versuchen Sie es in einer Stunde erneut oder schreiben Sie an {email}.",
     "unavailable": "Die Nachricht konnte nicht gesendet werden. Versuchen Sie es später erneut oder schreiben Sie direkt an {email}.",
     "direct": "Lieber Ihr eigenes E-Mail-Programm? Schreiben Sie an"
+  },
+  "adminFeedback": {
+    "title": "Rückmeldungen aus der Beta",
+    "intro": "Probleme und Ideen aus den Apps (durch Schütteln des Telefons oder über Einstellungen), mit einem Bildschirmfoto der Ansicht, aus der die Meldung stammt.",
+    "counts": "{open, plural, =0 {Nichts zu bearbeiten} one {# Rückmeldung offen} other {# Rückmeldungen offen}} von {total}",
+    "filterStatus": "Status",
+    "filterKind": "Art",
+    "filterPlatform": "Plattform",
+    "all": "Alle",
+    "statusOpen": "Offen",
+    "statusHandled": "Erledigt",
+    "kindProblem": "Problem",
+    "kindIdea": "Idee",
+    "refresh": "Aktualisieren",
+    "loading": "Wird geladen…",
+    "empty": "Keine Rückmeldungen für diese Filter.",
+    "loadError": "Laden nicht möglich ({reason})",
+    "saveError": "Speichern nicht möglich ({reason})",
+    "screen": "Ansicht",
+    "app": "App",
+    "device": "Gerät",
+    "email": "E-Mail",
+    "handledAt": "Erledigt am",
+    "markHandled": "Als erledigt markieren",
+    "markOpen": "Wieder öffnen",
+    "noScreenshot": "Kein Bildschirmfoto",
+    "screenshotAlt": "Bildschirmfoto der Ansicht, aus der die Rückmeldung stammt",
+    "openScreenshot": "Bildschirmfoto vergrößern"
   }
 }

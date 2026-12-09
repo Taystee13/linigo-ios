@@ -270,6 +270,8 @@ struct TrainDetailResponse: Codable {
     let continuedFrom: LinkedTrip?
     /// Position GPS du véhicule publiée par l'opérateur (secours du mode compagnon)
     let vehiclePosition: VehiclePosition?
+    /// Où est le véhicule sur la liste des arrêts (calculé par l'API, tous modes)
+    let vehicleProgress: VehicleProgress?
     let generatedAt: String
     let sources: [DataSource]?
 }
@@ -282,6 +284,17 @@ struct VehiclePosition: Codable, Hashable {
     let observedAt: String?
     /// Trajectoire estimée par l'API à partir du point GPS ([lon, lat] tous les stepSeconds)
     let prediction: VehiclePrediction?
+}
+
+/// Véhicule sur la timeline : à quai à `afterStop`, ou entre `afterStop` et `nextStop`, avancé de `fraction`
+struct VehicleProgress: Codable, Hashable {
+    let afterStop: Int
+    let nextStop: Int?
+    let atStop: Bool
+    let fraction: Double
+    let notStarted: Bool
+    /// "gps" ou "schedule"
+    let source: String
 }
 
 struct VehiclePrediction: Codable, Hashable {

@@ -127,6 +127,7 @@ struct CourseView: View {
                     stops: shown.stops, mode: d.train.mode,
                     alightIndex: following ? companion.alightIndex : nil,
                     nextIndex: following ? companion.progress?.nextStop : nil,
+                    progress: d.progress == "arrived" || d.progress == "cancelled" ? nil : shown.vehicleProgress,
                     pickable: { i, st in picking && !following && i > board && !st.isSkipped && st.noAlighting != true },
                     onPick: { i in
                         picking = false

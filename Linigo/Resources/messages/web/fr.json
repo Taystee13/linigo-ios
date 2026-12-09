@@ -23,7 +23,9 @@
     "clearRecent": "Effacer l’historique",
     "theme": "Thème",
     "themeDark": "Sombre",
-    "themeLight": "Clair"
+    "themeLight": "Clair",
+    "toLight": "Passer en mode clair",
+    "toDark": "Passer en mode sombre"
   },
   "nav": {
     "nearby": "À proximité",
@@ -119,11 +121,6 @@
         "name": "Google",
         "role": "Google Play (application Android)",
         "place": "États-Unis, Irlande"
-      },
-      {
-        "name": "Services de notifications des navigateurs",
-        "role": "Envoi des alertes de train du site",
-        "place": "Selon votre navigateur"
       }
     ],
     "transfers": "Cloudflare, Resend, Apple et Google peuvent traiter certaines données en dehors de l’Espace économique européen, notamment aux États-Unis. Ces transferts sont encadrés par le cadre de protection des données UE–États-Unis et, selon le cas, par les clauses contractuelles types de la Commission européenne. Vous pouvez nous demander des précisions.",
@@ -203,14 +200,6 @@
         ]
       },
       {
-        "title": "Alertes d’un train",
-        "scope": "Site",
-        "paragraphs": [
-          "Sur le site, vous pouvez demander une alerte en cas de retard, de suppression ou de changement de voie d’un train SNCB. Votre navigateur nous donne alors une adresse d’envoi de notifications, fournie par son service de notifications (Google, Mozilla, Apple ou Microsoft selon le navigateur). Nous la gardons avec le train, l’arrêt, la langue et la date de la demande.",
-          "Ces données sont effacées dès que le train est passé, ou si vous retirez l’autorisation de notifications. Les alertes transitent par le service de notifications de votre navigateur. Base légale : votre consentement."
-        ]
-      },
-      {
         "title": "Formulaire de contact et e-mails",
         "scope": "Site",
         "paragraphs": [
@@ -251,12 +240,12 @@
       {
         "name": "linigo-locale",
         "purpose": "Langue que vous avez choisie.",
-        "duration": "Session, ou 30 jours si vous cochez « Mémoriser la langue »"
+        "duration": "30 jours, renouvelés à chaque changement de langue"
       },
       {
         "name": "linigo-appearance",
         "purpose": "Thème clair ou sombre que vous avez choisi.",
-        "duration": "Session, ou 30 jours si vous cochez « Mémoriser le thème »"
+        "duration": "30 jours, renouvelés à chaque changement de thème"
       },
       {
         "name": "linigo_preview",
@@ -269,11 +258,6 @@
         "name": "linigo.favorites.v1",
         "purpose": "Vos arrêts et trajets favoris.",
         "duration": "Jusqu’à ce que vous les retiriez"
-      },
-      {
-        "name": "linigo.follows.v1",
-        "purpose": "Trains pour lesquels vous avez demandé une alerte.",
-        "duration": "Jusqu’au passage du train"
       },
       {
         "name": "linigo.map.view, linigo.journey.last",
@@ -397,8 +381,10 @@
       "taxi": "Taxis",
       "luggageLockers": "Consignes",
       "shops": "Commerces",
-      "escalatorShort": "Escalators"
-    }
+      "escalatorShort": "Escalators",
+      "parcelLocker": "Colis bpost"
+    },
+    "parcelLocker": "Distributeur de colis bpost (bbox)"
   },
   "departures": {
     "title": "Prochains départs",
@@ -575,7 +561,7 @@
     "doorsRight": "Portes à droite",
     "doorsNote": "Côté des portes probable, dans le sens de marche, calculé d’après OpenStreetMap (© contributeurs OSM).",
     "replacementBus": "Bus de remplacement",
-    "punctualityTitle": "Fiabilité de ce train",
+    "punctualityTitle": "Ponctualité",
     "punctualityOnTime": "À l’heure {rate} % du temps sur les {days} derniers jours relevés",
     "punctualityDetail": "Retard moyen au terminus : {delay} min · {cancelled, plural, =0 {jamais supprimé} one {supprimé # fois} other {supprimé # fois}} · mesuré par linigo (moins de 5 min = à l’heure)",
     "follow": "Me prévenir des changements",
@@ -588,7 +574,21 @@
     "lineTitle": "Ligne {line} vers {destination}",
     "liveTime": "Heure en temps réel",
     "siblings": "Départs",
-    "siblingAt": "Départ de {time} le {date}"
+    "siblingAt": "Départ de {time} le {date}",
+    "vehiclePending": "Véhicule pas encore annoncé",
+    "vehicleWaiting": "Départ de cet arrêt",
+    "vehicleEstimated": "position estimée",
+    "vehicleSrWaiting": "Le véhicule attend son départ à {stop}",
+    "vehicleSrAt": "Le véhicule est à l’arrêt {stop}",
+    "vehicleSrBetween": "Le véhicule roule entre {from} et {to}",
+    "viewList": "Liste",
+    "viewMap": "Carte",
+    "punctualityPeriod": "{days} derniers jours",
+    "punctualityOnTimeDays": "à l’heure",
+    "punctualityMinutes": "{minutes} min",
+    "punctualityUnderMinute": "Moins d’1 min",
+    "punctualityNote": "À l’heure : arrivé au terminus avec moins de 5 min de retard.",
+    "punctualitySummary": "Retard moyen {delay} · {cancelled, plural, =0 {aucune suppression} one {supprimé # fois} other {supprimé # fois}}"
   },
   "appDownload": {
     "soon": "Bientôt disponible",
@@ -956,5 +956,33 @@
     "rate": "Trop de messages envoyés depuis cette connexion. Réessayez dans une heure ou écrivez à {email}.",
     "unavailable": "Le message n’a pas pu être envoyé. Réessayez plus tard ou écrivez directement à {email}.",
     "direct": "Vous préférez votre messagerie ? Écrivez à"
+  },
+  "adminFeedback": {
+    "title": "Retours de la bêta",
+    "intro": "Problèmes et idées envoyés depuis les applications (en secouant le téléphone ou depuis Réglages), avec la capture de l’écran d’où part la demande.",
+    "counts": "{open, plural, =0 {Rien à traiter} one {# retour à traiter} other {# retours à traiter}} sur {total}",
+    "filterStatus": "État",
+    "filterKind": "Nature",
+    "filterPlatform": "Plateforme",
+    "all": "Tous",
+    "statusOpen": "À traiter",
+    "statusHandled": "Traité",
+    "kindProblem": "Problème",
+    "kindIdea": "Idée",
+    "refresh": "Actualiser",
+    "loading": "Chargement…",
+    "empty": "Aucun retour pour ces filtres.",
+    "loadError": "Chargement impossible ({reason})",
+    "saveError": "Enregistrement impossible ({reason})",
+    "screen": "Écran",
+    "app": "Application",
+    "device": "Appareil",
+    "email": "E-mail",
+    "handledAt": "Traité le",
+    "markHandled": "Marquer comme traité",
+    "markOpen": "Remettre à traiter",
+    "noScreenshot": "Sans capture",
+    "screenshotAlt": "Capture de l’écran d’où vient le retour",
+    "openScreenshot": "Agrandir la capture"
   }
 }

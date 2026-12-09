@@ -23,7 +23,9 @@
     "clearRecent": "Geschiedenis wissen",
     "theme": "Thema",
     "themeDark": "Donker",
-    "themeLight": "Licht"
+    "themeLight": "Licht",
+    "toLight": "Naar lichte modus",
+    "toDark": "Naar donkere modus"
   },
   "nav": {
     "nearby": "In de buurt",
@@ -119,11 +121,6 @@
         "name": "Google",
         "role": "Google Play (Android-app)",
         "place": "Verenigde Staten, Ierland"
-      },
-      {
-        "name": "Meldingsdiensten van browsers",
-        "role": "Verzending van de treinmeldingen van de website",
-        "place": "Afhankelijk van je browser"
       }
     ],
     "transfers": "Cloudflare, Resend, Apple en Google kunnen bepaalde gegevens buiten de Europese Economische Ruimte verwerken, met name in de Verenigde Staten. Die doorgiften vallen onder het EU-VS-kader voor gegevensbescherming en, naargelang het geval, onder de standaardcontractbepalingen van de Europese Commissie. Je kunt ons om meer uitleg vragen.",
@@ -203,14 +200,6 @@
         ]
       },
       {
-        "title": "Meldingen voor een trein",
-        "scope": "Website",
-        "paragraphs": [
-          "Op de website kun je een melding vragen bij vertraging, afschaffing of spoorwijziging van een NMBS-trein. Je browser geeft ons dan een verzendadres voor meldingen, geleverd door zijn meldingsdienst (Google, Mozilla, Apple of Microsoft, afhankelijk van de browser). We bewaren dat samen met de trein, de halte, de taal en de datum van de aanvraag.",
-          "Die gegevens worden gewist zodra de trein voorbij is, of als je de toestemming voor meldingen intrekt. De meldingen lopen via de meldingsdienst van je browser. Rechtsgrond: je toestemming."
-        ]
-      },
-      {
         "title": "Contactformulier en e-mails",
         "scope": "Website",
         "paragraphs": [
@@ -251,12 +240,12 @@
       {
         "name": "linigo-locale",
         "purpose": "De taal die je hebt gekozen.",
-        "duration": "Sessie, of 30 dagen als je « Taal onthouden » aanvinkt"
+        "duration": "30 dagen, verlengd bij elke taalwijziging"
       },
       {
         "name": "linigo-appearance",
         "purpose": "Het lichte of donkere thema dat je hebt gekozen.",
-        "duration": "Sessie, of 30 dagen als je « Thema onthouden » aanvinkt"
+        "duration": "30 dagen, verlengd bij elke themawijziging"
       },
       {
         "name": "linigo_preview",
@@ -269,11 +258,6 @@
         "name": "linigo.favorites.v1",
         "purpose": "Je favoriete haltes en reizen.",
         "duration": "Tot je ze verwijdert"
-      },
-      {
-        "name": "linigo.follows.v1",
-        "purpose": "Treinen waarvoor je een melding hebt gevraagd.",
-        "duration": "Tot de trein voorbij is"
       },
       {
         "name": "linigo.map.view, linigo.journey.last",
@@ -397,8 +381,10 @@
       "taxi": "Taxi’s",
       "luggageLockers": "Kluizen",
       "shops": "Winkels",
-      "escalatorShort": "Roltrappen"
-    }
+      "escalatorShort": "Roltrappen",
+      "parcelLocker": "bpost-pakjes"
+    },
+    "parcelLocker": "Pakjesautomaat van bpost (bbox)"
   },
   "departures": {
     "title": "Volgende vertrekken",
@@ -575,7 +561,7 @@
     "doorsRight": "Deuren rechts",
     "doorsNote": "Vermoedelijke deurzijde in de rijrichting, berekend op basis van OpenStreetMap (© OSM-bijdragers).",
     "replacementBus": "Vervangbus",
-    "punctualityTitle": "Betrouwbaarheid van deze trein",
+    "punctualityTitle": "Stiptheid",
     "punctualityOnTime": "{rate} % van de tijd op tijd over de laatste {days} gemeten dagen",
     "punctualityDetail": "Gemiddelde vertraging op de eindbestemming: {delay} min · {cancelled, plural, =0 {nooit afgeschaft} one {# keer afgeschaft} other {# keer afgeschaft}} · gemeten door linigo (minder dan 5 min = op tijd)",
     "follow": "Mij verwittigen bij wijzigingen",
@@ -588,7 +574,21 @@
     "lineTitle": "Lijn {line} naar {destination}",
     "liveTime": "Realtime tijdstip",
     "siblings": "Vertrekken",
-    "siblingAt": "Vertrek om {time} op {date}"
+    "siblingAt": "Vertrek om {time} op {date}",
+    "vehiclePending": "Voertuig nog niet aangekondigd",
+    "vehicleWaiting": "Vertrek vanaf deze halte",
+    "vehicleEstimated": "geschatte positie",
+    "vehicleSrWaiting": "Het voertuig wacht op vertrek in {stop}",
+    "vehicleSrAt": "Het voertuig staat aan de halte {stop}",
+    "vehicleSrBetween": "Het voertuig rijdt tussen {from} en {to}",
+    "viewList": "Lijst",
+    "viewMap": "Kaart",
+    "punctualityPeriod": "laatste {days} dagen",
+    "punctualityOnTimeDays": "op tijd",
+    "punctualityMinutes": "{minutes} min",
+    "punctualityUnderMinute": "Minder dan 1 min",
+    "punctualityNote": "Op tijd: aangekomen op de eindbestemming met minder dan 5 min vertraging.",
+    "punctualitySummary": "Gemiddelde vertraging {delay} · {cancelled, plural, =0 {nooit afgeschaft} one {# keer afgeschaft} other {# keer afgeschaft}}"
   },
   "appDownload": {
     "soon": "Binnenkort beschikbaar",
@@ -956,5 +956,33 @@
     "rate": "Te veel berichten vanaf deze verbinding. Probeer het over een uur opnieuw of schrijf naar {email}.",
     "unavailable": "Het bericht kon niet worden verstuurd. Probeer het later opnieuw of schrijf rechtstreeks naar {email}.",
     "direct": "Liever je eigen mailprogramma? Schrijf naar"
+  },
+  "adminFeedback": {
+    "title": "Feedback uit de bèta",
+    "intro": "Problemen en ideeën uit de apps (door de telefoon te schudden of via Instellingen), met een schermafbeelding van het scherm waar de melding vandaan komt.",
+    "counts": "{open, plural, =0 {Niets te behandelen} one {# melding te behandelen} other {# meldingen te behandelen}} van {total}",
+    "filterStatus": "Status",
+    "filterKind": "Soort",
+    "filterPlatform": "Platform",
+    "all": "Alle",
+    "statusOpen": "Te behandelen",
+    "statusHandled": "Behandeld",
+    "kindProblem": "Probleem",
+    "kindIdea": "Idee",
+    "refresh": "Vernieuwen",
+    "loading": "Laden…",
+    "empty": "Geen feedback voor deze filters.",
+    "loadError": "Laden mislukt ({reason})",
+    "saveError": "Opslaan mislukt ({reason})",
+    "screen": "Scherm",
+    "app": "App",
+    "device": "Toestel",
+    "email": "E-mail",
+    "handledAt": "Behandeld op",
+    "markHandled": "Markeren als behandeld",
+    "markOpen": "Opnieuw te behandelen",
+    "noScreenshot": "Geen schermafbeelding",
+    "screenshotAlt": "Schermafbeelding van het scherm waar de feedback vandaan komt",
+    "openScreenshot": "Schermafbeelding vergroten"
   }
 }
