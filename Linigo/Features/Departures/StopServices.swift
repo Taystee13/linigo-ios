@@ -10,7 +10,7 @@ struct StopServices: View {
     /// Détail de l'accessibilité, dans l'ordre d'importance
     private static let access = ["platformHeight", "elevator", "wheelchairAssistance", "ramp", "escalator", "disabledParking", "inductionLoop"]
     /// Grille : les plus utiles d'abord
-    private static let grid = ["toilets", "elevator", "cashMachine", "parking", "bikeParking", "taxi", "luggageLockers", "shops", "escalator"]
+    private static let grid = ["toilets", "elevator", "cashMachine", "parking", "bikeParking", "taxi", "luggageLockers", "parcelLocker", "shops", "escalator"]
 
     private var kinds: Set<String> { Set(groups.flatMap { $0.kinds ?? [] }) }
 
@@ -198,6 +198,7 @@ struct StopServices: View {
         case "bikeParking", "blueBike": return "bike"
         case "taxi": return "carTaxiFront"
         case "luggageLockers": return "luggage"
+        case "parcelLocker": return "package"
         case "elevator": return "arrowUpDown"
         case "escalator": return "chevronsUp"
         case "ramp": return "trendingUp"
