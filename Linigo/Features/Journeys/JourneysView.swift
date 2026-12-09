@@ -479,7 +479,8 @@ private struct LineResults: View {
                     Router.shared.push(.course(ref: tr.ref, date: tr.serviceDate, stop: nil))
                 }
             }
-            ForEach(found) { l in
+            // Par position : deux lignes au même identifiant ne doivent pas se confondre
+            ForEach(Array(found.enumerated()), id: \.offset) { _, l in
                 ResultRow(
                     mode: l.mode ?? Mode.bus, line: l.info,
                     title: (l.directions ?? []).map(\.headsign).joined(separator: " \u{2194}\u{FE0E} ").ifEmpty(l.longName ?? ""),
