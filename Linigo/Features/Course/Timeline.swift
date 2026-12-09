@@ -76,22 +76,18 @@ struct VehicleOnRow: Equatable {
     /// Rail plein (parcouru) en haut de la ligne, en bas jusqu'à `leaving` ou entièrement
     var topDone = true
     var bottomDone = true
-    /// Mention sous le nom de l'arrêt (« Le véhicule est ici », « … arrive ici »)
-    var note: String? = nil
     /// Phrase lue par VoiceOver sur la pastille
     var spoken = ""
 
     static func of(_ p: VehicleProgress?, row i: Int, stops: [TrainStop]) -> VehicleOnRow {
         guard let p else { return VehicleOnRow() }
         let gps = p.source == "gps"
-        let suffix = gps ? " · GPS" : " · " + t("train.vehicleEstimated")
         var v = VehicleOnRow(gps: gps, topDone: i <= p.afterStop, bottomDone: i < p.afterStop)
         if i == p.afterStop {
             let here = stops[i].name
             if p.atStop {
                 v.at = true
                 v.waiting = p.notStarted
-                v.note = (p.notStarted ? t("train.vehicleWaiting") : t("companion.vehicleAt")) + suffix
                 v.spoken = p.notStarted ? t("train.vehicleSrWaiting", ["stop": here]) : t("train.vehicleSrAt", ["stop": here])
             } else {
                 v.leaving = p.fraction
@@ -99,7 +95,6 @@ struct VehicleOnRow: Equatable {
                 v.spoken = t("train.vehicleSrBetween", ["from": here, "to": next])
             }
         }
-        if !p.atStop, i == p.nextStop { v.note = t("companion.vehicleNext") + suffix }
         return v
     }
 }
@@ -129,7 +124,7 @@ private struct RailSegment: View {
                 p.move(to: CGPoint(x: 2, y: 0))
                 p.addLine(to: CGPoint(x: 2, y: g.size.height))
             }
-            .stroke(done ? C.violet : C.violet.opacity(0.45),
+            .stroke(C.violet,
                     style: StrokeStyle(lineWidth: 4, lineCap: .butt, dash: done ? [] : [6, 5]))
         }
         .frame(width: 4)
@@ -172,6 +167,7 @@ struct TimelineRow: View {
                 }
             }
             .frame(width: 56, alignment: .leading)
+            .opacity(dim ? 0.6 : 1)
             .padding(.leading, 26).padding(.trailing, 4).padding(.vertical, 12)
 
             // Point de l'arrêt sur le rail (le rail lui-même est dessiné en fond, sur toute la hauteur)
@@ -212,6 +208,7 @@ struct TimelineRow: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .opacity(dim ? 0.6 : 1)
             .padding(.vertical, 12).padding(.leading, 8).padding(.trailing, 12)
         }
         .background(alignment: .topLeading) {
@@ -247,12 +244,10 @@ struct TimelineRow: View {
             }
         }
         .background(isAlight ? C.yellow.opacity(0.16) : s.isSelected ? C.violet.opacity(0.15) : .clear)
-        .opacity(dim ? 0.6 : 1)
     }
 
     private func notes(isFirst: Bool, isLast: Bool) -> [(String, Color)] {
         var n: [(String, Color)] = []
-        if let v = vehicle.note { n.append((v, C.violet)) }
         if isAlight { n.append((t("companion.alightLabel"), C.text)) }
         if s.isSelected { n.append((t("train.yourStopLabel"), C.violet)) }
         if s.isSkipped {
