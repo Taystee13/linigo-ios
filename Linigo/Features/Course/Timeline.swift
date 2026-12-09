@@ -30,7 +30,7 @@ struct StopsFocus: View {
                     ForEach(Array(stops.enumerated()), id: \.offset) { i, s in
                         let canPick = pickable(i, s)
                         TimelineRow(s: s, index: i, count: stops.count, mode: mode,
-                                    isAlight: i == alightIndex, isNext: i == nextIndex, pickable: canPick,
+                                    isAlight: i == alightIndex, isNext: i == nextIndex, highlight: i == (nextIndex ?? progress?.upcoming), pickable: canPick,
                                     vehicle: VehicleOnRow.of(progress, row: i, stops: stops))
                             // La pastille d'un véhicule entre deux arrêts déborde sur la ligne suivante
                             .zIndex(progress?.afterStop == i ? 1 : 0)
@@ -139,6 +139,8 @@ struct TimelineRow: View {
     let mode: String
     var isAlight = false
     var isNext = false
+    /// Prochain arrêt : fond violet pâle
+    var highlight = false
     var pickable = false
     var vehicle = VehicleOnRow()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -243,7 +245,7 @@ struct TimelineRow: View {
                 }
             }
         }
-        .background(isAlight ? C.yellow.opacity(0.16) : s.isSelected ? C.violet.opacity(0.15) : .clear)
+        .background(isAlight ? C.yellow.opacity(0.16) : s.isSelected || highlight ? C.violet.opacity(0.15) : .clear)
     }
 
     private func notes(isFirst: Bool, isLast: Bool) -> [(String, Color)] {

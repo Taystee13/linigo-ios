@@ -295,6 +295,9 @@ struct VehicleProgress: Codable, Hashable {
     let notStarted: Bool
     /// "gps" ou "schedule"
     let source: String
+
+    /// Prochain arrêt du véhicule (celui où il se trouve s'il est à quai)
+    var upcoming: Int { atStop ? afterStop : (nextStop ?? afterStop) }
 }
 
 struct VehiclePrediction: Codable, Hashable {

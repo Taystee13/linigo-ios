@@ -323,6 +323,7 @@ struct MapScreen: View {
                 VStack(spacing: 0) {
                     ForEach(Array(d.stops.enumerated()), id: \.offset) { i, s in
                         TimelineRow(s: s, index: i, count: d.stops.count, mode: d.train.mode,
+                                    highlight: i == d.vehicleProgress?.upcoming,
                                     vehicle: VehicleOnRow.of(d.vehicleProgress, row: i, stops: d.stops))
                             .zIndex(d.vehicleProgress?.afterStop == i ? 1 : 0)
                     }
