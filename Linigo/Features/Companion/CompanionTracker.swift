@@ -159,7 +159,7 @@ final class CompanionTracker {
     /// État à afficher maintenant
     func progress(_ now: Date = Date()) -> CompanionProgress {
         let alight = alightIndex < stops.count ? stops[alightIndex] : nil
-        let cancelled = detail.progress == "cancelled" || alight?.isSkipped == true
+        let cancelled = detail.progress == "cancelled" || alight?.isGone == true
         let arrival = parseDate(alight.flatMap { $0.estimatedArrival ?? $0.scheduledArrival ?? $0.estimatedDeparture ?? $0.scheduledDeparture })
         let gpsFresh = now.timeIntervalSince(lastGoodFix) < Self.gpsStale && lastAlong != nil && geometry.isUsable
 
@@ -170,9 +170,9 @@ final class CompanionTracker {
             // Prochain arrêt : premier arrêt desservi encore devant le téléphone (15 m de marge)
             let next = (boardIndex..<stops.count).first { i in
                 guard let a = geometry.stopAlong[i] else { return false }
-                return !stops[i].isSkipped && a > along + Self.passedMargin
+                return !stops[i].isGone && a > along + Self.passedMargin
             } ?? alightIndex
-            let remaining = next > alightIndex ? 0 : (next...alightIndex).filter { !stops[$0].isSkipped }.count
+            let remaining = next > alightIndex ? 0 : (next...alightIndex).filter { !stops[$0].isGone }.count
             let meters = max(0, alightAlong - along)
             let apiSeconds = arrival.map { Int($0.timeIntervalSince(now)) }
             // Loin de la descente, l'horaire temps réel fait foi ; la vitesse ne sert qu'à l'approche
@@ -211,12 +211,12 @@ final class CompanionTracker {
     private func apiProgress(_ now: Date, _ arrival: Date?) -> CompanionProgress {
         let gps = detail.vehiclePosition
         let nextFromGps = gps?.stopIndex.map { gps?.status == "stopped" ? $0 + 1 : $0 }
-        let next = nextFromGps ?? stops.indices.first { !stops[$0].isPassed && !stops[$0].isSkipped } ?? stops.count
+        let next = nextFromGps ?? stops.indices.first { !stops[$0].isPassed && !stops[$0].isGone } ?? stops.count
         let alightPassed = alightIndex < stops.count && stops[alightIndex].isPassed
         let seconds = arrival.map { max(0, Int($0.timeIntervalSince(now))) }
         if next > alightIndex || alightPassed || arrived { return base(.arrived, nil, 0, arrival, seconds) }
         let from = max(next, boardIndex)
-        let remaining = from <= alightIndex ? (from...alightIndex).filter { !stops[$0].isSkipped }.count : 0
+        let remaining = from <= alightIndex ? (from...alightIndex).filter { !stops[$0].isGone }.count : 0
         let phase: Phase
         if next <= boardIndex && !boarded {
             phase = .waiting

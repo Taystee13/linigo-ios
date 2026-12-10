@@ -161,7 +161,7 @@ struct TimelineRow: View {
                     .font(lf(18, late ? 700 : 600))
                     .monospacedDigit()
                     .foregroundStyle(late ? C.late : C.text)
-                    .strikethrough(s.isSkipped)
+                    .strikethrough(s.isGone)
                     .lineLimit(1)
                     .fixedSize()
                 if late {
@@ -198,7 +198,7 @@ struct TimelineRow: View {
                 Text(s.name)
                     .font(lf(s.isSelected ? 21 : 18, s.isSelected ? 700 : 600))
                     .foregroundStyle(C.text)
-                    .strikethrough(s.isSkipped)
+                    .strikethrough(s.isGone)
                 let marks = notes(isFirst: isFirst, isLast: isLast)
                 if !marks.isEmpty || pickable {
                     HStack(spacing: 8) {
@@ -252,7 +252,9 @@ struct TimelineRow: View {
         var n: [(String, Color)] = []
         if isAlight { n.append((t("companion.alightLabel"), C.text)) }
         if s.isSelected { n.append((t("train.yourStopLabel"), C.violet)) }
-        if s.isSkipped {
+        if s.isRelocated {
+            n.append((t("train.relocated"), C.late))
+        } else if s.isSkipped {
             n.append((t("train.skipped"), C.cancel))
         } else if let p = s.platform {
             n.append((t(mode == Mode.train ? "departures.platformTrain" : "departures.platformBus", ["code": p]), s.platformChanged == true ? C.late : C.text2))

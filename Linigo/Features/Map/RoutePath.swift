@@ -96,7 +96,7 @@ struct RoutePath {
 
     /// D'après l'horaire (temps réel si connu) : à l'arrêt jusqu'au départ, puis avance régulière jusqu'au suivant
     private func byTimetable(_ stops: [TrainStop], _ now: Double) -> Double {
-        let live = stops.indices.filter { !stops[$0].isSkipped && $0 < stopDist.count }.map { (s: stops[$0], d: stopDist[$0]) }
+        let live = stops.indices.filter { !stops[$0].isGone && $0 < stopDist.count }.map { (s: stops[$0], d: stopDist[$0]) }
         guard let first = live.first else { return 0 }
         if now <= Self.dep(first.s) { return first.d }
         for i in 0..<(live.count - 1) {

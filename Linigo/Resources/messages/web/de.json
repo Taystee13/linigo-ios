@@ -543,6 +543,7 @@
     "previousStops": "{count, plural, one {# vorheriger Halt} other {# vorherige Halte}}",
     "hidePrevious": "Vorherige Halte ausblenden",
     "skipped": "Halt entfällt",
+    "relocated": "Haltestelle verlegt (Umleitung): Ersatzhaltestelle in der Nähe",
     "alightOnly": "Nur Ausstieg",
     "boardOnly": "Nur Einstieg",
     "notFound": "Diese Fahrt wurde nicht gefunden.",

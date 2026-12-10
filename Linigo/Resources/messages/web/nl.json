@@ -543,6 +543,7 @@
     "previousStops": "{count, plural, one {# vorige halte} other {# vorige haltes}}",
     "hidePrevious": "Vorige haltes verbergen",
     "skipped": "Halte afgeschaft",
+    "relocated": "Halte verplaatst (omleiding): tijdelijke halte in de buurt",
     "alightOnly": "Alleen uitstappen",
     "boardOnly": "Alleen instappen",
     "notFound": "Deze rit is niet gevonden.",

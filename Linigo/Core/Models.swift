@@ -151,12 +151,17 @@ struct TrainStop: Codable, Hashable {
     let platform: String?
     let platformChanged: Bool?
     let skipped: Bool?
+    /// Arrêt supprimé qu'une perturbation annonce déplacé : arrêt provisoire probable à proximité
+    let relocated: Bool?
     let noBoarding: Bool?
     let noAlighting: Bool?
     let passed: Bool?
     let selected: Bool?
 
     var isSkipped: Bool { skipped == true }
+    var isRelocated: Bool { relocated == true }
+    /// Vraiment pas desservi : un arrêt déplacé vers un arrêt provisoire compte encore comme un arrêt
+    var isGone: Bool { isSkipped && !isRelocated }
     var isPassed: Bool { passed == true }
     var isSelected: Bool { selected == true }
 }

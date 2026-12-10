@@ -543,6 +543,7 @@
     "previousStops": "{count, plural, one {# previous stop} other {# previous stops}}",
     "hidePrevious": "Hide previous stops",
     "skipped": "Stop cancelled",
+    "relocated": "Stop moved (diversion): temporary stop nearby",
     "alightOnly": "Alighting only",
     "boardOnly": "Boarding only",
     "notFound": "This service could not be found.",

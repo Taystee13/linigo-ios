@@ -543,6 +543,7 @@
     "previousStops": "{count, plural, one {# arrêt précédent} other {# arrêts précédents}}",
     "hidePrevious": "Masquer les arrêts précédents",
     "skipped": "Arrêt supprimé",
+    "relocated": "Arrêt déplacé (déviation) : arrêt provisoire à proximité",
     "alightOnly": "Descente uniquement",
     "boardOnly": "Montée uniquement",
     "notFound": "Cette course est introuvable.",
