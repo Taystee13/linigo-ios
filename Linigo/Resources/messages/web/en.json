@@ -80,7 +80,7 @@
     "language": "This cookie applies the language you select for the session. If you tick “Remember language” in Display preferences, your choice is saved for 30 days from when it is recorded.",
     "theme": "This cookie applies your choice of light or dark theme for the session. If you tick “Remember theme” in Display preferences, your choice is saved for 30 days from when it is recorded.",
     "recent": "This option is off by default. If you turn it on, a cookie records your consent for 30 days. Up to five stops you select are kept in your browser’s local storage. You can clear the list at any time. Turning the option off deletes the list and the cookie. After expiry, the list is deleted the next time you visit the homepage.",
-    "clearStorage": "You can erase this data at any time in your browser settings (data for the linigo.be website).",
+    "clearStorage": "You can erase this data at any time in your browser settings (data for the linigo.app website).",
     "providersTitle": "Service providers and recipients",
     "providers": [
       {
@@ -134,7 +134,7 @@
     "beta": "If you sign up for the beta (/beta page), we keep your email address, your first name if you give it, your phone type, your favourite networks and your region. This data is used only to invite you to the beta and choose testers; legal basis: your consent. It stays on our server in Europe; the confirmation email is sent through our provider Resend. It is deleted at the end of the beta, or earlier on request (reply to the email or write to us).",
     "audienceTitle": "Audience measurement",
     "audience": "To count visitors, we compute an anonymous fingerprint from your IP address and browser, mixed with a secret value that changes every month. The IP address is never stored, no cookies are used, and the fingerprint cannot identify you or follow you from one month to the next. Only daily totals are kept, for at most 400 days.",
-    "intro": "linigo shows the timetables and real-time information of Belgian public transport on the linigo.be website and in the linigo apps for iPhone and Android. This page explains, for these three services, what data is processed, why, for how long and with whom.",
+    "intro": "linigo shows the timetables and real-time information of Belgian public transport on the linigo.app website and in the linigo apps for iPhone and Android. This page explains, for these three services, what data is processed, why, for how long and with whom.",
     "summaryTitle": "In short",
     "summary": [
       "No account is needed: you use linigo without giving your name or email address.",
@@ -197,7 +197,7 @@
         "scope": "Website, iPhone, Android",
         "paragraphs": [
           "Your favourite stops and journeys, your settings (language, theme, networks) and, in the apps, widgets and live activities are stored only on your device.",
-          "App notifications (approaching your stop, delays) are created by the phone itself: linigo uses no remote push service and does not know your device. Deleting the app, or the linigo.be data in your browser, erases everything."
+          "App notifications (approaching your stop, delays) are created by the phone itself: linigo uses no remote push service and does not know your device. Deleting the app, or the linigo.app data in your browser, erases everything."
         ]
       },
       {
@@ -231,7 +231,7 @@
         ]
       }
     ],
-    "storageIntro": "The linigo.be website only uses the following items. None is used for advertising, audience measurement or cross-site tracking.",
+    "storageIntro": "The linigo.app website only uses the following items. None is used for advertising, audience measurement or cross-site tracking.",
     "cookiesTitle": "Cookies",
     "localTitle": "Browser local storage",
     "nameColumn": "Name",
@@ -818,7 +818,7 @@
       "west-vlaanderen": "West Flanders"
     },
     "mailHello": "Hello {name},",
-    "mailFooter": "You’re receiving this because you signed up for the beta on linigo.be. To remove your sign-up, just reply to this email.",
+    "mailFooter": "You’re receiving this because you signed up for the beta on linigo.app. To remove your sign-up, just reply to this email.",
     "roleTitle": "Your role as a tester",
     "roleIntro": "During your trips, the app will now and then ask you a quick one-tap question. Your answers make linigo more reliable for everyone:",
     "role1": "Was the real-time departure time right?",

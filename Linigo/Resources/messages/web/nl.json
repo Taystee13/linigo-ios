@@ -80,7 +80,7 @@
     "language": "Deze cookie past uw gekozen taal toe tijdens de sessie. Vinkt u ‘Taal onthouden’ aan in de weergavevoorkeuren, dan blijft uw keuze 30 dagen na het opslaan bewaard.",
     "theme": "Deze cookie past uw lichte of donkere thema toe tijdens de sessie. Vinkt u ‘Thema onthouden’ aan in de weergavevoorkeuren, dan blijft uw keuze 30 dagen na het opslaan bewaard.",
     "recent": "Deze optie staat standaard uit. Als u ze inschakelt, bewaart een cookie uw toestemming 30 dagen. Maximaal vijf haltes die u kiest, worden lokaal in uw browser opgeslagen. U kunt de lijst op elk moment wissen. Schakelt u de optie uit, dan worden de lijst en de cookie verwijderd. Na het verstrijken van de termijn wordt de lijst gewist bij uw volgende bezoek aan de startpagina.",
-    "clearStorage": "Je kunt deze gegevens op elk moment wissen in de instellingen van je browser (gegevens van de website linigo.be).",
+    "clearStorage": "Je kunt deze gegevens op elk moment wissen in de instellingen van je browser (gegevens van de website linigo.app).",
     "providersTitle": "Dienstverleners en ontvangers",
     "providers": [
       {
@@ -134,7 +134,7 @@
     "beta": "Als je je inschrijft voor de bèta (pagina /beta), bewaren we je e-mailadres, je voornaam als je die opgeeft, je type telefoon, je favoriete vervoersnetten en je regio. Deze gegevens dienen alleen om je uit te nodigen voor de bèta en testers te kiezen; rechtsgrond: jouw toestemming. Ze blijven op onze server in Europa; de bevestigingsmail wordt verstuurd via onze dienstverlener Resend. Ze worden gewist aan het einde van de bèta, of eerder op eenvoudig verzoek (beantwoord de mail of schrijf ons).",
     "audienceTitle": "Bezoekersmeting",
     "audience": "Om bezoekers te tellen berekenen we een anonieme vingerafdruk op basis van je IP-adres en browser, gemengd met een geheime waarde die elke maand verandert. Het IP-adres wordt nooit opgeslagen, er worden geen cookies gebruikt en de vingerafdruk kan je niet identificeren of van maand tot maand volgen. Alleen dagtotalen worden bewaard, maximaal 400 dagen.",
-    "intro": "linigo toont de dienstregelingen en realtime-informatie van het Belgische openbaar vervoer op de website linigo.be en in de linigo-apps voor iPhone en Android. Op deze pagina lees je, voor die drie diensten, welke gegevens worden verwerkt, waarom, hoe lang en met wie.",
+    "intro": "linigo toont de dienstregelingen en realtime-informatie van het Belgische openbaar vervoer op de website linigo.app en in de linigo-apps voor iPhone en Android. Op deze pagina lees je, voor die drie diensten, welke gegevens worden verwerkt, waarom, hoe lang en met wie.",
     "summaryTitle": "In het kort",
     "summary": [
       "Je hebt geen account nodig: je gebruikt linigo zonder je naam of e-mailadres te geven.",
@@ -197,7 +197,7 @@
         "scope": "Website, iPhone, Android",
         "paragraphs": [
           "Je favoriete haltes en reizen, je instellingen (taal, thema, netwerken) en, in de apps, de widgets en live-activiteiten worden alleen op je toestel opgeslagen.",
-          "De meldingen van de apps (nadering van je halte, vertragingen) worden door de telefoon zelf aangemaakt: linigo gebruikt geen dienst voor pushmeldingen en kent je toestel niet. Wie de app verwijdert, of de gegevens van linigo.be in de browser wist, wist alles."
+          "De meldingen van de apps (nadering van je halte, vertragingen) worden door de telefoon zelf aangemaakt: linigo gebruikt geen dienst voor pushmeldingen en kent je toestel niet. Wie de app verwijdert, of de gegevens van linigo.app in de browser wist, wist alles."
         ]
       },
       {
@@ -231,7 +231,7 @@
         ]
       }
     ],
-    "storageIntro": "De website linigo.be gebruikt alleen de volgende elementen. Geen enkel element dient voor reclame, bezoekersmeting of tracking van site tot site.",
+    "storageIntro": "De website linigo.app gebruikt alleen de volgende elementen. Geen enkel element dient voor reclame, bezoekersmeting of tracking van site tot site.",
     "cookiesTitle": "Cookies",
     "localTitle": "Lokale opslag van de browser",
     "nameColumn": "Naam",
@@ -818,7 +818,7 @@
       "west-vlaanderen": "West-Vlaanderen"
     },
     "mailHello": "Hallo {name},",
-    "mailFooter": "Je krijgt dit bericht omdat je je hebt ingeschreven voor de bèta op linigo.be. Wil je je uitschrijven? Beantwoord dan gewoon deze mail.",
+    "mailFooter": "Je krijgt dit bericht omdat je je hebt ingeschreven voor de bèta op linigo.app. Wil je je uitschrijven? Beantwoord dan gewoon deze mail.",
     "roleTitle": "Jouw rol als tester",
     "roleIntro": "Tijdens je ritten stelt de app je af en toe een snelle vraag, met één tik te beantwoorden. Je antwoorden maken linigo betrouwbaarder voor iedereen:",
     "role1": "Klopte het aangekondigde realtime vertrekuur?",

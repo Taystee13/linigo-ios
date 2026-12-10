@@ -80,7 +80,7 @@
     "language": "Ce cookie applique la langue que vous choisissez pendant la session. Si vous cochez « Mémoriser la langue » dans les préférences d’affichage, le choix est conservé pendant 30 jours à compter de son enregistrement.",
     "theme": "Ce cookie applique le thème clair ou sombre que vous choisissez pendant la session. Si vous cochez « Mémoriser le thème » dans les préférences d’affichage, le choix est conservé pendant 30 jours à compter de son enregistrement.",
     "recent": "Cette option est désactivée par défaut. Si vous l’activez, un cookie conserve votre accord pendant 30 jours. Jusqu’à cinq arrêts que vous sélectionnez sont enregistrés dans le stockage local du navigateur. Vous pouvez effacer la liste à tout moment. Si vous désactivez l’option, la liste et le cookie sont supprimés. Après expiration, la liste est effacée à la prochaine visite de l’accueil.",
-    "clearStorage": "Vous pouvez effacer ces données à tout moment dans les réglages de votre navigateur (données du site linigo.be).",
+    "clearStorage": "Vous pouvez effacer ces données à tout moment dans les réglages de votre navigateur (données du site linigo.app).",
     "providersTitle": "Prestataires et destinataires",
     "providers": [
       {
@@ -134,7 +134,7 @@
     "beta": "Si vous vous inscrivez à la bêta (page /beta), nous gardons votre adresse e-mail, votre prénom si vous le donnez, votre type de téléphone, vos réseaux préférés et votre région. Ces données servent uniquement à vous inviter à la bêta et à choisir les testeurs ; base légale : votre consentement. Elles restent sur notre serveur en Europe ; le mail de confirmation est envoyé par notre prestataire Resend. Elles sont supprimées à la fin de la bêta, ou plus tôt sur simple demande (répondez au mail ou écrivez-nous).",
     "audienceTitle": "Mesure d’audience",
     "audience": "Pour compter les visiteurs, nous calculons une empreinte anonyme à partir de votre adresse IP et de votre navigateur, mélangées à une valeur secrète qui change chaque mois. L’adresse IP n’est jamais enregistrée, aucun cookie n’est utilisé, et l’empreinte ne permet pas de vous identifier ni de vous suivre d’un mois à l’autre. Seuls des totaux par jour sont gardés, au plus 400 jours.",
-    "intro": "linigo affiche les horaires et le temps réel des transports en commun belges sur le site linigo.be et dans les applications linigo pour iPhone et Android. Cette page explique, pour ces trois services, quelles données sont traitées, pourquoi, combien de temps et avec qui.",
+    "intro": "linigo affiche les horaires et le temps réel des transports en commun belges sur le site linigo.app et dans les applications linigo pour iPhone et Android. Cette page explique, pour ces trois services, quelles données sont traitées, pourquoi, combien de temps et avec qui.",
     "summaryTitle": "En bref",
     "summary": [
       "Aucun compte n’est nécessaire : vous utilisez linigo sans donner votre nom ni votre adresse e-mail.",
@@ -197,7 +197,7 @@
         "scope": "Site, iPhone, Android",
         "paragraphs": [
           "Vos arrêts et trajets favoris, vos réglages (langue, thème, réseaux) et, dans les applications, les widgets et les activités en direct sont enregistrés uniquement sur votre appareil.",
-          "Les notifications des applications (approche de votre arrêt, retards) sont créées par le téléphone lui-même : linigo n’utilise pas de service de notifications à distance et ne connaît pas votre appareil. Supprimer l’application, ou les données de linigo.be dans votre navigateur, efface tout."
+          "Les notifications des applications (approche de votre arrêt, retards) sont créées par le téléphone lui-même : linigo n’utilise pas de service de notifications à distance et ne connaît pas votre appareil. Supprimer l’application, ou les données de linigo.app dans votre navigateur, efface tout."
         ]
       },
       {
@@ -231,7 +231,7 @@
         ]
       }
     ],
-    "storageIntro": "Le site linigo.be utilise uniquement les éléments suivants. Aucun ne sert à la publicité, à la mesure d’audience ou au suivi d’un site à l’autre.",
+    "storageIntro": "Le site linigo.app utilise uniquement les éléments suivants. Aucun ne sert à la publicité, à la mesure d’audience ou au suivi d’un site à l’autre.",
     "cookiesTitle": "Cookies",
     "localTitle": "Stockage local du navigateur",
     "nameColumn": "Nom",
@@ -818,7 +818,7 @@
       "west-vlaanderen": "Flandre-Occidentale"
     },
     "mailHello": "Bonjour {name},",
-    "mailFooter": "Vous recevez ce message parce que vous vous êtes inscrit·e à la bêta sur linigo.be. Pour retirer votre inscription, répondez simplement à ce mail.",
+    "mailFooter": "Vous recevez ce message parce que vous vous êtes inscrit·e à la bêta sur linigo.app. Pour retirer votre inscription, répondez simplement à ce mail.",
     "roleTitle": "Votre rôle de testeur",
     "roleIntro": "Pendant vos trajets, l’application vous posera de temps en temps une question rapide, en un tapotement. Vos réponses servent à rendre linigo plus fiable pour tout le monde :",
     "role1": "L’heure de passage annoncée en temps réel était-elle juste ?",
