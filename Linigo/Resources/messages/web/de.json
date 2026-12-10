@@ -1041,6 +1041,15 @@
     "welcomeToday": "Erste und letzte Fahrt des Tages und der Takt je nach Tageszeit.",
     "welcomeLive": "An jeder Haltestelle die nächsten Abfahrten in Echtzeit.",
     "welcomeHow": "Die Linien stammen aus den offiziellen Fahrplänen von LETEC, STIB und De Lijn, täglich aktualisiert.",
-    "direction": "Richtung"
+    "direction": "Richtung",
+    "day": "Tag",
+    "todayLabel": "Heute",
+    "tomorrow": "Morgen",
+    "todayWord": "heute",
+    "noServiceDay": "An diesem Tag kein Betrieb.",
+    "tripsDay": "{count, plural, =0 {Keine Fahrt} one {# Fahrt} other {# Fahrten}} in dieser Richtung",
+    "timesHint": "Tippen Sie auf eine Haltestelle, um die Abfahrtszeiten zu sehen ({day}).",
+    "noTimes": "An diesem Tag keine Abfahrt.",
+    "liveAtStop": "Nächste Abfahrten in Echtzeit"
   }
 }

@@ -1041,6 +1041,15 @@
     "welcomeToday": "De eerste en laatste rit van de dag, en de frequentie per moment van de dag.",
     "welcomeLive": "Bij elke halte de volgende doorkomsten in realtime.",
     "welcomeHow": "De lijnen komen uit de officiële dienstregelingen van LETEC, MIVB en De Lijn, dagelijks bijgewerkt.",
-    "direction": "Richting"
+    "direction": "Richting",
+    "day": "Dag",
+    "todayLabel": "Vandaag",
+    "tomorrow": "Morgen",
+    "todayWord": "vandaag",
+    "noServiceDay": "Geen dienst op die dag.",
+    "tripsDay": "{count, plural, =0 {Geen ritten} one {# rit} other {# ritten}} in deze richting",
+    "timesHint": "Tik op een halte om de doorkomsttijden te zien ({day}).",
+    "noTimes": "Geen doorkomsten op die dag.",
+    "liveAtStop": "Volgende doorkomsten in realtime"
   }
 }

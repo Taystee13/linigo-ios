@@ -1041,6 +1041,15 @@
     "welcomeToday": "Le premier et le dernier départ du jour, et la fréquence selon le moment de la journée.",
     "welcomeLive": "À chaque arrêt, les prochains passages en temps réel.",
     "welcomeHow": "Les lignes viennent des horaires officiels LETEC, STIB et De Lijn, mis à jour chaque jour.",
-    "direction": "Sens"
+    "direction": "Sens",
+    "day": "Jour",
+    "todayLabel": "Aujourd'hui",
+    "tomorrow": "Demain",
+    "todayWord": "aujourd'hui",
+    "noServiceDay": "Pas de service ce jour-là.",
+    "tripsDay": "{count, plural, =0 {Aucune course} one {# course} other {# courses}} dans ce sens",
+    "timesHint": "Touchez un arrêt pour voir ses heures de passage ({day}).",
+    "noTimes": "Aucun passage ce jour-là.",
+    "liveAtStop": "Prochains passages en temps réel"
   }
 }
