@@ -1040,6 +1040,7 @@
     "welcomeRoute": "Der ganze Linienweg, Haltestelle für Haltestelle und Gemeinde für Gemeinde, in beiden Richtungen.",
     "welcomeToday": "Erste und letzte Fahrt des Tages und der Takt je nach Tageszeit.",
     "welcomeLive": "An jeder Haltestelle die nächsten Abfahrten in Echtzeit.",
-    "welcomeHow": "Die Linien stammen aus den offiziellen Fahrplänen von LETEC, STIB und De Lijn, täglich aktualisiert."
+    "welcomeHow": "Die Linien stammen aus den offiziellen Fahrplänen von LETEC, STIB und De Lijn, täglich aktualisiert.",
+    "direction": "Richtung"
   }
 }

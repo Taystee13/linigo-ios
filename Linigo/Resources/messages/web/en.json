@@ -1040,6 +1040,7 @@
     "welcomeRoute": "The full route, stop by stop and town by town, in both directions.",
     "welcomeToday": "The first and last departure of the day, and how often it runs at each time of day.",
     "welcomeLive": "At every stop, the next departures in real time.",
-    "welcomeHow": "Lines come from the official LETEC, STIB and De Lijn timetables, updated daily."
+    "welcomeHow": "Lines come from the official LETEC, STIB and De Lijn timetables, updated daily.",
+    "direction": "Direction"
   }
 }

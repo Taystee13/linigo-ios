@@ -1040,6 +1040,7 @@
     "welcomeRoute": "De volledige route, halte per halte en gemeente per gemeente, in beide richtingen.",
     "welcomeToday": "De eerste en laatste rit van de dag, en de frequentie per moment van de dag.",
     "welcomeLive": "Bij elke halte de volgende doorkomsten in realtime.",
-    "welcomeHow": "De lijnen komen uit de officiële dienstregelingen van LETEC, MIVB en De Lijn, dagelijks bijgewerkt."
+    "welcomeHow": "De lijnen komen uit de officiële dienstregelingen van LETEC, MIVB en De Lijn, dagelijks bijgewerkt.",
+    "direction": "Richting"
   }
 }

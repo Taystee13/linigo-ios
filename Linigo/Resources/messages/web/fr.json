@@ -1040,6 +1040,7 @@
     "welcomeRoute": "Le parcours complet, arrêt par arrêt et commune par commune, dans les deux sens.",
     "welcomeToday": "Le premier et le dernier départ du jour, et la fréquence selon le moment de la journée.",
     "welcomeLive": "À chaque arrêt, les prochains passages en temps réel.",
-    "welcomeHow": "Les lignes viennent des horaires officiels LETEC, STIB et De Lijn, mis à jour chaque jour."
+    "welcomeHow": "Les lignes viennent des horaires officiels LETEC, STIB et De Lijn, mis à jour chaque jour.",
+    "direction": "Sens"
   }
 }
