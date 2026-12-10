@@ -1029,6 +1029,17 @@
     "searchPlaceholder": "Nummer of naam: E82, 71, Namen…",
     "results": "{count, plural, =0 {Geen lijn gevonden} one {# lijn} other {# lijnen}}",
     "allNetworks": "Alle",
-    "unavailable": "Lijnen tijdelijk niet beschikbaar."
+    "unavailable": "Lijnen tijdelijk niet beschikbaar.",
+    "network": "Net",
+    "regions": "Regio's",
+    "linesCount": "{count, plural, one {# lijn} other {# lijnen}}",
+    "regionHint": "{count, plural, one {# lijn} other {# lijnen}}, van klein naar groot. Kies er een om de route en de dienstregeling te zien.",
+    "noResultHint": "Controleer het nummer, of zoek op gemeente of eindhalte.",
+    "welcomeTitle": "Een lijn zoeken",
+    "welcomeIntro": "Typ een lijnnummer (E82, 71…) of een gemeente, of kies links een net en dan een regio.",
+    "welcomeRoute": "De volledige route, halte per halte en gemeente per gemeente, in beide richtingen.",
+    "welcomeToday": "De eerste en laatste rit van de dag, en de frequentie per moment van de dag.",
+    "welcomeLive": "Bij elke halte de volgende doorkomsten in realtime.",
+    "welcomeHow": "De lijnen komen uit de officiële dienstregelingen van LETEC, MIVB en De Lijn, dagelijks bijgewerkt."
   }
 }

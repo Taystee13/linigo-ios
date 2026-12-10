@@ -1029,6 +1029,17 @@
     "searchPlaceholder": "Numéro ou nom : E82, 71, Namur…",
     "results": "{count, plural, =0 {Aucune ligne trouvée} one {# ligne} other {# lignes}}",
     "allNetworks": "Tous",
-    "unavailable": "Lignes momentanément indisponibles."
+    "unavailable": "Lignes momentanément indisponibles.",
+    "network": "Réseau",
+    "regions": "Régions",
+    "linesCount": "{count, plural, one {# ligne} other {# lignes}}",
+    "regionHint": "{count, plural, one {# ligne} other {# lignes}}, de la plus petite à la plus grande. Choisissez-en une pour voir son parcours et ses horaires.",
+    "noResultHint": "Vérifiez le numéro, ou cherchez par nom de commune ou de terminus.",
+    "welcomeTitle": "Trouver une ligne",
+    "welcomeIntro": "Tapez un numéro de ligne (E82, 71…) ou une commune, ou choisissez un réseau puis une région à gauche.",
+    "welcomeRoute": "Le parcours complet, arrêt par arrêt et commune par commune, dans les deux sens.",
+    "welcomeToday": "Le premier et le dernier départ du jour, et la fréquence selon le moment de la journée.",
+    "welcomeLive": "À chaque arrêt, les prochains passages en temps réel.",
+    "welcomeHow": "Les lignes viennent des horaires officiels LETEC, STIB et De Lijn, mis à jour chaque jour."
   }
 }

@@ -1029,6 +1029,17 @@
     "searchPlaceholder": "Number or name: E82, 71, Namur…",
     "results": "{count, plural, =0 {No line found} one {# line} other {# lines}}",
     "allNetworks": "All",
-    "unavailable": "Lines temporarily unavailable."
+    "unavailable": "Lines temporarily unavailable.",
+    "network": "Network",
+    "regions": "Regions",
+    "linesCount": "{count, plural, one {# line} other {# lines}}",
+    "regionHint": "{count, plural, one {# line} other {# lines}}, by number. Pick one to see its route and timetable.",
+    "noResultHint": "Check the number, or search by town or terminus.",
+    "welcomeTitle": "Find a line",
+    "welcomeIntro": "Type a line number (E82, 71…) or a town, or pick a network and then a region on the left.",
+    "welcomeRoute": "The full route, stop by stop and town by town, in both directions.",
+    "welcomeToday": "The first and last departure of the day, and how often it runs at each time of day.",
+    "welcomeLive": "At every stop, the next departures in real time.",
+    "welcomeHow": "Lines come from the official LETEC, STIB and De Lijn timetables, updated daily."
   }
 }

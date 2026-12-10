@@ -1029,6 +1029,17 @@
     "searchPlaceholder": "Nummer oder Name: E82, 71, Namur…",
     "results": "{count, plural, =0 {Keine Linie gefunden} one {# Linie} other {# Linien}}",
     "allNetworks": "Alle",
-    "unavailable": "Linien vorübergehend nicht verfügbar."
+    "unavailable": "Linien vorübergehend nicht verfügbar.",
+    "network": "Netz",
+    "regions": "Regionen",
+    "linesCount": "{count, plural, one {# Linie} other {# Linien}}",
+    "regionHint": "{count, plural, one {# Linie} other {# Linien}}, nach Nummer sortiert. Wählen Sie eine, um Linienweg und Fahrplan zu sehen.",
+    "noResultHint": "Prüfen Sie die Nummer oder suchen Sie nach Gemeinde oder Endhaltestelle.",
+    "welcomeTitle": "Eine Linie finden",
+    "welcomeIntro": "Geben Sie eine Liniennummer (E82, 71…) oder eine Gemeinde ein, oder wählen Sie links ein Netz und eine Region.",
+    "welcomeRoute": "Der ganze Linienweg, Haltestelle für Haltestelle und Gemeinde für Gemeinde, in beiden Richtungen.",
+    "welcomeToday": "Erste und letzte Fahrt des Tages und der Takt je nach Tageszeit.",
+    "welcomeLive": "An jeder Haltestelle die nächsten Abfahrten in Echtzeit.",
+    "welcomeHow": "Die Linien stammen aus den offiziellen Fahrplänen von LETEC, STIB und De Lijn, täglich aktualisiert."
   }
 }
