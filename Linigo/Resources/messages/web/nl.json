@@ -1050,6 +1050,8 @@
     "tripsDay": "{count, plural, =0 {Geen ritten} one {# rit} other {# ritten}} in deze richting",
     "timesHint": "Tik op een halte om de doorkomsttijden te zien ({day}).",
     "noTimes": "Geen doorkomsten op die dag.",
-    "liveAtStop": "Volgende doorkomsten in realtime"
+    "liveAtStop": "Volgende doorkomsten in realtime",
+    "nextPassage": "Volgende doorkomst:",
+    "nextPassageAt": "Volgende doorkomst om {time}"
   }
 }

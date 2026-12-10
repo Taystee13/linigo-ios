@@ -1050,6 +1050,8 @@
     "tripsDay": "{count, plural, =0 {Aucune course} one {# course} other {# courses}} dans ce sens",
     "timesHint": "Touchez un arrêt pour voir ses heures de passage ({day}).",
     "noTimes": "Aucun passage ce jour-là.",
-    "liveAtStop": "Prochains passages en temps réel"
+    "liveAtStop": "Prochains passages en temps réel",
+    "nextPassage": "Prochain passage :",
+    "nextPassageAt": "Prochain passage à {time}"
   }
 }

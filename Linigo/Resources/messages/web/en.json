@@ -1050,6 +1050,8 @@
     "tripsDay": "{count, plural, =0 {No trips} one {# trip} other {# trips}} in this direction",
     "timesHint": "Tap a stop to see its departure times ({day}).",
     "noTimes": "No departures on that day.",
-    "liveAtStop": "Next departures in real time"
+    "liveAtStop": "Next departures in real time",
+    "nextPassage": "Next departure:",
+    "nextPassageAt": "Next departure at {time}"
   }
 }
