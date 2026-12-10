@@ -268,8 +268,10 @@ final class LineSearchModel {
         let ranked: [(Int, LineSummary)] = lines.compactMap { l in
             guard networks.isEmpty || networks.contains(l.operator_) else { return nil }
             let n = l.shortName.lowercased()
-            if n == q { return (0, l) }
-            if n.hasPrefix(q) { return (1, l) }
+            // « 82 » trouve aussi l'E82 : numéro sans ses lettres (express, rapide…)
+            let digits = String(n.drop(while: { $0.isLetter }))
+            if n == q || digits == q { return (0, l) }
+            if n.hasPrefix(q) || digits.hasPrefix(q) { return (1, l) }
             if (l.longName ?? "").lowercased().contains(q) || (l.directions ?? []).contains(where: { $0.headsign.lowercased().contains(q) }) { return (2, l) }
             return nil
         }

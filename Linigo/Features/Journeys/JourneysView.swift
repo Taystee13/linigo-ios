@@ -483,8 +483,8 @@ private struct LineResults: View {
             ForEach(Array(found.enumerated()), id: \.offset) { _, l in
                 ResultRow(
                     mode: l.mode ?? Mode.bus, line: l.info,
-                    title: (l.directions ?? []).map(\.headsign).joined(separator: " \u{2194}\u{FE0E} ").ifEmpty(l.longName ?? ""),
-                    subtitle: [l.operatorName, l.region].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+                    title: l.title,
+                    subtitle: l.network
                 ) {
                     Router.shared.push(.line(slug: l.slug))
                 }

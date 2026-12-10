@@ -353,15 +353,71 @@ struct Address: Codable, Hashable {
 
 struct GeocodeResponse: Codable { let addresses: [Address] }
 
+/// Sens d'une ligne. Les champs du service du jour ne viennent que de /v1/lines/{slug}.
 struct LineDirection: Codable, Hashable {
     let headsign: String
     let trips: Int?
     let stops: [LineStop]?
+    let from: String?
+    let to: String?
+    let tripsToday: Int?
+    let firstDeparture: LineDeparture?
+    let lastDeparture: LineDeparture?
+    let frequency: LineFrequency?
+    let variants: [LineVariant]?
+    let continuesAs: [LineLink]?
+    let comesFrom: [LineLink]?
 }
 
 struct LineStop: Codable, Hashable {
     let id: String
     let name: String
+    /// Sans la commune (« Centre »)
+    let shortName: String?
+    let city: String?
+    /// Minutes depuis le départ du parcours complet
+    let minutes: Int?
+    let tripsToday: Int?
+}
+
+struct LineDeparture: Codable, Hashable {
+    let time: String
+    let stopName: String
+}
+
+struct LinePeriod: Codable, Hashable {
+    let key: String
+    let departures: Int
+    let headwayMinutes: Int?
+}
+
+struct LineFrequency: Codable, Hashable {
+    let stopId: String
+    let stopName: String
+    let periods: [LinePeriod]
+}
+
+struct LineVariant: Codable, Hashable {
+    let from: String
+    let to: String
+    let trips: Int
+}
+
+/// Le même bus continue sous une autre ligne (continuesAs) ou en arrive (comesFrom)
+struct LineLink: Codable, Hashable {
+    let line: LineInfo
+    let slug: String?
+    let headsign: String
+    let stopName: String
+    let trips: Int
+}
+
+/// Nom long lisible : « Namur ↔ Jodoigne » pour deux terminus, sinon les étapes séparées par « – »
+func lineTitle(_ longName: String) -> String {
+    let parts = longName.trimmingCharacters(in: .whitespaces)
+        .replacingOccurrences(of: #"\s+-\s+"#, with: "\u{1}", options: .regularExpression)
+        .split(separator: "\u{1}").map(String.init)
+    return parts.joined(separator: parts.count == 2 ? " \u{2194}\u{FE0E} " : " – ")
 }
 
 struct LineSummary: Codable, Hashable, Identifiable {
@@ -380,6 +436,16 @@ struct LineSummary: Codable, Hashable, Identifiable {
     var id: String { slug }
     var info: LineInfo { LineInfo(shortName: shortName, color: color, textColor: textColor) }
 
+    /// « Namur ↔ Jodoigne » : nom long de l'opérateur, sinon les destinations
+    var title: String {
+        if let long = longName, !long.trimmingCharacters(in: .whitespaces).isEmpty { return lineTitle(long) }
+        let dirs = (directions ?? []).map(\.headsign).joined(separator: " \u{2194}\u{FE0E} ")
+        return dirs.isEmpty ? shortName : dirs
+    }
+
+    /// « LETEC · Namur-Luxembourg »
+    var network: String { [operatorName, region].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ") }
+
     enum CodingKeys: String, CodingKey {
         case slug, operator_ = "operator", operatorName, region, shortName, longName, mode, color, textColor, trips, directions
     }
@@ -390,6 +456,10 @@ struct LinesResponse: Codable { let lines: [LineSummary] }
 struct LineDetailResponse: Codable {
     let line: LineSummary
     let directions: [LineDirection]?
+    /// Jour décrit (AAAAMMJJ) ; absent avant la nouvelle API
+    let date: Int?
+    let runs: Bool?
+    let nextServiceDate: Int?
 }
 
 struct ApiErrorBody: Codable {

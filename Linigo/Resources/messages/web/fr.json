@@ -32,7 +32,8 @@
     "routes": "Itinéraires",
     "timetables": "Horaires",
     "traffic": "Info trafic",
-    "map": "Carte"
+    "map": "Carte",
+    "lines": "Lignes"
   },
   "footer": {
     "api": "API publique",
@@ -984,5 +985,49 @@
     "noScreenshot": "Sans capture",
     "screenshotAlt": "Capture de l’écran d’où vient le retour",
     "openScreenshot": "Agrandir la capture"
+  },
+  "line": {
+    "kind": "{mode} · {operator}",
+    "towards": "Vers {to}",
+    "route": "Parcours",
+    "today": "Aujourd'hui",
+    "onDate": "Le {date}",
+    "noService": "Pas de service aujourd'hui.",
+    "nextService": "Prochain jour de service : {date}.",
+    "noServiceWeek": "Aucun service prévu dans les 7 prochains jours.",
+    "first": "Premier départ",
+    "last": "Dernier départ",
+    "fromStop": "de {stop}",
+    "tripsToday": "{count, plural, =0 {Aucune course} one {# course} other {# courses}} aujourd'hui dans ce sens",
+    "frequencyAt": "Fréquence à {stop}",
+    "period": {
+      "early": "Avant 6 h",
+      "morning": "6 h – 9 h",
+      "day": "9 h – 16 h",
+      "evening": "16 h – 19 h",
+      "night": "Après 19 h"
+    },
+    "every": "toutes les {minutes} min environ",
+    "passages": "{count, plural, one {# passage} other {# passages}}",
+    "none": "pas de passage",
+    "variants": "Toutes les courses ne font pas le parcours complet",
+    "variant": "{from} → {to}",
+    "variantTrips": "{count, plural, one {# course} other {# courses}}",
+    "continuesAs": "Sans changer de bus",
+    "continues": "À {stop}, {count, plural, one {un bus continue} other {# bus continuent}} en",
+    "continuesTo": "vers {to}",
+    "comesFrom": "À {stop}, {count, plural, one {un bus arrive} other {# bus arrivent}} de la ligne",
+    "comesFromStart": "partie de {from}",
+    "minutes": "{minutes} min",
+    "someTrips": "certaines courses",
+    "notToday": "pas desservi aujourd'hui",
+    "stopsCount": "{count, plural, one {# arrêt} other {# arrêts}}",
+    "duration": "{minutes} min de bout en bout",
+    "liveHint": "Touchez un arrêt pour voir ses prochains passages en temps réel.",
+    "searchLabel": "Rechercher une ligne",
+    "searchPlaceholder": "Numéro ou nom : E82, 71, Namur…",
+    "results": "{count, plural, =0 {Aucune ligne trouvée} one {# ligne} other {# lignes}}",
+    "allNetworks": "Tous",
+    "unavailable": "Lignes momentanément indisponibles."
   }
 }

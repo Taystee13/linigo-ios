@@ -32,7 +32,8 @@
     "routes": "Journeys",
     "timetables": "Timetables",
     "traffic": "Service updates",
-    "map": "Map"
+    "map": "Map",
+    "lines": "Lines"
   },
   "footer": {
     "api": "Public API",
@@ -984,5 +985,49 @@
     "noScreenshot": "No screenshot",
     "screenshotAlt": "Screenshot of the screen the feedback came from",
     "openScreenshot": "Enlarge screenshot"
+  },
+  "line": {
+    "kind": "{mode} · {operator}",
+    "towards": "To {to}",
+    "route": "Route",
+    "today": "Today",
+    "onDate": "On {date}",
+    "noService": "No service today.",
+    "nextService": "Next day with service: {date}.",
+    "noServiceWeek": "No service planned in the next 7 days.",
+    "first": "First departure",
+    "last": "Last departure",
+    "fromStop": "from {stop}",
+    "tripsToday": "{count, plural, =0 {No trips} one {# trip} other {# trips}} today in this direction",
+    "frequencyAt": "Frequency at {stop}",
+    "period": {
+      "early": "Before 6 am",
+      "morning": "6 – 9 am",
+      "day": "9 am – 4 pm",
+      "evening": "4 – 7 pm",
+      "night": "After 7 pm"
+    },
+    "every": "about every {minutes} min",
+    "passages": "{count, plural, one {# departure} other {# departures}}",
+    "none": "no departure",
+    "variants": "Not every trip runs the full route",
+    "variant": "{from} → {to}",
+    "variantTrips": "{count, plural, one {# trip} other {# trips}}",
+    "continuesAs": "No need to change",
+    "continues": "At {stop}, {count, plural, one {one bus continues} other {# buses continue}} as",
+    "continuesTo": "to {to}",
+    "comesFrom": "At {stop}, {count, plural, one {one bus arrives} other {# buses arrive}} from line",
+    "comesFromStart": "from {from}",
+    "minutes": "{minutes} min",
+    "someTrips": "some trips",
+    "notToday": "not served today",
+    "stopsCount": "{count, plural, one {# stop} other {# stops}}",
+    "duration": "{minutes} min end to end",
+    "liveHint": "Tap a stop to see its next departures in real time.",
+    "searchLabel": "Search for a line",
+    "searchPlaceholder": "Number or name: E82, 71, Namur…",
+    "results": "{count, plural, =0 {No line found} one {# line} other {# lines}}",
+    "allNetworks": "All",
+    "unavailable": "Lines temporarily unavailable."
   }
 }

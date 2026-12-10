@@ -32,7 +32,8 @@
     "routes": "Verbindungen",
     "timetables": "Fahrpläne",
     "traffic": "Verkehrsinfo",
-    "map": "Karte"
+    "map": "Karte",
+    "lines": "Linien"
   },
   "footer": {
     "api": "Offene API",
@@ -984,5 +985,49 @@
     "noScreenshot": "Kein Bildschirmfoto",
     "screenshotAlt": "Bildschirmfoto der Ansicht, aus der die Rückmeldung stammt",
     "openScreenshot": "Bildschirmfoto vergrößern"
+  },
+  "line": {
+    "kind": "{mode} · {operator}",
+    "towards": "Richtung {to}",
+    "route": "Linienweg",
+    "today": "Heute",
+    "onDate": "Am {date}",
+    "noService": "Heute kein Betrieb.",
+    "nextService": "Nächster Betriebstag: {date}.",
+    "noServiceWeek": "In den nächsten 7 Tagen ist kein Betrieb geplant.",
+    "first": "Erste Abfahrt",
+    "last": "Letzte Abfahrt",
+    "fromStop": "ab {stop}",
+    "tripsToday": "{count, plural, =0 {Keine Fahrten} one {# Fahrt} other {# Fahrten}} heute in dieser Richtung",
+    "frequencyAt": "Takt in {stop}",
+    "period": {
+      "early": "Vor 6 Uhr",
+      "morning": "6 – 9 Uhr",
+      "day": "9 – 16 Uhr",
+      "evening": "16 – 19 Uhr",
+      "night": "Nach 19 Uhr"
+    },
+    "every": "etwa alle {minutes} Min.",
+    "passages": "{count, plural, one {# Abfahrt} other {# Abfahrten}}",
+    "none": "keine Abfahrt",
+    "variants": "Nicht alle Fahrten bedienen den ganzen Linienweg",
+    "variant": "{from} → {to}",
+    "variantTrips": "{count, plural, one {# Fahrt} other {# Fahrten}}",
+    "continuesAs": "Ohne Umsteigen",
+    "continues": "In {stop} {count, plural, one {fährt ein Bus} other {fahren # Busse}} weiter als",
+    "continuesTo": "nach {to}",
+    "comesFrom": "In {stop} {count, plural, one {kommt ein Bus} other {kommen # Busse}} von Linie",
+    "comesFromStart": "ab {from}",
+    "minutes": "{minutes} Min.",
+    "someTrips": "einige Fahrten",
+    "notToday": "heute nicht bedient",
+    "stopsCount": "{count, plural, one {# Haltestelle} other {# Haltestellen}}",
+    "duration": "{minutes} Min. von Ende zu Ende",
+    "liveHint": "Tippen Sie auf eine Haltestelle, um die nächsten Abfahrten in Echtzeit zu sehen.",
+    "searchLabel": "Linie suchen",
+    "searchPlaceholder": "Nummer oder Name: E82, 71, Namur…",
+    "results": "{count, plural, =0 {Keine Linie gefunden} one {# Linie} other {# Linien}}",
+    "allNetworks": "Alle",
+    "unavailable": "Linien vorübergehend nicht verfügbar."
   }
 }

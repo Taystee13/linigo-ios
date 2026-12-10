@@ -32,7 +32,8 @@
     "routes": "Reisweg",
     "timetables": "Dienstregeling",
     "traffic": "Verkeersinfo",
-    "map": "Kaart"
+    "map": "Kaart",
+    "lines": "Lijnen"
   },
   "footer": {
     "api": "Open API",
@@ -984,5 +985,49 @@
     "noScreenshot": "Geen schermafbeelding",
     "screenshotAlt": "Schermafbeelding van het scherm waar de feedback vandaan komt",
     "openScreenshot": "Schermafbeelding vergroten"
+  },
+  "line": {
+    "kind": "{mode} · {operator}",
+    "towards": "Richting {to}",
+    "route": "Traject",
+    "today": "Vandaag",
+    "onDate": "Op {date}",
+    "noService": "Vandaag geen dienst.",
+    "nextService": "Volgende dag met dienst: {date}.",
+    "noServiceWeek": "Geen dienst gepland in de komende 7 dagen.",
+    "first": "Eerste vertrek",
+    "last": "Laatste vertrek",
+    "fromStop": "vanaf {stop}",
+    "tripsToday": "{count, plural, =0 {Geen ritten} one {# rit} other {# ritten}} vandaag in deze richting",
+    "frequencyAt": "Frequentie in {stop}",
+    "period": {
+      "early": "Voor 6 u",
+      "morning": "6 u – 9 u",
+      "day": "9 u – 16 u",
+      "evening": "16 u – 19 u",
+      "night": "Na 19 u"
+    },
+    "every": "ongeveer om de {minutes} min",
+    "passages": "{count, plural, one {# doorkomst} other {# doorkomsten}}",
+    "none": "geen doorkomst",
+    "variants": "Niet alle ritten rijden het volledige traject",
+    "variant": "{from} → {to}",
+    "variantTrips": "{count, plural, one {# rit} other {# ritten}}",
+    "continuesAs": "Zonder overstappen",
+    "continues": "In {stop} {count, plural, one {rijdt een bus} other {rijden # bussen}} verder als",
+    "continuesTo": "naar {to}",
+    "comesFrom": "In {stop} {count, plural, one {komt een bus} other {komen # bussen}} van lijn",
+    "comesFromStart": "vertrokken in {from}",
+    "minutes": "{minutes} min",
+    "someTrips": "sommige ritten",
+    "notToday": "vandaag niet bediend",
+    "stopsCount": "{count, plural, one {# halte} other {# haltes}}",
+    "duration": "{minutes} min van begin tot eind",
+    "liveHint": "Tik op een halte om de volgende doorkomsten in realtime te zien.",
+    "searchLabel": "Een lijn zoeken",
+    "searchPlaceholder": "Nummer of naam: E82, 71, Namen…",
+    "results": "{count, plural, =0 {Geen lijn gevonden} one {# lijn} other {# lijnen}}",
+    "allNetworks": "Alle",
+    "unavailable": "Lijnen tijdelijk niet beschikbaar."
   }
 }
