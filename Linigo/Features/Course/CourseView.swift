@@ -119,6 +119,11 @@ struct CourseView: View {
                     }
                 }
                 .padding(.horizontal, 12).padding(.vertical, 4)
+                // Mode éditeur (Réglages) : numéro publié, matériel connu, correction et signalement
+                if EditorMode.shared.active && d.train.mode != Mode.train {
+                    EditorCard(d: d) { await model.refresh() }
+                        .padding(.horizontal, 12).padding(.vertical, 4)
+                }
                 Spacer().frame(height: 12)
                 if picking && !following { pickBanner }
                 let shown = following ? (companion.detail ?? d) : d

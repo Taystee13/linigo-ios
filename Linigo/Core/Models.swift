@@ -253,6 +253,43 @@ struct TrainComposition: Codable {
     }
 }
 
+/// Véhicule d'une course tel que l'API le résout (encart du mode éditeur)
+struct VehicleRecord: Codable, Hashable {
+    let operator_: String
+    /// Région TEC (BW, CH, HA, LV, NL)
+    let region: String?
+    /// Secteur Liège-Verviers (« liege », « verviers »)
+    let sector: String?
+    let line: String
+    /// Identifiant brut du temps réel (« V6117-878510 »)
+    let vehicleId: String?
+    /// Numéro publié par l'opérateur
+    let published: Int?
+    /// Numéro peint (publié + règle de numérotation)
+    let painted: Int?
+    let modelId: String?
+    /// vehicle, line, probable, unknown
+    let modelSource: String
+    let editable: Bool
+    enum CodingKeys: String, CodingKey {
+        case operator_ = "operator", region, sector, line, vehicleId, published, painted, modelId, modelSource, editable
+    }
+}
+
+/// Fiche d'un matériel (liste du mode éditeur)
+struct RollingStockModel: Codable, Hashable, Identifiable {
+    let id: String
+    let name: String
+    let kind: String
+    let lengthMeters: Double?
+    let equipment: [String: JSONValue]
+    let verified: Bool
+}
+
+struct EditorModelsResponse: Codable { let models: [RollingStockModel] }
+struct EditorSession: Codable { let name: String }
+struct EditorVehicleResult: Codable { let painted: Int; let modelId: String? }
+
 struct TrainOccupancy: Codable {
     let stopId: String
     let stopName: String
@@ -268,6 +305,8 @@ struct TrainDetailResponse: Codable {
     let stops: [TrainStop]
     let alerts: [TrafficAlert]?
     let composition: TrainComposition?
+    /// Véhicule résolu par l'API (numéro publié, numéro peint, provenance du matériel) : mode éditeur
+    let vehicle: VehicleRecord?
     let occupancy: TrainOccupancy?
     let punctuality: TrainPunctuality?
     let nextRefreshAt: String?

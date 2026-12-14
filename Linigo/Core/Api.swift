@@ -55,18 +55,19 @@ final class Api {
         return c.url!
     }
 
-    private func request(_ url: URL) -> URLRequest {
+    private func request(_ url: URL, headers: [String: String] = [:]) -> URLRequest {
         var r = URLRequest(url: url)
         r.setValue(key, forHTTPHeaderField: "x-api-key")
         r.setValue("linigo-ios/\(version)", forHTTPHeaderField: "user-agent")
+        for (k, v) in headers { r.setValue(v, forHTTPHeaderField: k) }
         return r
     }
 
-    func get<T: Decodable>(_ path: String, _ params: [(String, Any?)] = []) async throws -> T {
+    func get<T: Decodable>(_ path: String, _ params: [(String, Any?)] = [], headers: [String: String] = [:]) async throws -> T {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request(url(path, params)))
+            (data, response) = try await session.data(for: request(url(path, params), headers: headers))
         } catch {
             throw ApiError(code: "network", status: 0)
         }
@@ -78,10 +79,10 @@ final class Api {
         return try decoder.decode(T.self, from: data)
     }
 
-    /// Requête POST au corps JSON ; mêmes erreurs que `get` (statut HTTP et code de l'API)
-    func post<T: Decodable>(_ path: String, json body: [String: Any]) async throws -> T {
-        var r = request(url(path))
-        r.httpMethod = "POST"
+    /// Requête POST (ou PUT) au corps JSON ; mêmes erreurs que `get` (statut HTTP et code de l'API)
+    func post<T: Decodable>(_ path: String, json body: [String: Any], method: String = "POST", headers: [String: String] = [:]) async throws -> T {
+        var r = request(url(path), headers: headers)
+        r.httpMethod = method
         r.setValue("application/json", forHTTPHeaderField: "content-type")
         r.httpBody = try JSONSerialization.data(withJSONObject: body)
         let data: Data
@@ -184,8 +185,38 @@ final class Api {
         let _: FeedbackReceipt = try await post("/feedback", json: body)
     }
 
+    // MARK: Mode éditeur (code personnel dans `x-editor-token`)
+
+    /// Vérifie un code éditeur ; rend le nom de l'éditeur. Erreur 401 « editor_unauthorized » si refusé.
+    func editorSession(token: String) async throws -> EditorSession {
+        try await get("/editor/session", headers: ["x-editor-token": token])
+    }
+
+    /// Matériels TEC connus (dépôt, panneau du site, mode éditeur)
+    func editorModels(token: String) async throws -> [RollingStockModel] {
+        let r: EditorModelsResponse = try await get("/editor/fleet/tec/models", headers: ["x-editor-token": token])
+        return r.models
+    }
+
+    /// Attribue un matériel au numéro d'un véhicule TEC et/ou corrige son numéro peint
+    func editorVehicle(token: String, region: String, line: String, published: Int, painted: Int?, model: String?, note: String?) async throws -> EditorVehicleResult {
+        var body: [String: Any] = ["region": region, "line": line, "published": published]
+        if let painted { body["painted"] = painted }
+        if let model { body["model"] = model }
+        if let note, !note.isEmpty { body["note"] = note }
+        return try await post("/editor/fleet/tec/vehicles", json: body, headers: ["x-editor-token": token])
+    }
+
+    /// Crée un matériel ou remplace sa fiche (nom, type, longueur, équipements : true, false ou null)
+    func editorModel(token: String, id: String, name: String, kind: String, lengthMeters: Double?, equipment: [String: Any], note: String?) async throws -> RollingStockModel {
+        var body: [String: Any] = ["name": name, "kind": kind, "equipment": equipment]
+        body["lengthMeters"] = lengthMeters ?? NSNull()
+        if let note, !note.isEmpty { body["note"] = note }
+        return try await post("/editor/fleet/tec/models/\(enc(id))", json: body, method: "PUT", headers: ["x-editor-token": token])
+    }
+
     /// Identifiant du modèle (« iPhone15,2 »)
-    private static var deviceModel: String {
+    static var deviceModel: String {
         var info = utsname()
         uname(&info)
         return withUnsafeBytes(of: &info.machine) { raw in

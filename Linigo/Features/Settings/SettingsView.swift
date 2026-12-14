@@ -80,6 +80,9 @@ struct SettingsView: View {
                     }
                 }
 
+                // Mode éditeur : encart sous chaque bus, tram et métro pour corriger le matériel (code éditeur)
+                SettingsGroup(title: t("app.editor.settingsTitle"), note: t("app.editor.settingsNote")) { EditorSettings() }
+
                 // Sources des données : licence CC BY 4.0 des opérateurs, mentionnée ici plutôt que sous chaque tableau
                 SettingsGroup(title: t("footer.sources")) {
                     VStack(alignment: .leading, spacing: 0) {
