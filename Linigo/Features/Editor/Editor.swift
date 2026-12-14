@@ -42,9 +42,10 @@ final class EditorMode {
     var active: Bool { enabled && token != nil }
 
     private init() {
-        token = Keychain.read("editorToken")
+        let saved = Keychain.read("editorToken")
+        enabled = saved != nil && UserDefaults.standard.bool(forKey: "editorMode")
+        token = saved
         name = UserDefaults.standard.string(forKey: "editorName")
-        enabled = token != nil && UserDefaults.standard.bool(forKey: "editorMode")
     }
 
     /// Vérifie le code auprès de l'API puis active le mode éditeur. Rend le code d'erreur de l'API si refusé.
