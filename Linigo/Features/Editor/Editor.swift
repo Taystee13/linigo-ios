@@ -259,10 +259,10 @@ struct EditorCard: View {
 private func eqValue(_ v: JSONValue?) -> String? {
     guard let v else { return nil }
     switch v {
-    case .bool(true): "yes"
-    case .bool(false): "no"
-    case let .number(n): n > 0 ? String(Int(n)) : "no"
-    default: nil
+    case .bool(true): return "yes"
+    case .bool(false): return "no"
+    case let .number(n): return n > 0 ? String(Int(n)) : "no"
+    default: return nil
     }
 }
 
