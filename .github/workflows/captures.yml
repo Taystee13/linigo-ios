@@ -52,18 +52,22 @@ jobs:
           # Gare de Liège-Guillemins, comme les captures Android
           xcrun simctl location "$UDID" set 50.6245,5.5669 || true
           mkdir -p shots
-          for L in fr nl de en; do
-            A="-lang $L -AppleLanguages ($L) -setupDone YES -theme dark"
-            xcrun simctl launch "$UDID" app.linigo $A; sleep 18
-            xcrun simctl io "$UDID" screenshot "shots/$L-departs.png"
+          shot() { # nom, étape, langue, thème
+            xcrun simctl launch "$UDID" app.linigo -lang $3 -AppleLanguages "($3)" -setupDone YES -theme $4 \
+              -demoCompanion $2 -demoFrom 50.6262,5.5730 -demoTo 50.6717,5.0790
+            sleep 35
+            xcrun simctl io "$UDID" screenshot "shots/compagnon-$1.png"
             xcrun simctl terminate "$UDID" app.linigo
-            xcrun simctl launch "$UDID" app.linigo $A -demoOpenFirst YES; sleep 20
-            xcrun simctl io "$UDID" screenshot "shots/$L-course.png"
-            xcrun simctl terminate "$UDID" app.linigo
-            xcrun simctl launch "$UDID" app.linigo $A -demoOpenFirst YES -demoTrain YES; sleep 20
-            xcrun simctl io "$UDID" screenshot "shots/$L-train.png"
-            xcrun simctl terminate "$UDID" app.linigo
-          done
+          }
+          xcrun simctl launch "$UDID" app.linigo -lang fr -setupDone YES -theme dark; sleep 12
+          xcrun simctl terminate "$UDID" app.linigo
+          shot resume summary fr dark
+          shot marche walk fr dark
+          shot attente wait fr dark
+          shot abord ride fr dark
+          shot arrivee done fr dark
+          shot resume-nl summary nl light
+          shot marche-nl walk nl light
           ls -la shots
 
       # Les captures sont aussi déposées dans la branche (dossier captures/), hors de main
