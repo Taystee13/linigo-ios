@@ -146,6 +146,12 @@ final class Api {
         return r.addresses
     }
 
+    /// Itinéraire à pied (guidage du mode compagnon) ; la position n'est pas gardée par l'API
+    func walk(from: LatLon, to: LatLon) async throws -> WalkRoute {
+        let point = { (p: LatLon) in String(format: "%.6f,%.6f", locale: Locale(identifier: "en_US_POSIX"), p.lat, p.lon) }
+        return try await get("/walk", [("from", point(from)), ("to", point(to))])
+    }
+
     func journeys(from: String, to: String, departAfter: String?, arriveBefore: String?, operators: String?) async throws -> JourneysResponse {
         try await get("/journeys", [
             ("from", from), ("to", to), ("lang", appLang), ("departAfter", departAfter),

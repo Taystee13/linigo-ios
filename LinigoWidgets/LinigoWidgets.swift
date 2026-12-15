@@ -30,16 +30,16 @@ private enum W {
 struct CompanionLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: CompanionAttributes.self) { ctx in
-            LockScreenView(a: ctx.attributes, s: ctx.state)
+            LockScreenView(s: ctx.state)
                 .activityBackgroundTint(ctx.state.urgent ? W.yellow : W.bg)
                 .activitySystemActionForegroundColor(ctx.state.urgent ? W.onYellow : W.text)
-                .widgetURL(URL(string: ctx.attributes.url))
+                .widgetURL(URL(string: ctx.state.url))
         } dynamicIsland: { ctx in
-            let s = ctx.state, a = ctx.attributes
+            let s = ctx.state
             let accent = s.urgent ? W.yellow : W.violet
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    LineBadge(a: a).padding(.leading, 4)
+                    LineBadge(s: s).padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     Remaining(s: s, accent: accent, unit: W.text2).padding(.trailing, 4)
@@ -56,7 +56,7 @@ struct CompanionLiveActivity: Widget {
                 }
             } compactLeading: {
                 // Numéro de ligne seul, sans pictogramme
-                LineBadge(a: a, compact: true)
+                LineBadge(s: s, compact: true)
             } compactTrailing: {
                 Text(s.chip).font(.system(size: 14, weight: .bold)).monospacedDigit().foregroundStyle(accent)
                     .lineLimit(1).minimumScaleFactor(0.6)
@@ -64,11 +64,11 @@ struct CompanionLiveActivity: Widget {
                 if let r = s.remaining, !s.urgent {
                     Text("\(r)").font(.system(size: 14, weight: .bold)).monospacedDigit().foregroundStyle(accent)
                 } else {
-                    Text(a.lineShort).font(.system(size: 12, weight: .bold)).foregroundStyle(accent)
+                    Text(s.walking ? s.chip : s.lineShort).font(.system(size: 12, weight: .bold)).foregroundStyle(accent)
                         .lineLimit(1).minimumScaleFactor(0.5)
                 }
             }
-            .widgetURL(URL(string: a.url))
+            .widgetURL(URL(string: s.url))
             .keylineTint(accent)
         }
     }
@@ -77,7 +77,6 @@ struct CompanionLiveActivity: Widget {
 /// Écran verrouillé, compact comme l'encart de l'app : numéro de ligne, message, une ligne de détail,
 /// arrêts restants à droite et fine barre d'avancement
 private struct LockScreenView: View {
-    let a: CompanionAttributes
     let s: CompanionAttributes.ContentState
 
     var body: some View {
@@ -86,7 +85,7 @@ private struct LockScreenView: View {
         let accent = s.urgent ? W.onYellow : W.violet
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
-                LineBadge(a: a)
+                LineBadge(s: s)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(s.headline).font(.system(size: 17, weight: .bold)).foregroundStyle(fg)
                         .lineLimit(2).minimumScaleFactor(0.85)
@@ -134,6 +133,8 @@ private struct Remaining: View {
                 Text(s.stopsText).font(.system(size: 10, weight: .semibold)).foregroundStyle(unit).lineLimit(1)
             }
             .fixedSize()
+        } else if s.walking {
+            Image(systemName: "figure.walk").font(.title2).foregroundStyle(accent)
         } else if s.ended {
             Image(systemName: "checkmark.circle.fill").font(.title2).foregroundStyle(W.violet)
         }
@@ -159,16 +160,18 @@ private struct Bar: View {
 
 /// Numéro de ligne aux couleurs de la ligne, sans pictogramme de mode
 private struct LineBadge: View {
-    let a: CompanionAttributes
+    let s: CompanionAttributes.ContentState
     var compact = false
 
     var body: some View {
-        Text(a.lineShort)
+        Group {
+            if s.lineShort.isEmpty { Image(systemName: "figure.walk") } else { Text(s.lineShort) }
+        }
             .font(.system(size: compact ? 13 : 18, weight: .bold)).monospacedDigit()
             .lineLimit(1).minimumScaleFactor(0.6)
-            .foregroundStyle(W.hex(a.lineText, W.text))
+            .foregroundStyle(W.hex(s.lineText, W.text))
             .padding(.horizontal, compact ? 5 : 8)
             .frame(minWidth: compact ? 24 : 46, minHeight: compact ? 20 : 36)
-            .background(W.hex(a.lineColor, W.surface2), in: RoundedRectangle(cornerRadius: compact ? 2 : 3))
+            .background(W.hex(s.lineColor, W.surface2), in: RoundedRectangle(cornerRadius: compact ? 2 : 3))
     }
 }

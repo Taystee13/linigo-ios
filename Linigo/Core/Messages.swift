@@ -50,6 +50,8 @@ final class Messages {
         }
     }
 
+    func has(_ key: String) -> Bool { flat[key] != nil }
+
     func t(_ key: String, _ args: [String: Any] = [:]) -> String {
         guard let raw = flat[key] else { return key }
         if args.isEmpty && !raw.contains("{") { return raw }

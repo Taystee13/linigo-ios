@@ -90,12 +90,12 @@ struct CourseView: View {
     }
 
     private func content(_ d: TrainDetailResponse) -> some View {
-        let following = companion.isFollowing(currentRef)
+        let following = companion.isRiding(currentRef)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header(d)
                 Group {
-                    if companion.isFollowing(currentRef) {
+                    if companion.isRiding(currentRef) {
                         CompanionPanel(d: companion.detail ?? d)
                     } else {
                         StatusCard(d: d, now: now, hasStop: stop != nil)
@@ -132,11 +132,13 @@ struct CourseView: View {
                     stops: shown.stops, mode: d.train.mode,
                     alightIndex: following ? companion.alightIndex : nil,
                     nextIndex: following ? companion.progress?.nextStop : nil,
-                    progress: d.progress == "arrived" || d.progress == "cancelled" ? nil : shown.vehicleProgress,
+                    progress: vehicle(d, following: following),
                     pickable: { i, st in picking && !following && i > board && !st.isSkipped && st.noAlighting != true },
                     onPick: { i in
                         picking = false
-                        companion.start(ref: currentRef, date: currentDate ?? d.train.serviceDate, boardStopId: stop, alightIndex: i, detail: d)
+                        if let plan = CompanionPlan.forCourse(d, board: max(0, board), alight: i, date: currentDate, stopId: stop) {
+                            companion.start(plan)
+                        }
                     }
                 )
                 OutlineButton(title: t("app.course.openMap"), icon: "map") { mapOpen = true }
@@ -150,6 +152,12 @@ struct CourseView: View {
         .scrollIndicators(.hidden)
         // Tirer pour actualiser : la course est relue tout de suite
         .refreshable { await model.refresh() }
+    }
+
+    /// Véhicule sur la liste des arrêts ; pendant le suivi, mon GPS d'abord, puis la position de l'opérateur
+    private func vehicle(_ d: TrainDetailResponse, following: Bool) -> VehicleProgress? {
+        if following, companion.detail != nil { return companion.ride?.vehicle }
+        return d.progress == "arrived" || d.progress == "cancelled" ? nil : d.vehicleProgress
     }
 
     /// Retard à mon arrêt (minutes), ou suppression : une vibration d'alerte quand il grandit de 2 min ou plus
@@ -180,7 +188,7 @@ struct CourseView: View {
                 .background(Color(api: d.train.line.color, fallback: C.surface2), in: square2)
             Destination(headsign: d.train.headsign)
                 .frame(height: 52)
-            if d.progress != "arrived" && d.progress != "cancelled" || companion.isFollowing(currentRef) {
+            if d.progress != "arrived" && d.progress != "cancelled" || companion.isRiding(currentRef) {
                 companionButton
             }
         }
@@ -193,7 +201,7 @@ extension CourseView {
     /// « Compagnon » en violet (flèche GPS, comme sur le site) ; en cours de choix : violet plein ; actif :
     /// violet plein, la flèche pulse doucement et un point vert dit que le suivi tourne.
     fileprivate var companionButton: some View {
-        let following = companion.isFollowing(currentRef)
+        let following = companion.isRiding(currentRef)
         let active = following || picking
         return Button {
             if following { return }

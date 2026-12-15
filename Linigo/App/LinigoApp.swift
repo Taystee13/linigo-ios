@@ -133,6 +133,8 @@ struct RootView: View {
         // « Signaler un problème ou une idée » : secousse du téléphone ou Réglages
         .feedbackSheet()
         .onAppear {
+            // Trajet du mode compagnon interrompu par la fermeture de l'app : il reprend à l'ouverture
+            CompanionSession.shared.restore()
             if UserDefaults.standard.string(forKey: "demoTab") == "journeys" { router.tab = 1 }
         }
     }

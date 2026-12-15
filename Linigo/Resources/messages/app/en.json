@@ -32,7 +32,11 @@
       "grant": "Allow",
       "metersLeft": "{meters} m",
       "secondsLeft": "{seconds} s",
-      "walkTo": "{meters} m to the stop"
+      "walkTo": "{meters} m to the stop",
+      "emptyTitle": "No trip followed",
+      "emptyText": "Plan a route or open a departure, then tap “Start guidance” or “Companion”. linigo guides you on foot to the stop, warns you before your stop and follows your connections, even with the app closed.",
+      "openCourse": "View trip",
+      "openGuide": "Follow in the Companion tab"
     },
     "course": {
       "departures": "Departures",
@@ -69,7 +73,10 @@
       "here": "Here",
       "addFavorites": "Add your stations",
       "allOperators": "All",
-      "noDepartureFor": "No {operator} departures here for now."
+      "noDepartureFor": "No {operator} departures here for now.",
+      "noDeparture": "No departures coming up",
+      "noDepartureHint": "Service resumes later: pull down to refresh.",
+      "noDepartureFilterHint": "Remove the filter to see other networks."
     },
     "announcement": {
       "label": "Message from linigo",
@@ -129,7 +136,8 @@
       "staySeated": "Stay on board: the vehicle continues as {line}"
     },
     "nav": {
-      "settings": "Settings"
+      "settings": "Settings",
+      "companion": "Companion"
     },
     "services": {
       "ticketOpen": "Ticket office open",
@@ -270,6 +278,96 @@
       "forget": "Forget code on this phone",
       "kindBus": "Bus",
       "kindTram": "Tram / metro"
+    },
+    "walk": {
+      "routing": "Finding the walking route…",
+      "noGps": "Location unavailable: allow location access",
+      "straight": "Towards {name} (as the crow flies)",
+      "then": "Then",
+      "atStop": "You are at {name}",
+      "walkTo": "Walk to {name}",
+      "transfer": "Change at {name}",
+      "toward": "To {name}",
+      "arrival": "Arrive {time}",
+      "inMinutes": "{minutes, plural, =0 {now} other {in # min}}",
+      "platform": "Stand {platform}",
+      "cancelled": "Cancelled",
+      "marginAhead": "{minutes, plural, =0 {Just in time} other {# min to spare}}",
+      "marginTight": "Just in time: hurry up",
+      "marginLate": "You may miss it",
+      "marginAtStop": "{minutes, plural, =0 {Leaving now} other {Leaves in # min}}",
+      "chipMinutes": "{minutes} min",
+      "lateTitle": "You may miss the {line}",
+      "lateBody": "Leaves at {time}, still {minutes} min on foot.",
+      "waitFor": "Wait for the {line} · leaves {time}",
+      "thenRide": "Then: {line} at {time}.",
+      "thenWalk": "Then: walk to {name}.",
+      "skip": "Skip this step",
+      "recenter": "Re-centre",
+      "trip": "Your trip",
+      "nextStops": "Next stops",
+      "noRoute": "Walking route unavailable: the arrow points towards the stop.",
+      "planRoute": "Plan a route",
+      "startGuide": "Start guidance",
+      "feature1": "Street-by-street walking directions to the stop, with the time to spare before departure.",
+      "feature2": "An alert before your stop, even with your phone in your pocket.",
+      "feature3": "Connections followed in real time, all the way to your destination.",
+      "arrive": "You have arrived",
+      "cross": "Cross the street",
+      "takeSteps": "Take the stairs",
+      "mode": {
+        "bus": "bus",
+        "tram": "tram",
+        "metro": "metro",
+        "train": "train"
+      },
+      "way": {
+        "street": "the street",
+        "footway": "the footpath",
+        "path": "the path",
+        "pedestrian": "the pedestrian zone",
+        "cycleway": "the cycle path",
+        "service": "the lane",
+        "major": "the main road",
+        "track": "the track",
+        "crossing": "the crossing",
+        "steps": "the stairs"
+      },
+      "m": {
+        "depart": "Head along {target}",
+        "continue": "Continue onto {target}",
+        "slight_left": "Bear left onto {target}",
+        "left": "Turn left onto {target}",
+        "sharp_left": "Turn sharp left onto {target}",
+        "slight_right": "Bear right onto {target}",
+        "right": "Turn right onto {target}",
+        "sharp_right": "Turn sharp right onto {target}",
+        "u_turn": "Make a U-turn"
+      },
+      "summaryTitle": "Trip summary",
+      "leaveNow": "Leave now",
+      "leaveAt": "Leave at {time}",
+      "replaces": "This replaces the trip in progress.",
+      "start": "Start guidance",
+      "alightAtTime": "Get off at {name} · {time}",
+      "stepOf": "Step {n} of {total}",
+      "waitTitle": "Your {mode} at the stop",
+      "departing": "Leaving now",
+      "cancelledHint": "Pick another departure below.",
+      "platformChanged": "Platform changed",
+      "nextDepartures": "Next departures on this line",
+      "boardHint": "linigo also notices when you board, once the vehicle moves off.",
+      "alreadyThere": "I’m already at the stop",
+      "finish": "Done",
+      "track": "Platform {platform}",
+      "departsAt": "{line} leaves at {time}",
+      "after": "Then",
+      "staySeated": "Stay on board",
+      "inHours": "in {hours} h {minutes}",
+      "leaveDetail": "{walk} min walk to {name} + {margin} min to spare before the {time} departure.",
+      "leaveReminder": "linigo will remind you",
+      "leaveTitle": "Time to leave",
+      "leaveBody": "{minutes} min walk to {name} for the {line} at {time}."
     }
   }
 }

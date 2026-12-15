@@ -76,6 +76,7 @@ final class CompanionTracker {
 
     private static let maxAccuracy = 75.0
     private static let onRouteMeters = 60.0
+    private static let atStopMeters = 30.0
     private static let boardSpeed = 4.0
     private static let passedMargin = 15.0
     private static let arriveMeters = 40.0
@@ -205,6 +206,29 @@ final class CompanionTracker {
             api.walkBearing = RouteGeometry.bearing(me, target)
         }
         return api
+    }
+
+    /// Où dessiner le véhicule sur la liste des arrêts, par ordre de confiance :
+    /// 1. le GPS du téléphone, à bord et sur le tracé (point de moins de 30 s) ;
+    /// 2. la position publiée par l'opérateur, puis l'horaire (calculés par l'API).
+    func vehicleOnLine(_ now: Date = Date()) -> VehicleProgress? {
+        let api = detail.progress == "arrived" || detail.progress == "cancelled" ? nil : detail.vehicleProgress
+        guard boarded, let along = lastAlong, geometry.isUsable, now.timeIntervalSince(lastGoodFix) < Self.gpsStale else { return api }
+        let served: [(i: Int, along: Double)] = stops.indices.compactMap { i in
+            guard !stops[i].isGone, i < geometry.stopAlong.count, let a = geometry.stopAlong[i] else { return nil }
+            return (i, a)
+        }
+        func at(_ stop: Int, next: Int?) -> VehicleProgress {
+            VehicleProgress(afterStop: stop, nextStop: next, atStop: true, fraction: 0, notStarted: false, source: "gps")
+        }
+        // À quai : à moins de 30 m d'un arrêt desservi
+        if let s = served.first(where: { abs($0.along - along) <= Self.atStopMeters }) {
+            return at(s.i, next: served.first { $0.i > s.i }?.i)
+        }
+        guard let after = served.last(where: { $0.along <= along }) else { return api }
+        guard let next = served.first(where: { $0.i > after.i }) else { return at(after.i, next: nil) }
+        let fraction = next.along > after.along ? min(1, max(0, (along - after.along) / (next.along - after.along))) : 0
+        return VehicleProgress(afterStop: after.i, nextStop: next.i, atStop: false, fraction: fraction, notStarted: false, source: "gps")
     }
 
     /// Secours sans GPS : arrêts passés / non desservis et position du véhicule publiée par l'opérateur

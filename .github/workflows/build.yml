@@ -3,7 +3,7 @@ name: Build iOS
 # IPA non signée (à signer au moment du sideload : AltStore, Sideloadly…)
 on:
   push:
-    branches: [main]
+    branches: [main, compagnon]
   workflow_dispatch:
 
 concurrency:
@@ -54,3 +54,27 @@ jobs:
           name: linigo-ipa
           path: out/linigo.ipa
           retention-days: 30
+
+  # Tests du mode compagnon sur le simulateur
+  tests:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Outils
+        run: |
+          brew install xcodegen xcbeautify || true
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
+          xcodegen generate
+
+      - name: Tests
+        run: |
+          set -o pipefail
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices[] | .[] | select(.name | test("^iPhone"))] | last | .udid')
+          echo "Simulateur $UDID"
+          xcodebuild -project Linigo.xcodeproj -scheme Linigo -configuration Debug \
+            -destination "id=$UDID" -derivedDataPath build-sim \
+            CODE_SIGNING_ALLOWED=NO test | xcbeautify --renderer github-actions

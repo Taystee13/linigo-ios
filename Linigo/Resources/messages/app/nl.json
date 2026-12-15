@@ -32,7 +32,11 @@
       "grant": "Toestaan",
       "metersLeft": "{meters} m",
       "secondsLeft": "{seconds} s",
-      "walkTo": "{meters} m tot de halte"
+      "walkTo": "{meters} m tot de halte",
+      "emptyTitle": "Geen rit gevolgd",
+      "emptyText": "Plan een route of open een vertrek en tik op ‘Begeleiding starten’ of ‘Begeleider’. linigo leidt je te voet naar de halte, waarschuwt je voor je uitstaphalte en volgt je overstappen, ook als de app gesloten is.",
+      "openCourse": "Rit bekijken",
+      "openGuide": "Volgen in het tabblad Begeleider"
     },
     "course": {
       "departures": "Vertrekken",
@@ -69,7 +73,10 @@
       "here": "Hier",
       "addFavorites": "Voeg je stations toe",
       "allOperators": "Alle",
-      "noDepartureFor": "Voorlopig geen vertrek van {operator} hier."
+      "noDepartureFor": "Voorlopig geen vertrek van {operator} hier.",
+      "noDeparture": "Geen vertrekken binnenkort",
+      "noDepartureHint": "De dienst hervat later: trek omlaag om te vernieuwen.",
+      "noDepartureFilterHint": "Verwijder de filter om andere netwerken te zien."
     },
     "announcement": {
       "label": "Bericht van linigo",
@@ -129,7 +136,8 @@
       "staySeated": "Blijf zitten: het voertuig rijdt verder als {line}"
     },
     "nav": {
-      "settings": "Instellingen"
+      "settings": "Instellingen",
+      "companion": "Begeleider"
     },
     "services": {
       "ticketOpen": "Loket open",
@@ -270,6 +278,96 @@
       "forget": "Code op deze telefoon vergeten",
       "kindBus": "Bus",
       "kindTram": "Tram / metro"
+    },
+    "walk": {
+      "routing": "Looproute berekenen…",
+      "noGps": "Locatie niet beschikbaar: sta locatietoegang toe",
+      "straight": "Richting {name} (in vogelvlucht)",
+      "then": "Daarna",
+      "atStop": "Je bent aan halte {name}",
+      "walkTo": "Te voet naar {name}",
+      "transfer": "Overstappen in {name}",
+      "toward": "Naar {name}",
+      "arrival": "Aankomst {time}",
+      "inMinutes": "{minutes, plural, =0 {nu} other {over # min}}",
+      "platform": "Perron {platform}",
+      "cancelled": "Afgeschaft",
+      "marginAhead": "{minutes, plural, =0 {Net op tijd} other {# min speling}}",
+      "marginTight": "Net op tijd: doorstappen",
+      "marginLate": "Je dreigt hem te missen",
+      "marginAtStop": "{minutes, plural, =0 {Vertrekt nu} other {Vertrekt over # min}}",
+      "chipMinutes": "{minutes} min",
+      "lateTitle": "Je dreigt de {line} te missen",
+      "lateBody": "Vertrek om {time}, nog {minutes} min te voet.",
+      "waitFor": "Wacht op de {line} · vertrek {time}",
+      "thenRide": "Daarna: {line} om {time}.",
+      "thenWalk": "Daarna: te voet naar {name}.",
+      "skip": "Deze stap overslaan",
+      "recenter": "Centreren",
+      "trip": "Je reis",
+      "nextStops": "Volgende haltes",
+      "noRoute": "Looproute niet beschikbaar: de pijl wijst naar de halte.",
+      "planRoute": "Route plannen",
+      "startGuide": "Begeleiding starten",
+      "feature1": "Wandelbegeleiding straat per straat tot de halte, met je speling voor het vertrek.",
+      "feature2": "Een melding voor je uitstaphalte, ook met je telefoon op zak.",
+      "feature3": "Overstappen in realtime gevolgd, tot op je bestemming.",
+      "arrive": "Je bent aangekomen",
+      "cross": "Steek de straat over",
+      "takeSteps": "Neem de trap",
+      "mode": {
+        "bus": "bus",
+        "tram": "tram",
+        "metro": "metro",
+        "train": "trein"
+      },
+      "way": {
+        "street": "de straat",
+        "footway": "het voetpad",
+        "path": "het pad",
+        "pedestrian": "het voetgangersgebied",
+        "cycleway": "het fietspad",
+        "service": "de toegangsweg",
+        "major": "de hoofdweg",
+        "track": "de veldweg",
+        "crossing": "het zebrapad",
+        "steps": "de trap"
+      },
+      "m": {
+        "depart": "Volg {target}",
+        "continue": "Ga verder op {target}",
+        "slight_left": "Flauw links naar {target}",
+        "left": "Sla linksaf naar {target}",
+        "sharp_left": "Scherp links naar {target}",
+        "slight_right": "Flauw rechts naar {target}",
+        "right": "Sla rechtsaf naar {target}",
+        "sharp_right": "Scherp rechts naar {target}",
+        "u_turn": "Keer om"
+      },
+      "summaryTitle": "Overzicht van de reis",
+      "leaveNow": "Vertrek nu",
+      "leaveAt": "Vertrek om {time}",
+      "replaces": "De lopende reis wordt vervangen.",
+      "start": "Begeleiding starten",
+      "alightAtTime": "Uitstappen in {name} · {time}",
+      "stepOf": "Stap {n} van {total}",
+      "waitTitle": "Je {mode} aan de halte",
+      "departing": "Vertrekt nu",
+      "cancelledHint": "Kies hieronder een ander vertrek.",
+      "platformChanged": "Perron gewijzigd",
+      "nextDepartures": "Volgende vertrekken van de lijn",
+      "boardHint": "linigo merkt ook zelf dat je instapt zodra het voertuig vertrekt.",
+      "alreadyThere": "Ik ben al aan de halte",
+      "finish": "Klaar",
+      "track": "Spoor {platform}",
+      "departsAt": "Vertrek {line} om {time}",
+      "after": "Daarna",
+      "staySeated": "Blijf zitten",
+      "inHours": "over {hours} u {minutes}",
+      "leaveDetail": "{walk} min lopen naar {name} + {margin} min marge voor het vertrek om {time}.",
+      "leaveReminder": "linigo laat het je weten",
+      "leaveTitle": "Tijd om te vertrekken",
+      "leaveBody": "{minutes} min lopen naar {name} voor de {line} van {time}."
     }
   }
 }

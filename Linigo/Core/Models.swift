@@ -571,6 +571,28 @@ struct JourneyWalkLeg: Codable, Hashable {
     let distanceMeters: Int?
 }
 
+/// Étape d'un itinéraire à pied (/v1/walk) : manœuvre au point « index » du tracé, puis « distanceMeters » sur ce chemin.
+struct WalkStep: Codable, Hashable {
+    /// depart, continue, slight_left, left, sharp_left, slight_right, right, sharp_right, u_turn, arrive
+    let maneuver: String
+    let name: String?
+    /// street, footway, path, steps, pedestrian, cycleway, crossing, service, major, track
+    let way: String
+    let distanceMeters: Int
+    let index: Int
+    let lat: Double
+    let lon: Double
+}
+
+/// Itinéraire à pied entre deux points (graphe piéton OpenStreetMap de l'API).
+struct WalkRoute: Codable, Hashable {
+    let distanceMeters: Int
+    let durationSeconds: Int
+    /// [lon, lat]
+    let coordinates: [[Double]]
+    let steps: [WalkStep]
+}
+
 /// Étape d'un trajet, discriminée par le champ « kind » (« ride » ou « walk »).
 enum JourneyLeg: Decodable, Hashable {
     case ride(JourneyRideLeg)

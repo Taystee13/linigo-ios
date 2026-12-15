@@ -43,6 +43,8 @@ targets:
         INFOPLIST_FILE: Linigo/Info.plist
         CODE_SIGN_STYLE: Automatic
         ENABLE_PREVIEWS: YES
+    scheme:
+      testTargets: [LinigoTests]
     info:
       path: Linigo/Info.plist
       properties:
@@ -56,7 +58,10 @@ targets:
           UIColorName: ""
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSLocationWhenInUseUsageDescription: "linigo utilise votre position pour afficher l'arrêt le plus proche, partir de là où vous êtes et, en mode compagnon, vous prévenir avant votre arrêt."
-        NSLocationAlwaysAndWhenInUseUsageDescription: "En mode compagnon, linigo suit votre position écran éteint pour vous prévenir avant votre arrêt. Elle reste sur le téléphone."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "En mode compagnon, linigo suit votre position écran éteint pour vous guider et vous prévenir avant votre arrêt. Elle reste sur le téléphone, sauf pour calculer un itinéraire à pied."
+        # Position précise demandée le temps du suivi si seule la position approximative est autorisée
+        NSLocationTemporaryUsageDescriptionDictionary:
+          Companion: "Le mode compagnon a besoin de votre position précise pour vous guider à pied et vous prévenir avant votre arrêt."
         UIBackgroundModes: [location]
         NSSupportsLiveActivities: true
         NSSupportsLiveActivitiesFrequentUpdates: true
@@ -94,3 +99,18 @@ targets:
         LinigoApiKey: $(LINIGO_API_KEY)
         LinigoApiUrl: $(LINIGO_API_URL)
         NSWidgetWantsLocation: true
+
+  # Moteur du mode compagnon (suivi, guidage à pied, trajets), lancé sur le simulateur par GitHub Actions
+  LinigoTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: LinigoTests
+    dependencies:
+      - target: Linigo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.linigo.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/linigo.app/linigo"
+        BUNDLE_LOADER: "$(TEST_HOST)"

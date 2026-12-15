@@ -32,7 +32,11 @@
       "grant": "Autoriser",
       "metersLeft": "{meters} m",
       "secondsLeft": "{seconds} s",
-      "walkTo": "{meters} m jusqu’à l’arrêt"
+      "walkTo": "{meters} m jusqu’à l’arrêt",
+      "emptyTitle": "Aucun trajet suivi",
+      "emptyText": "Préparez un itinéraire ou ouvrez un départ, puis touchez « Démarrer le guidage » ou « Compagnon ». linigo vous guide à pied jusqu’à l’arrêt, vous prévient avant votre descente et suit vos correspondances, même app fermée.",
+      "openCourse": "Voir la course",
+      "openGuide": "Suivre dans l’onglet Compagnon"
     },
     "course": {
       "departures": "Départs",
@@ -69,7 +73,10 @@
       "here": "Ici",
       "addFavorites": "Ajoute tes gares",
       "allOperators": "Tous",
-      "noDepartureFor": "Aucun départ {operator} ici pour l’instant."
+      "noDepartureFor": "Aucun départ {operator} ici pour l’instant.",
+      "noDeparture": "Aucun départ prévu prochainement",
+      "noDepartureHint": "Le service reprend plus tard : tirez vers le bas pour actualiser.",
+      "noDepartureFilterHint": "Retirez le filtre pour voir les autres réseaux."
     },
     "announcement": {
       "label": "Communication de linigo",
@@ -129,7 +136,8 @@
       "staySeated": "Restez à bord : le véhicule continue en {line}"
     },
     "nav": {
-      "settings": "Réglages"
+      "settings": "Réglages",
+      "companion": "Compagnon"
     },
     "services": {
       "ticketOpen": "Guichet ouvert",
@@ -270,6 +278,96 @@
       "forget": "Oublier le code sur ce téléphone",
       "kindBus": "Bus",
       "kindTram": "Tram / métro"
+    },
+    "walk": {
+      "routing": "Calcul de l’itinéraire…",
+      "noGps": "Position indisponible : autorisez la localisation",
+      "straight": "Vers {name} (à vol d’oiseau)",
+      "then": "Puis",
+      "atStop": "Vous êtes à l’arrêt {name}",
+      "walkTo": "À pied jusqu’à {name}",
+      "transfer": "Correspondance à {name}",
+      "toward": "Vers {name}",
+      "arrival": "Arrivée {time}",
+      "inMinutes": "{minutes, plural, =0 {maintenant} other {dans # min}}",
+      "platform": "Quai {platform}",
+      "cancelled": "Supprimé",
+      "marginAhead": "{minutes, plural, =0 {Juste à temps} other {# min d’avance}}",
+      "marginTight": "Juste à temps : pressez le pas",
+      "marginLate": "Vous risquez de le rater",
+      "marginAtStop": "{minutes, plural, =0 {Départ imminent} other {Départ dans # min}}",
+      "chipMinutes": "{minutes} min",
+      "lateTitle": "Vous risquez de rater le {line}",
+      "lateBody": "Départ à {time}, encore {minutes} min à pied.",
+      "waitFor": "Attendez le {line} · départ {time}",
+      "thenRide": "Ensuite : {line} à {time}.",
+      "thenWalk": "Ensuite : à pied jusqu’à {name}.",
+      "skip": "Passer cette étape",
+      "recenter": "Recentrer",
+      "trip": "Votre trajet",
+      "nextStops": "Prochains arrêts",
+      "noRoute": "Itinéraire à pied indisponible : la flèche indique la direction de l’arrêt.",
+      "planRoute": "Préparer un itinéraire",
+      "startGuide": "Démarrer le guidage",
+      "feature1": "Guidage à pied rue par rue jusqu’à l’arrêt, avec la marge avant le départ.",
+      "feature2": "Alerte avant votre arrêt de descente, même téléphone en poche.",
+      "feature3": "Correspondances suivies en temps réel, jusqu’à votre destination.",
+      "arrive": "Vous êtes arrivé",
+      "cross": "Traversez la rue",
+      "takeSteps": "Prenez l’escalier",
+      "mode": {
+        "bus": "bus",
+        "tram": "tram",
+        "metro": "métro",
+        "train": "train"
+      },
+      "way": {
+        "street": "la rue",
+        "footway": "le chemin piéton",
+        "path": "le sentier",
+        "pedestrian": "la zone piétonne",
+        "cycleway": "la piste cyclable",
+        "service": "l’allée",
+        "major": "la route",
+        "track": "le chemin",
+        "crossing": "le passage piéton",
+        "steps": "l’escalier"
+      },
+      "m": {
+        "depart": "Prenez {target}",
+        "continue": "Continuez sur {target}",
+        "slight_left": "Légèrement à gauche sur {target}",
+        "left": "Tournez à gauche sur {target}",
+        "sharp_left": "Virage serré à gauche sur {target}",
+        "slight_right": "Légèrement à droite sur {target}",
+        "right": "Tournez à droite sur {target}",
+        "sharp_right": "Virage serré à droite sur {target}",
+        "u_turn": "Faites demi-tour"
+      },
+      "summaryTitle": "Résumé du trajet",
+      "leaveNow": "Partez maintenant",
+      "leaveAt": "Partez à {time}",
+      "replaces": "Le trajet en cours sera remplacé.",
+      "start": "Démarrer le guidage",
+      "alightAtTime": "Descente à {name} · {time}",
+      "stepOf": "Étape {n} sur {total}",
+      "waitTitle": "Votre {mode} à l’arrêt",
+      "departing": "Départ imminent",
+      "cancelledHint": "Choisissez un autre départ ci-dessous.",
+      "platformChanged": "Quai modifié",
+      "nextDepartures": "Prochains départs de la ligne",
+      "boardHint": "linigo détecte aussi la montée tout seul quand le véhicule démarre.",
+      "alreadyThere": "Je suis déjà à l’arrêt",
+      "finish": "Terminer",
+      "track": "Voie {platform}",
+      "departsAt": "Départ du {line} à {time}",
+      "after": "Ensuite",
+      "staySeated": "Restez à bord",
+      "inHours": "dans {hours} h {minutes}",
+      "leaveDetail": "{walk} min à pied jusqu’à {name} + {margin} min de marge avant le départ de {time}.",
+      "leaveReminder": "linigo vous préviendra",
+      "leaveTitle": "C’est l’heure de partir",
+      "leaveBody": "{minutes} min à pied jusqu’à {name} pour le {line} de {time}."
     }
   }
 }
