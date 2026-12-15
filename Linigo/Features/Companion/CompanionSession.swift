@@ -68,6 +68,8 @@ final class CompanionSession: NSObject, CLLocationManagerDelegate {
     private(set) var finished = false
     /// Pas de position précise du téléphone : suivi par l'API seulement
     private(set) var noGps = false
+    /// Trajet préparé, montré en résumé dans l'onglet Compagnon avant de démarrer le guidage
+    var preview: CompanionPlan?
 
     // Course en cours, pour la page Course
     var detail: TrainDetailResponse? { ride?.detail }
@@ -98,6 +100,8 @@ final class CompanionSession: NSObject, CLLocationManagerDelegate {
     private enum Rate { case early, normal, high }
 
     private static let maxDuration: TimeInterval = 4 * 3600
+    /// Onglet Compagnon, ouvert depuis la Live Activity et les alertes
+    private static let url = "linigo://companion"
     private static let savedKey = "companionPlan.v2"
 
     override init() {
@@ -121,13 +125,17 @@ final class CompanionSession: NSObject, CLLocationManagerDelegate {
     /// Démarre le guidage ; demande d'abord les notifications et la position (le suivi démarre aussi sans elles)
     func start(_ p: CompanionPlan) {
         reset()
+        preview = nil
         // Durée maximale comptée depuis le démarrage, pas depuis la préparation du trajet
         plan = CompanionPlan(legs: p.legs, startedAt: Date(), destination: p.destination)
         // Retour immédiat à l'écran, avant les demandes d'autorisation
         if let r = p.legs.first?.ride { ride = RideState(leg: r, alightIndex: r.alightIndex ?? 0) }
         save()
         startTask = Task {
-            _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
+            // Captures du CI : pas de demande à l'écran
+            if CompanionDemo.step == nil {
+                _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
+            }
             let located = await LocationProvider.shared.requestPermission()
             if located && manager.accuracyAuthorization == .reducedAccuracy {
                 try? await manager.requestTemporaryFullAccuracyAuthorization(withPurposeKey: "Companion")
@@ -182,6 +190,14 @@ final class CompanionSession: NSObject, CLLocationManagerDelegate {
         let prefix = "\(p.current):"
         alerted = alerted.filter { !$0.hasPrefix(prefix) }
         enterLeg(p.current)
+    }
+
+    /// Course relue tout de suite (après une correction du mode éditeur, le matériel affiché change)
+    func reload() async {
+        guard let leg = ride?.leg, let d = try? await Api.shared.train(leg.ref, date: leg.date, stop: leg.board.stopId),
+              ride?.leg.ref == leg.ref else { return }
+        tracker?.updateDetail(d)
+        refreshRide()
     }
 
     func stop() {
@@ -652,21 +668,9 @@ final class CompanionSession: NSObject, CLLocationManagerDelegate {
         content.body = a.body
         content.sound = .default
         content.interruptionLevel = .timeSensitive
+        content.userInfo = ["url": Self.url]
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "companion-alert", content: content, trigger: nil))
         UINotificationFeedbackGenerator().notificationOccurred(a.urgent ? .error : .warning)
-    }
-
-    /// Course en cours ou à venir, ouverte depuis la Live Activity
-    private var courseURL: String {
-        guard let r = ride?.leg ?? plan?.nextRide ?? plan?.rides.last else { return "linigo://" }
-        var c = URLComponents()
-        c.scheme = "linigo"
-        c.host = "course"
-        var items = [URLQueryItem(name: "ref", value: r.ref)]
-        if let date = r.date { items.append(URLQueryItem(name: "date", value: String(date))) }
-        if let stop = r.board.stopId { items.append(URLQueryItem(name: "stop", value: stop)) }
-        c.queryItems = items
-        return c.url?.absoluteString ?? "linigo://"
     }
 
     // MARK: Live Activity
@@ -674,7 +678,7 @@ final class CompanionSession: NSObject, CLLocationManagerDelegate {
     private func publish(_ alert: CompanionAlert? = nil) {
         if let alert { notify(alert) }
         guard let p = plan else { return }
-        var s = CompanionAttributes.ContentState(title: p.destination ?? "", headline: t("companion.title"), url: courseURL)
+        var s = CompanionAttributes.ContentState(title: p.destination ?? "", headline: t("companion.title"), url: Self.url)
         if finished {
             s.setLine(p.rides.last)
             s.headline = t("companion.arrived")

@@ -55,4 +55,21 @@ final class CompanionPlanTests: XCTestCase {
         p.boarded = true
         XCTAssertEqual(try JSONDecoder().decode(CompanionPlan.self, from: JSONEncoder().encode(p)), p)
     }
+
+    func testHeureDePartirEtArrivee() throws {
+        func walk(_ a: String, _ b: String, _ m: Int) -> [String: Any] {
+            ["kind": "walk", "from": place(a), "to": place(b), "distanceMeters": m,
+             "departureTime": "2026-12-15T07:50:00Z", "arrivalTime": "2026-12-15T07:54:00Z"]
+        }
+        let p = try XCTUnwrap(CompanionPlan.forJourney(journey([walk("x", "a", 400), ride("a", "b", ref: "1"), walk("b", "y", 160)]), destination: nil))
+        // 400 m = 5 min à pied, plus 3 min de marge avant 8:00 ; 160 m = 2 min après 8:20
+        XCTAssertEqual(p.leaveAt(), parseDate("2026-12-15T07:52:00Z"))
+        XCTAssertEqual(p.end, parseDate("2026-12-15T08:22:00Z"))
+    }
+
+    func testMarcheEstimeeDepuisMaPosition() throws {
+        let p = try XCTUnwrap(CompanionPlan.forJourney(journey([ride("a", "b", ref: "1")]), destination: nil))
+        XCTAssertEqual(p.leaveAt(), parseDate("2026-12-15T07:57:00Z"))
+        XCTAssertEqual(p.leaveAt(estimate: 800), parseDate("2026-12-15T07:47:00Z"))
+    }
 }

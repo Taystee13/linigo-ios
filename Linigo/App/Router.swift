@@ -13,6 +13,7 @@ enum Route: Hashable {
 final class Router {
     static let shared = Router()
 
+    /// 0 À proximité, 1 Itinéraires, 2 Carte, 3 Réglages, 4 Compagnon
     var tab = 0
     var nearby = NavigationPath()
     var journeys = NavigationPath()
@@ -29,9 +30,12 @@ final class Router {
         }
     }
 
-    /// Liens linigo://course?ref=…&date=…&stop=… (Live Activity, notification de descente)
-    /// et linigo://stop?id=…&name=… (widget)
+    /// Liens linigo://companion (Live Activity et alertes du compagnon), linigo://course?ref=…&date=…&stop=… et linigo://stop?id=…&name=… (widget)
     func open(_ url: URL) {
+        if url.scheme == "linigo" && url.host == "companion" {
+            tab = 4
+            return
+        }
         guard url.scheme == "linigo", let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems else { return }
         // Widget « Prochains départs » : l'arrêt s'ouvre dans À proximité
         if url.host == "stop", let id = items.first(where: { $0.name == "id" })?.value {

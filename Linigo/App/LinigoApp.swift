@@ -91,7 +91,7 @@ struct AppRoot: View {
     }
 }
 
-/// Quatre onglets : « À proximité », « Itinéraires », « Carte » et « Réglages ». Chaque onglet garde sa pile de pages.
+/// Cinq onglets : « À proximité », « Itinéraires », « Compagnon », « Carte » et « Réglages ». Chaque onglet garde sa pile de pages.
 struct RootView: View {
     @State private var router = Router.shared
     @Namespace private var courseZoom
@@ -113,6 +113,11 @@ struct RootView: View {
             }
             .tabItem { Label { Text(t("nav.routes")) } icon: { lucideTabImage("arrowLeftRight") } }
             .tag(1)
+
+            CompanionScreen()
+                .onAppear { FeedbackReporter.shared.screen = "companion" }
+                .tabItem { Label { Text(t("app.nav.companion")) } icon: { lucideTabImage("navigation") } }
+                .tag(4)
 
             NavigationStack(path: $router.map) {
                 MapScreen()
@@ -136,6 +141,7 @@ struct RootView: View {
             // Trajet du mode compagnon interrompu par la fermeture de l'app : il reprend à l'ouverture
             CompanionSession.shared.restore()
             if UserDefaults.standard.string(forKey: "demoTab") == "journeys" { router.tab = 1 }
+            if CompanionDemo.step != nil { router.tab = 4 }
         }
     }
 

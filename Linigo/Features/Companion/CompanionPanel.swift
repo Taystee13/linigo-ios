@@ -6,6 +6,7 @@ import SwiftUI
 /// Jaune quand il faut descendre, violet sinon.
 struct CompanionPanel: View {
     let d: TrainDetailResponse
+    var showStop = true
     private var session: CompanionSession { CompanionSession.shared }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -36,13 +37,15 @@ struct CompanionPanel: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Button { session.stop() } label: {
-                    LucideIcon(name: "x", size: 20, tint: fg)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
+                if showStop {
+                    Button { session.stop() } label: {
+                        LucideIcon(name: "x", size: 20, tint: fg)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(t("companion.stop"))
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(t("companion.stop"))
             }
             .padding(.horizontal, 12).padding(.vertical, 10)
 
@@ -100,7 +103,8 @@ struct CompanionPanel: View {
                 .foregroundStyle(fg)
             case .waiting?:
                 LucideIcon(name: "navigation", size: 24, tint: fg)
-                    .rotationEffect(.degrees(p?.walkBearing ?? 0))
+                    // Le dessin de la flèche pointe vers le nord-est : 45° de moins
+                    .rotationEffect(.degrees((p?.walkBearing ?? 0) - 45))
             case .missed?, .cancelled?:
                 LucideIcon(name: "triangleAlert", size: 24, tint: fg)
             case .arrived?:
