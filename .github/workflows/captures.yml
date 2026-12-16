@@ -61,13 +61,11 @@ jobs:
           }
           xcrun simctl launch "$UDID" app.linigo -lang fr -setupDone YES -theme dark; sleep 12
           xcrun simctl terminate "$UDID" app.linigo
-          shot resume summary fr dark
+          xcrun simctl location "$UDID" set 50.6262,5.5730
           shot marche walk fr dark
-          shot attente wait fr dark
-          shot abord ride fr dark
-          shot arrivee done fr dark
-          shot resume-nl summary nl light
           shot marche-nl walk nl light
+          xcrun simctl launch "$UDID" app.linigo -lang fr -setupDone YES -theme dark -demoCompanion vide; sleep 12
+          xcrun simctl io "$UDID" screenshot shots/compagnon-vide.png
           ls -la shots
 
       # Les captures sont aussi déposées dans la branche (dossier captures/), hors de main
