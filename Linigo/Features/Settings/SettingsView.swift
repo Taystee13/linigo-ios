@@ -2,13 +2,14 @@ import SwiftUI
 
 /// Réglages (SettingsScreen.kt d'Android), onglet de la barre du bas. Même construction que l'accueil et les
 /// itinéraires : logo, panneau à trait jaune avec le titre, puis des encarts groupés (thème, accueil, langue,
-/// historique et assistant, sources, confidentialité).
+/// historique et assistant, à propos).
 struct SettingsView: View {
     private var settings: AppSettings { AppSettings.shared }
     @State private var cleared = false
     /// « Arrêt favori » choisi alors qu'aucun favori n'existe encore : la consigne reste affichée
     @State private var homeFavoriteMode = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.openURL) private var openURL
 
     private var anim: Animation? { reduceMotion ? nil : .snappy(duration: 0.25) }
 
@@ -83,30 +84,17 @@ struct SettingsView: View {
                 // Mode éditeur : encart sous chaque bus, tram et métro pour corriger le matériel (code éditeur)
                 SettingsGroup(title: t("app.editor.settingsTitle"), note: t("app.editor.settingsNote")) { EditorSettings() }
 
-                // Sources des données : licence CC BY 4.0 des opérateurs, mentionnée ici plutôt que sous chaque tableau
-                SettingsGroup(title: t("footer.sources")) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        ForEach(DATA_SOURCES.indices, id: \.self) { i in
-                            let s = DATA_SOURCES[i]
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(s.0).font(lf(15, 600)).foregroundStyle(C.text)
-                                Text(s.1).font(T.tiny).foregroundStyle(C.text2)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 14).padding(.vertical, 10)
-                            .accessibilityElement(children: .combine)
-                            if i < DATA_SOURCES.count - 1 { RowDivider(inset: 14) }
+                // Lien demandé par l'App Store ; le détail des licences est sur le site, la mention OpenStreetMap reste ici
+                SettingsGroup(title: t("app.settings.about")) {
+                    VStack(spacing: 0) {
+                        SettingsRow(icon: "shield", title: t("app.settings.privacyPolicy"), trailing: "externalLink") {
+                            openURL(URL(string: "https://linigo.app/privacy")!)
+                        }
+                        RowDivider()
+                        SettingsRow(icon: "fileText", title: t("app.settings.dataSources"), subtitle: t("app.settings.credits"), trailing: "externalLink") {
+                            openURL(URL(string: "https://linigo.app/sources")!)
                         }
                     }
-                }
-
-                SettingsGroup(title: t("footer.privacy")) {
-                    HStack(alignment: .top, spacing: 12) {
-                        LucideIcon(name: "shield", size: 20, tint: C.ok)
-                        Text(t("app.settings.privacy")).font(T.small).foregroundStyle(C.text2)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(14)
                 }
 
                 let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
@@ -317,13 +305,3 @@ private struct RowDivider: View {
         Rectangle().fill(C.line).frame(height: 1).padding(.leading, inset)
     }
 }
-
-/// Sources des données affichées par linigo (noms propres, identiques dans les quatre langues)
-private let DATA_SOURCES: [(String, String)] = [
-    ("SNCB · TEC · STIB · De Lijn", "Open Data, via Belgian Mobility Company — CC BY 4.0"),
-    ("MobilityTwin", "Belgian Mobility Company — CC BY 4.0"),
-    ("iRail", "SNCB — api.irail.be"),
-    ("Eurostar · SNCF · Deutsche Bahn · NS", "GTFS.DE · OVapi · SNCF Open Data"),
-    ("Photon · OpenStreetMap", "© OpenStreetMap contributors — ODbL"),
-    ("Apple Plans", "MapKit"),
-]

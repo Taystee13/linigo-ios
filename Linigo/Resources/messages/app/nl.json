@@ -1,6 +1,10 @@
 {
   "app": {
     "settings": {
+      "about": "Over linigo",
+      "privacyPolicy": "Privacybeleid",
+      "dataSources": "Gegevensbronnen en licenties",
+      "credits": "Gegevens: NMBS, TEC, MIVB, De Lijn en andere · © OpenStreetMap",
       "themeSystem": "Toestel",
       "languageSystem": "Auto",
       "recentDescription": "De vijf laatst bekeken haltes, bewaard op deze telefoon.",

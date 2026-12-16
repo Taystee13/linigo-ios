@@ -1,6 +1,10 @@
 {
   "app": {
     "settings": {
+      "about": "Über linigo",
+      "privacyPolicy": "Datenschutzerklärung",
+      "dataSources": "Datenquellen und Lizenzen",
+      "credits": "Daten: SNCB, TEC, STIB, De Lijn und weitere · © OpenStreetMap",
       "themeSystem": "Gerät",
       "languageSystem": "Auto",
       "recentDescription": "Die fünf zuletzt aufgerufenen Haltestellen, auf diesem Telefon gespeichert.",

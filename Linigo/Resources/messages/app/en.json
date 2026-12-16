@@ -1,6 +1,10 @@
 {
   "app": {
     "settings": {
+      "about": "About",
+      "privacyPolicy": "Privacy policy",
+      "dataSources": "Data sources and licences",
+      "credits": "Data: SNCB, TEC, STIB, De Lijn and others · © OpenStreetMap",
       "themeSystem": "Device",
       "languageSystem": "Auto",
       "recentDescription": "The last five stops you viewed, kept on this phone.",
