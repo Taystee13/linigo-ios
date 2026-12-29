@@ -172,11 +172,8 @@ struct OccupancyReportPanel: View {
                     Button {
                         reporter.report(d, level: level)
                     } label: {
-                        VStack(spacing: 4) {
-                            OccupancyGauge(o: Occupancy(level: level, source: "reports"), size: 16)
-                            Text(t("occupancy.\(label)")).font(lf(13, 600)).foregroundStyle(C.text)
-                                .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.85)
-                        }
+                        // Les silhouettes en couleur suffisent ; le libellé reste lu par VoiceOver
+                        OccupancyGauge(o: Occupancy(level: level, source: "reports"), size: 24)
                         .padding(8)
                         .frame(maxWidth: .infinity, minHeight: 56)
                         .background(selected ? C.violet.opacity(0.14) : C.surface, in: shapeSm)
