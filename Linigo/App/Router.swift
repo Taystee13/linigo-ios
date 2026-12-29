@@ -6,6 +6,10 @@ enum Route: Hashable {
     case course(ref: String, date: Int?, stop: String?)
     case stop(id: String, name: String)
     case line(slug: String)
+    case journeys
+    case lines(query: String)
+    case traffic
+    case settings
 }
 
 /// Onglet affiché et pile de pages de chaque onglet : la barre du bas garde l'onglet d'où l'on vient.
@@ -13,26 +17,58 @@ enum Route: Hashable {
 final class Router {
     static let shared = Router()
 
+    /// Onglets, dans l'ordre de la barre du bas
+    static let nearbyTab = 0, searchTab = 1, companionTab = 2, mapTab = 3
+
     var tab = 0
     var nearby = NavigationPath()
-    var journeys = NavigationPath()
+    var search = NavigationPath()
+    var companion = NavigationPath()
     var map = NavigationPath()
+    /// Trajet enregistré touché dans Recherche : la page Itinéraires le cherche dès son ouverture
+    @ObservationIgnored var pendingTrip: SavedTrip?
+    /// Adresse trouvée dans Recherche : arrivée de l'itinéraire, au départ de ma position si elle est autorisée
+    @ObservationIgnored var pendingDestination: Place?
 
     /// Ouvre une page dans l'onglet affiché
     func push(_ r: Route) {
         switch tab {
-        case 1: journeys.append(r)
-        case 2: map.append(r)
+        case Self.searchTab: search.append(r)
+        case Self.companionTab: companion.append(r)
+        case Self.mapTab: map.append(r)
         default:
             tab = 0
             nearby.append(r)
         }
     }
 
-    /// Liens linigo://course?ref=…&date=…&stop=… (Live Activity, notification de descente)
+    /// Onglet Compagnon, à sa première page
+    func showCompanion() {
+        companion = NavigationPath()
+        tab = Self.companionTab
+    }
+
+    /// Itinéraires, au-dessus de l'onglet Recherche
+    func planJourney() {
+        search = NavigationPath()
+        tab = Self.searchTab
+        search.append(Route.journeys)
+    }
+
+    /// Retour à l'accueil, sans page ouverte (assistant relancé)
+    func home() {
+        nearby = NavigationPath()
+        tab = Self.nearbyTab
+    }
+
+    /// Liens linigo://companion (Live Activity, alertes du guidage), linigo://course?ref=…&date=…&stop=… 
     /// et linigo://stop?id=…&name=… (widget)
     func open(_ url: URL) {
         guard url.scheme == "linigo", let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems else { return }
+        if url.host == "companion" {
+            showCompanion()
+            return
+        }
         // Widget « Prochains départs » : l'arrêt s'ouvre dans À proximité
         if url.host == "stop", let id = items.first(where: { $0.name == "id" })?.value {
             tab = 0
@@ -103,7 +139,7 @@ private struct CourseZoomSource: ViewModifier {
 
     func body(content: Content) -> some View {
         if #available(iOS 18.0, *), let ns {
-            content.matchedTransitionSource(id: id, in: ns) { $0.clipShape(square2) }
+            content.matchedTransitionSource(id: id, in: ns) { $0.clipShape(shapeMd) }
         } else {
             content
         }

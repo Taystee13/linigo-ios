@@ -79,6 +79,7 @@ struct AppRoot: View {
         ZStack {
             if settings.setupDone {
                 RootView()
+                    .id(settings.lang)
                     // Connexion perdue : bandeau en haut de tous les onglets
                     .safeAreaInset(edge: .top, spacing: 0) { OfflineBanner() }
                     .transition(.opacity)
@@ -86,54 +87,83 @@ struct AppRoot: View {
                 SetupWizard().transition(.opacity)
             }
         }
-        .id("\(settings.lang)-\(textSize)")
+        .id(textSize)
         .onAppear { settings.applyTheme() }
     }
 }
 
-/// Quatre onglets : « À proximité », « Itinéraires », « Carte » et « Réglages ». Chaque onglet garde sa pile de pages.
+/// Quatre onglets : « À proximité », « Recherche » (qui ouvre aussi itinéraires, lignes et info trafic), « Compagnon »
+/// (trajet suivi) et « Carte » ; Réglages en haut à droite. Chaque onglet garde sa pile de pages.
 struct RootView: View {
     @State private var router = Router.shared
     @Namespace private var courseZoom
+    /// Changement d'onglet : le nouvel écran arrive du côté de son onglet (1 : de la droite, -1 : de la gauche)
+    @State private var slide: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         TabView(selection: $router.tab) {
-            NavigationStack(path: $router.nearby) {
-                DeparturesView()
-                    .navigationDestination(for: Route.self, destination: page)
-                    .onAppear { FeedbackReporter.shared.screen = "nearby" }
-            }
-            .tabItem { Label { Text(t("nav.nearby")) } icon: { lucideTabImage("mapPin") } }
-            .tag(0)
-
-            NavigationStack(path: $router.journeys) {
-                JourneysView()
-                    .navigationDestination(for: Route.self, destination: page)
-                    .onAppear { FeedbackReporter.shared.screen = "journeys" }
-            }
-            .tabItem { Label { Text(t("nav.routes")) } icon: { lucideTabImage("arrowLeftRight") } }
-            .tag(1)
-
-            NavigationStack(path: $router.map) {
-                MapScreen()
-                    .navigationDestination(for: Route.self, destination: page)
-                    .onAppear { FeedbackReporter.shared.screen = "map" }
-            }
-            .tabItem { Label { Text(t("nav.map")) } icon: { lucideTabImage("map") } }
-            .tag(2)
-
-            NavigationStack {
-                SettingsView()
-                    .onAppear { FeedbackReporter.shared.screen = "settings" }
-            }
-            .tabItem { Label { Text(t("app.nav.settings")) } icon: { lucideTabImage("settings") } }
-            .tag(3)
+            tab($router.nearby, "nearby") { DeparturesView() }
+                .tabItem { Label { Text(t("nav.nearby")) } icon: { lucideTabImage("mapPin") } }
+                .tag(Router.nearbyTab)
+            tab($router.search, "search") { SearchView() }
+                .tabItem { Label { Text(t("nav.search")) } icon: { lucideTabImage("search") } }
+                .tag(Router.searchTab)
+            tab($router.companion, "companion") { CompanionView() }
+                .tabItem { Label { Text(t("app.nav.companion")) } icon: { lucideTabImage("navigation") } }
+                // Suivi en cours : pastille sur l'onglet
+                .badge(CompanionSession.shared.state != nil ? Text(verbatim: "●") : nil)
+                .tag(Router.companionTab)
+            tab($router.map, "map") { MapScreen() }
+                .tabItem { Label { Text(t("nav.map")) } icon: { lucideTabImage("map") } }
+                .tag(Router.mapTab)
         }
         .environment(\.courseZoom, courseZoom)
+        .onChange(of: router.tab) { old, new in slideIn(from: new > old ? 1 : -1) }
         // « Signaler un problème ou une idée » : secousse du téléphone ou Réglages
         .feedbackSheet()
         .onAppear {
-            if UserDefaults.standard.string(forKey: "demoTab") == "journeys" { router.tab = 1 }
+            CompanionSession.shared.restore()
+            runDemo()
+        }
+    }
+
+    private func tab<V: View>(_ path: Binding<NavigationPath>, _ name: String, @ViewBuilder _ root: @escaping () -> V) -> some View {
+        NavigationStack(path: path) {
+            root()
+                .navigationDestination(for: Route.self, destination: page)
+                .onAppear { FeedbackReporter.shared.screen = name }
+        }
+        .offset(x: slide * 56)
+        .opacity(1 - abs(slide) * 0.7)
+        .background(C.bg.ignoresSafeArea())
+    }
+
+    /// Aller vers un onglet à droite fait venir l'écran de la droite, et inversement (comme les pages d'une pile)
+    private func slideIn(from side: CGFloat) {
+        guard !reduceMotion else { return }
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) { slide = side }
+        DispatchQueue.main.async {
+            withAnimation(.timingCurve(0.2, 0, 0, 1, duration: 0.32)) { slide = 0 }
+        }
+    }
+
+    /// Captures du CI : -demoTab search | journeys | companion | map | settings, ou -demoLine
+    private func runDemo() {
+        let d = UserDefaults.standard
+        if d.string(forKey: "demoLine") != nil {
+            router.tab = Router.searchTab
+            return
+        }
+        switch d.string(forKey: "demoTab") {
+        case "search": router.tab = Router.searchTab
+        case "journeys": router.planJourney()
+        case "companion": router.tab = Router.companionTab
+        case "map": router.tab = Router.mapTab
+        case "settings": router.push(.settings)
+        default: break
         }
     }
 
@@ -150,6 +180,14 @@ struct RootView: View {
             DeparturesView(fixedId: id, fixedName: name)
         case let .line(slug):
             LineView(slug: slug)
+        case .journeys:
+            JourneysView()
+        case let .lines(query):
+            LinesView(query: query)
+        case .traffic:
+            TrafficView()
+        case .settings:
+            SettingsView()
         }
     }
 }

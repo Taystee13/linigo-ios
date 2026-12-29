@@ -51,7 +51,7 @@ struct DepartureRow: View {
             Countdown(d: d, now: now)
         }
         .padding(12)
-        .background(index % 2 == 0 ? C.surface2.opacity(0.6) : C.bg)
+        .background(index % 2 == 0 ? C.surface2.opacity(0.6) : .clear, in: shapeMd)
         .opacity(cancelled ? 0.75 : 1)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)

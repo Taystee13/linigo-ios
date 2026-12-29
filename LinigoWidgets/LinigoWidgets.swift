@@ -12,7 +12,7 @@ struct LinigoWidgets: WidgetBundle {
 
 /// Couleurs de la charte linigo (thème sombre : la Live Activity a son propre fond)
 private enum W {
-    static let yellow = Color(red: 1, green: 0.894, blue: 0.361)
+    static let yellow = Color(red: 0.988, green: 0.863, blue: 0.208)
     static let violet = Color(red: 0.714, green: 0.651, blue: 1)
     static let bg = Color(red: 0.055, green: 0.063, blue: 0.075)
     static let surface2 = Color(red: 0.125, green: 0.145, blue: 0.176)
@@ -30,16 +30,16 @@ private enum W {
 struct CompanionLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: CompanionAttributes.self) { ctx in
-            LockScreenView(a: ctx.attributes, s: ctx.state)
+            LockScreenView(s: ctx.state)
                 .activityBackgroundTint(ctx.state.urgent ? W.yellow : W.bg)
                 .activitySystemActionForegroundColor(ctx.state.urgent ? W.onYellow : W.text)
-                .widgetURL(URL(string: ctx.attributes.url))
+                .widgetURL(URL(string: CompanionAttributes.link))
         } dynamicIsland: { ctx in
-            let s = ctx.state, a = ctx.attributes
+            let s = ctx.state
             let accent = s.urgent ? W.yellow : W.violet
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    LineBadge(a: a).padding(.leading, 4)
+                    LineBadge(line: s.line).padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     Remaining(s: s, accent: accent, unit: W.text2).padding(.trailing, 4)
@@ -56,7 +56,7 @@ struct CompanionLiveActivity: Widget {
                 }
             } compactLeading: {
                 // Numéro de ligne seul, sans pictogramme
-                LineBadge(a: a, compact: true)
+                LineBadge(line: s.line, compact: true)
             } compactTrailing: {
                 Text(s.chip).font(.system(size: 14, weight: .bold)).monospacedDigit().foregroundStyle(accent)
                     .lineLimit(1).minimumScaleFactor(0.6)
@@ -64,11 +64,10 @@ struct CompanionLiveActivity: Widget {
                 if let r = s.remaining, !s.urgent {
                     Text("\(r)").font(.system(size: 14, weight: .bold)).monospacedDigit().foregroundStyle(accent)
                 } else {
-                    Text(a.lineShort).font(.system(size: 12, weight: .bold)).foregroundStyle(accent)
-                        .lineLimit(1).minimumScaleFactor(0.5)
+                    LineBadge(line: s.line, compact: true)
                 }
             }
-            .widgetURL(URL(string: a.url))
+            .widgetURL(URL(string: CompanionAttributes.link))
             .keylineTint(accent)
         }
     }
@@ -77,7 +76,6 @@ struct CompanionLiveActivity: Widget {
 /// Écran verrouillé, compact comme l'encart de l'app : numéro de ligne, message, une ligne de détail,
 /// arrêts restants à droite et fine barre d'avancement
 private struct LockScreenView: View {
-    let a: CompanionAttributes
     let s: CompanionAttributes.ContentState
 
     var body: some View {
@@ -86,7 +84,7 @@ private struct LockScreenView: View {
         let accent = s.urgent ? W.onYellow : W.violet
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
-                LineBadge(a: a)
+                LineBadge(line: s.line)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(s.headline).font(.system(size: 17, weight: .bold)).foregroundStyle(fg)
                         .lineLimit(2).minimumScaleFactor(0.85)
@@ -157,18 +155,20 @@ private struct Bar: View {
     }
 }
 
-/// Numéro de ligne aux couleurs de la ligne, sans pictogramme de mode
+/// Numéro de ligne aux couleurs de la ligne, sans pictogramme de mode ; un piéton pour la dernière marche
 private struct LineBadge: View {
-    let a: CompanionAttributes
+    let line: CompanionAttributes.Line?
     var compact = false
 
     var body: some View {
-        Text(a.lineShort)
+        Group {
+            if let line { Text(line.short) } else { Image(systemName: "figure.walk") }
+        }
             .font(.system(size: compact ? 13 : 18, weight: .bold)).monospacedDigit()
             .lineLimit(1).minimumScaleFactor(0.6)
-            .foregroundStyle(W.hex(a.lineText, W.text))
+            .foregroundStyle(W.hex(line?.text, W.text))
             .padding(.horizontal, compact ? 5 : 8)
             .frame(minWidth: compact ? 24 : 46, minHeight: compact ? 20 : 36)
-            .background(W.hex(a.lineColor, W.surface2), in: RoundedRectangle(cornerRadius: compact ? 2 : 3))
+            .background(W.hex(line?.color, W.surface2), in: RoundedRectangle(cornerRadius: compact ? 6 : 10, style: .continuous))
     }
 }

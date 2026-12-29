@@ -109,7 +109,7 @@ private enum WC {
     static let text = dyn(0xF4F5F7, 0x18212B)
     static let text2 = dyn(0xAEB8C4, 0x546170)
     static let violet = dyn(0xB6A6FF, 0x654CC4)
-    static let yellow = Color(red: 1, green: 0.894, blue: 0.361)
+    static let yellow = Color(red: 0.988, green: 0.863, blue: 0.208)
     static let late = dyn(0xFFB27A, 0xA63F08)
     static let cancel = dyn(0xFF8F8F, 0xB42318)
 
@@ -195,7 +195,7 @@ struct DeparturesWidgetView: View {
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .frame(minWidth: 34, minHeight: 22)
                 .padding(.horizontal, 3)
-                .background(WC.hex(d.line.color, WC.violet), in: RoundedRectangle(cornerRadius: 2))
+                .background(WC.hex(d.line.color, WC.violet), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             if family != .systemSmall {
                 Text(d.headsign).font(.system(size: 13, weight: .medium)).foregroundStyle(WC.text).lineLimit(1)
             }

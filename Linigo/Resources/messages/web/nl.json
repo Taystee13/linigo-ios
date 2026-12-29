@@ -33,7 +33,8 @@
     "timetables": "Dienstregeling",
     "traffic": "Verkeersinfo",
     "map": "Kaart",
-    "lines": "Lijnen"
+    "lines": "Lijnen",
+    "search": "Zoeken"
   },
   "footer": {
     "api": "Open API",
@@ -1052,6 +1053,57 @@
     "noTimes": "Geen doorkomsten op die dag.",
     "liveAtStop": "Volgende doorkomsten in realtime",
     "nextPassage": "Volgende doorkomst:",
-    "nextPassageAt": "Volgende doorkomst om {time}"
+    "nextPassageAt": "Volgende doorkomst om {time}",
+    "cancelledPassage": "Afgeschafte rit:",
+    "cancelledHere": "{count, plural, one {# afgeschafte doortocht} other {# afgeschafte doortochten}} aan deze halte",
+    "cancelledTrips": "{count, plural, one {# rit afgeschaft} other {# ritten afgeschaft}}"
+  },
+  "unifiedSearch": {
+    "title": "Zoeken",
+    "intro": "Een station, een halte, een lijn of een adres: zoek alles hier, op alle Belgische netten.",
+    "label": "Zoek een halte, een lijn of een adres",
+    "placeholder": "Station, halte, lijn (48, T1…) of adres",
+    "clear": "Wissen",
+    "nearby": "In de buurt",
+    "journey": "Reisweg plannen",
+    "recent": "Recente zoekopdrachten",
+    "group": {
+      "stops": "Haltes en stations",
+      "lines": "Lijnen",
+      "addresses": "Adressen en plaatsen"
+    },
+    "line": "Lijn {name}",
+    "goThere": "reisweg hierheen",
+    "count": "{count, plural, =0 {Geen resultaten} one {# resultaat} other {# resultaten}}",
+    "none": "Geen resultaten. Probeer een andere naam of een lijnnummer.",
+    "error": "Zoeken is mislukt. Probeer het zo meteen opnieuw.",
+    "loading": "Zoeken…",
+    "shortcuts": "Snelkoppelingen",
+    "tile": {
+      "journey": {
+        "title": "Reisweg",
+        "text": "Van A naar B, met alle vervoer"
+      },
+      "stops": {
+        "title": "Haltes in de buurt",
+        "text": "Volgende vertrekken bij u"
+      },
+      "lines": {
+        "title": "Lijnen",
+        "text": "Bus, tram en metro, per lijn"
+      },
+      "timetables": {
+        "title": "Dienstregeling",
+        "text": "Uren van een station of halte"
+      },
+      "map": {
+        "title": "Kaart",
+        "text": "Voertuigen live"
+      },
+      "traffic": {
+        "title": "Verkeersinfo",
+        "text": "Werken, stakingen en storingen"
+      }
+    }
   }
 }

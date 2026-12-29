@@ -13,7 +13,7 @@ struct LineBadge: View {
             .foregroundStyle(Color(api: line.textColor, fallback: C.text))
             .padding(.horizontal, 8)
             .frame(minWidth: small ? 48 : 56, minHeight: small ? 28 : 32)
-            .background(Color(api: line.color, fallback: C.surface2), in: square2)
+            .background(Color(api: line.color, fallback: C.surface2), in: shapeSm)
     }
 }
 
@@ -123,7 +123,7 @@ struct ArrivingVehicle: View {
     private func easeOut(_ t: Double) -> Double { 1 - pow(1 - t, 3) }
 }
 
-/// Champ de saisie du site (.field) : cadre 1 pt, violet au focus.
+/// Champ de saisie du site (.field) : fond de page, cadre 2 pt, violet et halo au focus.
 struct LinigoField: View {
     @Binding var text: String
     let placeholder: String
@@ -146,9 +146,9 @@ struct LinigoField: View {
         }
         .padding(.horizontal, 12)
         .frame(minHeight: 52)
-        .background(C.surface, in: square2)
-        .overlay(square2.stroke(isFocused ? C.violet : C.line, lineWidth: 1))
-        .overlay(square2.stroke(C.violet.opacity(isFocused ? 0.22 : 0), lineWidth: 4).padding(-2))
+        .background(C.bg, in: shapeSm)
+        .overlay(shapeSm.strokeBorder(isFocused ? C.violet : C.line, lineWidth: 2))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(C.violet.opacity(isFocused ? 0.22 : 0), lineWidth: 4).padding(-2))
     }
 
     @ViewBuilder private var field: some View {
@@ -173,7 +173,7 @@ func hideKeyboard() {
     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
 }
 
-/// Contrôle segmenté (Partir / Arriver, Trajet / Ligne).
+/// Contrôle segmenté (Partir / Arriver).
 struct Segmented: View {
     let options: [String]
     let selected: Int
@@ -188,8 +188,7 @@ struct Segmented: View {
                         .font(lf(15, on ? 700 : 500))
                         .foregroundStyle(on ? C.text : C.text2)
                         .frame(maxWidth: .infinity, minHeight: 40)
-                        .background(on ? C.surface : .clear, in: square2)
-                        .overlay(square2.stroke(on ? C.line : .clear, lineWidth: 1))
+                        .background(on ? C.surface : .clear, in: shapeXs)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -197,7 +196,7 @@ struct Segmented: View {
             }
         }
         .padding(3)
-        .background(C.surface2, in: square2)
+        .background(C.surface2, in: shapeSm)
     }
 }
 
@@ -215,7 +214,7 @@ struct PrimaryButton: View {
             }
             .foregroundStyle(C.onYellow)
             .frame(maxWidth: .infinity, minHeight: 48)
-            .background(C.yellow, in: square2)
+            .background(C.yellow, in: shapeSm)
         }
         .buttonStyle(.plain)
     }
@@ -237,7 +236,7 @@ struct OutlineButton: View {
             .foregroundStyle(C.text)
             .padding(.horizontal, 14)
             .frame(maxWidth: fill ? .infinity : nil, minHeight: 44)
-            .card()
+            .card(shape: shapeSm)
         }
         .buttonStyle(.plain)
     }
@@ -315,6 +314,11 @@ struct Attribution: View {
 
 /// Logo linigo centré, en tête des onglets.
 struct LogoHeader: View {
+    /// Bouton des réglages à droite (onglets)
+    var settings = false
+    /// Retour à gauche (page ouverte par-dessus un onglet)
+    var back: (() -> Void)? = nil
+
     var body: some View {
         Image("LinigoLogo")
             .resizable()
@@ -324,10 +328,20 @@ struct LogoHeader: View {
             .padding(.top, 10)
             .padding(.bottom, 8)
             .accessibilityLabel("linigo")
+            .overlay(alignment: .trailing) {
+                if settings {
+                    IconButton(symbol: "settings", label: t("app.nav.settings"), tint: C.text2) { Router.shared.push(.settings) }
+                        .padding(.trailing, 6)
+                }
+            }
+            .overlay(alignment: .leading) {
+                if let back { GlassBackButton(action: back).padding(.leading, 12) }
+            }
     }
 }
 
-/// Panneau à trait jaune, comme en gare (accueil, itinéraires)
+/// Panneau principal d'un écran, comme en gare (arrêt, recherche, itinéraires) : carte bordée, trait jaune qui
+/// suit l'arrondi du haut
 struct YellowPanel<Content: View>: View {
     @ViewBuilder let content: Content
 
@@ -337,10 +351,15 @@ struct YellowPanel<Content: View>: View {
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(C.surface)
+        .card()
         .padding(.horizontal, 12)
         .padding(.top, 4)
     }
+}
+
+/// Trait jaune sous le titre d'une page (site : h-1 w-16)
+struct TitleBar: View {
+    var body: some View { Rectangle().fill(C.yellow).frame(width: 64, height: 4) }
 }
 
 /// Chargement des départs : lignes grises qui pulsent.
@@ -353,17 +372,17 @@ struct DepartureSkeleton: View {
         VStack(spacing: 0) {
             ForEach(0..<rows, id: \.self) { i in
                 HStack(spacing: 10) {
-                    RoundedRectangle(cornerRadius: 2).fill(C.surface2).frame(width: 22, height: 22)
-                    RoundedRectangle(cornerRadius: 2).fill(C.surface2).frame(width: 52, height: 30)
+                    shapeXs.fill(C.surface2).frame(width: 22, height: 22)
+                    shapeXs.fill(C.surface2).frame(width: 52, height: 30)
                     VStack(alignment: .leading, spacing: 6) {
-                        RoundedRectangle(cornerRadius: 2).fill(C.surface2).frame(width: 170, height: 14)
-                        RoundedRectangle(cornerRadius: 2).fill(C.surface2).frame(width: 90, height: 11)
+                        shapeXs.fill(C.surface2).frame(width: 170, height: 14)
+                        shapeXs.fill(C.surface2).frame(width: 90, height: 11)
                     }
                     Spacer()
-                    RoundedRectangle(cornerRadius: 2).fill(C.surface2).frame(width: 34, height: 26)
+                    shapeXs.fill(C.surface2).frame(width: 34, height: 26)
                 }
                 .padding(12)
-                .background(i % 2 == 0 ? C.surface2.opacity(0.3) : C.bg)
+                .background(i % 2 == 0 ? C.surface2.opacity(0.3) : .clear, in: shapeMd)
             }
         }
         .opacity(dim ? 0.5 : 1)
@@ -428,7 +447,7 @@ struct BrandLogo: View {
                 .foregroundStyle(grayed ? C.text2.opacity(0.55) : .white)
                 .frame(maxWidth: fill ? .infinity : nil)
                 .frame(width: fill ? nil : 80 * scale, height: 34 * scale)
-                .background(grayed ? C.surface2 : Color(hex: color), in: square2)
+                .background(grayed ? C.surface2 : Color(hex: color), in: shapeSm)
                 .animation(.easeOut(duration: 0.2), value: grayed)
                 .accessibilityLabel(operatorLabel(op))
         }
@@ -449,7 +468,7 @@ struct OperatorMark: View {
                 .foregroundStyle(Color(hex: o.textColor))
                 .padding(.horizontal, small ? 6 : 8)
                 .padding(.vertical, small ? 1 : 3)
-                .background(Color(hex: o.color), in: RoundedRectangle(cornerRadius: 3))
+                .background(Color(hex: o.color), in: shapeXs)
         }
     }
 }
@@ -497,6 +516,10 @@ func alertIcon(_ a: TrafficAlert) -> (name: String, tint: Color) {
     }
 }
 
+/// Encart d'une perturbation : teinté de rouge, sauf simple information (stop-alerts.tsx)
+func alertFill(_ list: [TrafficAlert]) -> Color { list.allSatisfy { $0.severity == "info" } ? C.surface : C.cancel.opacity(0.1) }
+func alertEdge(_ list: [TrafficAlert]) -> Color { list.allSatisfy { $0.severity == "info" } ? C.line : C.cancel.opacity(0.6) }
+
 /// Travaux : reconnus au texte, comme sur le site
 func isWorks(_ a: TrafficAlert) -> Bool {
     "\(a.title) \(a.description)".range(of: "travaux|werken|arbeiten|works", options: [.regularExpression, .caseInsensitive]) != nil
@@ -521,7 +544,7 @@ struct AlertsGroup: View {
                     if sorted.count > 1 {
                         Text(verbatim: "+\(sorted.count - 1)").font(lf(13, 700)).foregroundStyle(C.text2)
                             .padding(.horizontal, 6).padding(.vertical, 2)
-                            .background(C.surface2, in: square2)
+                            .background(C.surface2, in: shapeXs)
                     }
                     LucideIcon(name: "chevronDown", size: 18, tint: C.text2)
                 }
@@ -530,7 +553,7 @@ struct AlertsGroup: View {
             }
             .buttonStyle(.plain)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .card()
+            .card(alertFill(sorted), border: alertEdge(sorted))
             .padding(.horizontal, 12)
             .accessibilityHint(sorted.count > 1 ? t("alerts.showMore", ["count": sorted.count - 1]) : "")
         } else if let first = sorted.first {
@@ -566,7 +589,7 @@ struct AlertsGroup: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .card()
+            .card(alertFill(sorted), border: alertEdge(sorted))
             .padding(.horizontal, 12)
         }
     }

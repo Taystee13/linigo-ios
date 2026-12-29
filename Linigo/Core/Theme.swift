@@ -5,9 +5,9 @@ import CoreText
 /// Charte graphique linigo v1.0 (globals.css du site, Theme.kt d'Android) : sombre par défaut, clair au choix.
 /// Chaque couleur suit le thème de la fenêtre (réglage de l'app ou de l'appareil).
 enum C {
-    static let yellow = dyn(0xFFE45C, 0xFFE45C)
+    static let yellow = dyn(0xFCDC35, 0xFCDC35)
     /// Jaune pour du texte : le jaune de la charte est illisible sur fond clair (1,1:1), or foncé en clair (5,5:1)
-    static let yellowText = dyn(0xFFE45C, 0x7A5C00)
+    static let yellowText = dyn(0xFCDC35, 0x7A5C00)
     static let violet = dyn(0xB6A6FF, 0x654CC4)
     static let bg = dyn(0x0E1013, 0xF5F7F9)
     static let surface = dyn(0x191D23, 0xFFFFFF)
@@ -134,8 +134,14 @@ enum T {
     static var countdown: Font { lf(24, 700) }
 }
 
-/// Coins droits : 2 pt au plus, comme sur le site.
-let square2 = RoundedRectangle(cornerRadius: 2, style: .continuous)
+/// Arrondis de la charte (kit presse, --radius-* du site). Xs : pastilles et petites étiquettes ; Sm : boutons,
+/// champs, numéros de ligne ; Md : éléments de liste et tuiles ; Lg : cartes et panneaux ; Xl : fenêtres et
+/// panneau de la carte.
+let shapeXs = RoundedRectangle(cornerRadius: 6, style: .continuous)
+let shapeSm = RoundedRectangle(cornerRadius: 10, style: .continuous)
+let shapeMd = RoundedRectangle(cornerRadius: 12, style: .continuous)
+let shapeLg = RoundedRectangle(cornerRadius: 14, style: .continuous)
+let shapeXl = RoundedRectangle(cornerRadius: 18, style: .continuous)
 
 extension View {
     /// Liquid Glass (iOS 26) pour la couche de navigation : boutons et panneaux posés sur la carte, boutons
@@ -143,7 +149,7 @@ extension View {
     /// Avant iOS 26 : l'encart plein de la charte (fond et filet 1 pt), même forme.
     /// tint : teinte du verre (bouton actif) ; fill : fond de secours (sinon la teinte, sinon C.surface)
     @ViewBuilder
-    func glassSurface(radius: CGFloat = 2, tint: Color? = nil, fill: Color? = nil, interactive: Bool = false) -> some View {
+    func glassSurface(radius: CGFloat = 10, tint: Color? = nil, fill: Color? = nil, interactive: Bool = false) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         if #available(iOS 26.0, *) {
             glassEffect(makeGlass(tint, interactive), in: shape)
@@ -154,8 +160,8 @@ extension View {
     }
 
     /// Fond et filet 1 pt de la charte (encarts)
-    func card(_ bg: Color = C.surface, border: Color = C.line) -> some View {
-        background(bg, in: square2).overlay(square2.stroke(border, lineWidth: 1))
+    func card(_ bg: Color = C.surface, border: Color = C.line, shape: RoundedRectangle = shapeLg) -> some View {
+        background(bg, in: shape).overlay(shape.stroke(border, lineWidth: 1)).clipShape(shape)
     }
 }
 

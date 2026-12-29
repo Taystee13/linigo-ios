@@ -3,9 +3,11 @@
 App iOS native (SwiftUI, iOS 17+), cliente de l'API linigo comme le site et l'app Android : aucune logique de
 données ici, tout vient de `api.linigo.be`.
 
-Écrans : « À proximité » (arrêt le plus proche et ses départs, recherche d'arrêt, filtre par réseau),
-page d'une course (statut, bandeau des départs de la ligne, même véhicule, arrêts), Itinéraires (trajet de A
-à B, réseaux, heure, recherche par ligne ou numéro de train) et page d'une ligne.
+Onglets : « À proximité » (arrêt le plus proche et ses départs, filtre par réseau), « Recherche » (gares, arrêts,
+lignes, numéros de train et itinéraires au même endroit, les résultats proches d'abord), « Compagnon » (résumé du
+trajet, puis guidage pas à pas : marche, attente, trajet à bord) et « Carte ». S'y ajoutent la page d'une course
+(statut, départs de la ligne, même véhicule, arrêts), celle d'une ligne, l'info trafic, les réglages et l'assistant de
+premier lancement.
 
 ## Build
 

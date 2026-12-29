@@ -23,6 +23,23 @@ enum Lucide {
     }
 }
 
+extension Lucide {
+    /// Pictogramme d'une manœuvre du guidage à pied (/v1/walk)
+    static func maneuver(_ m: String) -> String {
+        switch m {
+        case "left": return "cornerUpLeft"
+        case "right": return "cornerUpRight"
+        case "slight_left": return "arrowUpLeft"
+        case "slight_right": return "arrowUpRight"
+        case "sharp_left": return "arrowDownLeft"
+        case "sharp_right": return "arrowDownRight"
+        case "u_turn": return "undo2"
+        case "arrive": return "flag"
+        default: return "arrowUp"
+        }
+    }
+}
+
 /// Chemin à partir de commandes absolues « M x y », « L x y », « C x1 y1 x2 y2 x y », « Z »
 func svgPath(_ commands: [String]) -> Path {
     var path = Path()

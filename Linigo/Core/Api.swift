@@ -141,6 +141,23 @@ final class Api {
         try await get("/trains/\(enc(ref))/siblings", [("date", date), ("stop", stop)])
     }
 
+    /// Recherche unifiée : arrêts, lignes et adresses
+    func search(_ q: String) async throws -> SearchResponse {
+        try await get("/search", [("q", q), ("lang", appLang)])
+    }
+
+    /// Itinéraire à pied (guidage du mode compagnon) ; la position n'est pas gardée par l'API
+    func walk(from a: LatLon, to b: LatLon) async throws -> WalkRoute {
+        let f = { (p: LatLon) in String(format: "%.6f,%.6f", locale: Locale(identifier: "en_US_POSIX"), p.lat, p.lon) }
+        return try await get("/walk", [("from", f(a)), ("to", f(b))])
+    }
+
+    /// Perturbations en cours sur tous les réseaux
+    func alerts() async throws -> [TrafficAlert] {
+        let r: AlertsResponse = try await get("/alerts", [("lang", appLang)])
+        return r.alerts
+    }
+
     func geocode(_ q: String) async throws -> [Address] {
         let r: GeocodeResponse = try await get("/geocode", [("q", q), ("lang", appLang)])
         return r.addresses

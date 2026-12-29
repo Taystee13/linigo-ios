@@ -53,8 +53,8 @@ struct CompanionPanel: View {
                         Text(t("app.companion.boarded")).font(lf(14, 700)).foregroundStyle(C.violet)
                     }
                     .frame(maxWidth: .infinity, minHeight: 40)
-                    .background(C.violet.opacity(0.12), in: square2)
-                    .contentShape(square2)
+                    .background(C.violet.opacity(0.12), in: shapeSm)
+                    .contentShape(shapeSm)
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, 12).padding(.bottom, 10)
@@ -75,9 +75,9 @@ struct CompanionPanel: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(urgent ? C.yellow : C.surface, in: square2)
-        .overlay(square2.stroke(urgent ? C.yellow : C.violet, lineWidth: 1))
-        .clipShape(square2)
+        .background(urgent ? C.yellow : C.surface, in: shapeLg)
+        .overlay(shapeLg.strokeBorder(urgent ? C.yellow : C.violet, lineWidth: 1))
+        .clipShape(shapeLg)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: urgent)
         .accessibilityElement(children: .contain)
     }
@@ -110,7 +110,7 @@ struct CompanionPanel: View {
             }
         }
         .frame(width: 52, height: 52)
-        .background(bg, in: square2)
+        .background(bg, in: shapeSm)
         .accessibilityHidden(true)
     }
 

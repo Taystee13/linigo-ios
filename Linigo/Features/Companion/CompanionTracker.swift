@@ -76,6 +76,7 @@ final class CompanionTracker {
 
     private static let maxAccuracy = 75.0
     private static let onRouteMeters = 60.0
+    private static let atStopMeters = 30.0
     private static let boardSpeed = 4.0
     private static let passedMargin = 15.0
     private static let arriveMeters = 40.0
@@ -228,6 +229,28 @@ final class CompanionTracker {
             phase = .riding
         }
         return base(phase, next, remaining, arrival, seconds)
+    }
+
+    /// Où dessiner le véhicule sur la liste des arrêts, du plus sûr au moins sûr : mon GPS si je suis à bord et sur le
+    /// tracé, la position publiée par l'opérateur, puis l'horaire.
+    func vehicleOnLine(_ now: Date = Date()) -> VehicleProgress? {
+        let api = detail.progress == "arrived" || detail.progress == "cancelled" ? nil : detail.vehicleProgress
+        guard boarded, let along = lastAlong, geometry.isUsable, now.timeIntervalSince(lastGoodFix) < Self.gpsStale else { return api }
+        let served: [(i: Int, at: Double)] = stops.indices.compactMap { i in
+            guard !stops[i].isGone, i < geometry.stopAlong.count, let a = geometry.stopAlong[i] else { return nil }
+            return (i, a)
+        }
+        let make = { (after: Int, next: Int?, atStop: Bool, fraction: Double) in
+            VehicleProgress(afterStop: after, nextStop: next, atStop: atStop, fraction: fraction, notStarted: false, source: "gps")
+        }
+        // À quai : à moins de 30 m d'un arrêt desservi
+        if let here = served.first(where: { abs($0.at - along) <= Self.atStopMeters }) {
+            return make(here.i, served.first { $0.i > here.i }?.i, true, 0)
+        }
+        guard let after = served.last(where: { $0.at <= along }) else { return api }
+        guard let next = served.first(where: { $0.i > after.i }) else { return make(after.i, nil, true, 0) }
+        let fraction = next.at > after.at ? min(1, max(0, (along - after.at) / (next.at - after.at))) : 0
+        return make(after.i, next.i, false, fraction)
     }
 
     private func base(_ phase: Phase, _ next: Int?, _ remaining: Int, _ arrival: Date?, _ seconds: Int? = nil) -> CompanionProgress {

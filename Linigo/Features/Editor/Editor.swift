@@ -249,7 +249,7 @@ struct EditorCard: View {
                             .font(T.tiny).foregroundStyle(value == nil ? C.late : C.text)
                     }
                     .padding(.horizontal, 8).padding(.vertical, 5)
-                    .background(C.surface2, in: square2)
+                    .background(C.surface2, in: shapeSm)
                 }
             }
         }
@@ -591,9 +591,9 @@ private struct EditorModelSheet: View {
         return Button { kind = value } label: {
             Text(label).font(lf(15, on ? 700 : 600)).foregroundStyle(C.text)
                 .frame(maxWidth: .infinity, minHeight: 48)
-                .background(on ? C.violet.opacity(0.14) : C.surface, in: square2)
-                .overlay(square2.stroke(on ? C.violet : C.line, lineWidth: on ? 2 : 1))
-                .contentShape(square2)
+                .background(on ? C.violet.opacity(0.14) : C.surface, in: shapeSm)
+                .overlay(shapeSm.stroke(on ? C.violet : C.line, lineWidth: on ? 2 : 1))
+                .contentShape(shapeSm)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
@@ -611,7 +611,7 @@ private struct EditorModelSheet: View {
                     Button { equipment[key] = option.0 } label: {
                         Text(t(option.1)).font(lf(13, on ? 700 : 500)).foregroundStyle(on ? C.onYellow : C.text)
                             .padding(.horizontal, 10).frame(minHeight: 36)
-                            .background(on ? C.yellow : C.surface2, in: square2)
+                            .background(on ? C.yellow : C.surface2, in: shapeSm)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("\(label) : \(t(option.1))")
@@ -780,7 +780,7 @@ struct EditorSettings: View {
                         .textContentType(.password).textInputAutocapitalization(.never).autocorrectionDisabled()
                         .font(lf(16)).foregroundStyle(C.text).tint(C.violet)
                         .padding(.horizontal, 12).frame(minHeight: 48)
-                        .background(C.surface2, in: square2)
+                        .background(C.surface2, in: shapeSm)
                         .submitLabel(.go)
                         .onSubmit(unlock)
                     if let failure {

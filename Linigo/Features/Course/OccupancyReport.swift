@@ -179,9 +179,9 @@ struct OccupancyReportPanel: View {
                         }
                         .padding(8)
                         .frame(maxWidth: .infinity, minHeight: 56)
-                        .background(selected ? C.violet.opacity(0.14) : C.surface, in: square2)
-                        .overlay(square2.stroke(selected ? C.violet : C.line, lineWidth: selected ? 2 : 1))
-                        .contentShape(square2)
+                        .background(selected ? C.violet.opacity(0.14) : C.surface, in: shapeSm)
+                        .overlay(shapeSm.stroke(selected ? C.violet : C.line, lineWidth: selected ? 2 : 1))
+                        .contentShape(shapeSm)
                         .opacity(mine != nil && !selected ? 0.45 : 1)
                     }
                     .buttonStyle(.plain)
@@ -266,11 +266,11 @@ private struct OccupancyPopup: View {
         }
         .padding(20)
         .frame(maxWidth: 300)
-        .background(C.surface, in: square2)
-        .overlay(square2.stroke(C.line, lineWidth: 1))
+        .background(C.surface, in: shapeLg)
+        .overlay(shapeLg.stroke(C.line, lineWidth: 1))
         .shadow(color: .black.opacity(0.28), radius: 24, y: 10)
         .padding(24)
-        .contentShape(square2)
+        .contentShape(shapeLg)
         .onTapGesture { if popup.phase == .sent { reporter.dismiss() } }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
@@ -284,6 +284,6 @@ private struct OccupancyPopup: View {
             Text(t("app.occupancy.yours", ["level": t("occupancy.\(label)")])).font(T.tiny).foregroundStyle(C.text2)
         }
         .padding(.horizontal, 10).padding(.vertical, 6)
-        .background(C.surface2, in: square2)
+        .background(C.surface2, in: shapeSm)
     }
 }

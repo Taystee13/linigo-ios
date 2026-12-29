@@ -91,8 +91,12 @@ struct TrafficAlert: Codable, Hashable, Identifiable {
     let title: String
     let description: String
     let url: String?
-    enum CodingKeys: String, CodingKey { case id, operator_ = "operator", severity, title, description, url }
+    var activeFrom: String? = nil
+    var activeUntil: String? = nil
+    enum CodingKeys: String, CodingKey { case id, operator_ = "operator", severity, title, description, url, activeFrom, activeUntil }
 }
+
+struct AlertsResponse: Codable { let alerts: [TrafficAlert] }
 
 struct DataSource: Codable, Hashable {
     let operator_: String
@@ -397,6 +401,35 @@ struct Address: Codable, Hashable {
 
 struct GeocodeResponse: Codable { let addresses: [Address] }
 
+/// Recherche unifiée (/v1/search)
+struct SearchResponse: Codable {
+    let stops: [Stop]
+    let lines: [LineSummary]
+    let addresses: [Address]
+}
+
+/// Étape d'un trajet à pied (/v1/walk) : manœuvre au point « index » du tracé, puis « distanceMeters » sur ce chemin
+struct WalkStep: Codable, Hashable {
+    /// depart, continue, slight_left, left, sharp_left, slight_right, right, sharp_right, u_turn, arrive
+    let maneuver: String
+    let name: String?
+    /// street, footway, path, steps, pedestrian, cycleway, crossing, service, major, track
+    var way: String? = nil
+    let distanceMeters: Int?
+    let index: Int?
+    let lat: Double
+    let lon: Double
+}
+
+/// Itinéraire à pied entre deux points (graphe piéton OpenStreetMap de l'API)
+struct WalkRoute: Codable, Hashable {
+    let distanceMeters: Int
+    let durationSeconds: Int
+    /// [lon, lat]
+    let coordinates: [[Double]]
+    let steps: [WalkStep]
+}
+
 /// Sens d'une ligne. Les champs du service du jour ne viennent que de /v1/lines/{slug}.
 struct LineDirection: Codable, Hashable {
     let headsign: String
@@ -596,11 +629,11 @@ enum JourneyLeg: Decodable, Hashable {
 
 struct Journey: Decodable, Hashable, Identifiable {
     let id: String
-    let departureTime: String
+    var departureTime: String
     let arrivalTime: String
-    let durationMinutes: Int
+    var durationMinutes: Int
     let transfers: Int
-    let legs: [JourneyLeg]
+    var legs: [JourneyLeg]
 
     var rides: [JourneyRideLeg] { legs.compactMap { $0.ride } }
 }

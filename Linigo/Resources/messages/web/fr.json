@@ -33,7 +33,8 @@
     "timetables": "Horaires",
     "traffic": "Info trafic",
     "map": "Carte",
-    "lines": "Lignes"
+    "lines": "Lignes",
+    "search": "Recherche"
   },
   "footer": {
     "api": "API publique",
@@ -1052,6 +1053,57 @@
     "noTimes": "Aucun passage ce jour-là.",
     "liveAtStop": "Prochains passages en temps réel",
     "nextPassage": "Prochain passage :",
-    "nextPassageAt": "Prochain passage à {time}"
+    "nextPassageAt": "Prochain passage à {time}",
+    "cancelledPassage": "Course supprimée :",
+    "cancelledHere": "{count, plural, one {# passage supprimé} other {# passages supprimés}} à cet arrêt",
+    "cancelledTrips": "{count, plural, one {# course supprimée} other {# courses supprimées}}"
+  },
+  "unifiedSearch": {
+    "title": "Rechercher",
+    "intro": "Une gare, un arrêt, une ligne ou une adresse : tout se cherche ici, sur tous les réseaux belges.",
+    "label": "Rechercher un arrêt, une ligne ou une adresse",
+    "placeholder": "Gare, arrêt, ligne (48, T1…) ou adresse",
+    "clear": "Effacer",
+    "nearby": "Autour de moi",
+    "journey": "Planifier un itinéraire",
+    "recent": "Recherches récentes",
+    "group": {
+      "stops": "Arrêts et gares",
+      "lines": "Lignes",
+      "addresses": "Adresses et lieux"
+    },
+    "line": "Ligne {name}",
+    "goThere": "itinéraire jusqu’ici",
+    "count": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}",
+    "none": "Aucun résultat. Essayez un autre nom ou un numéro de ligne.",
+    "error": "La recherche n’a pas abouti. Réessayez dans un instant.",
+    "loading": "Recherche…",
+    "shortcuts": "Raccourcis",
+    "tile": {
+      "journey": {
+        "title": "Itinéraire",
+        "text": "D’un endroit à un autre, tous transports"
+      },
+      "stops": {
+        "title": "Arrêts autour de moi",
+        "text": "Prochains départs près de vous"
+      },
+      "lines": {
+        "title": "Lignes",
+        "text": "Bus, tram et métro, ligne par ligne"
+      },
+      "timetables": {
+        "title": "Horaires",
+        "text": "Les horaires d’une gare ou d’un arrêt"
+      },
+      "map": {
+        "title": "Carte",
+        "text": "Les véhicules en direct"
+      },
+      "traffic": {
+        "title": "Info trafic",
+        "text": "Travaux, grèves et perturbations"
+      }
+    }
   }
 }

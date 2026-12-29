@@ -177,7 +177,7 @@ private struct EquipmentChips: View {
             ForEach(items, id: \.self) { item in
                 EquipmentIcon(key: item.key)
                     .frame(width: 36, height: 24)
-                    .background(C.surface2, in: square2)
+                    .background(C.surface2, in: shapeSm)
                     .accessibilityLabel(equipmentLabel(item))
             }
         }

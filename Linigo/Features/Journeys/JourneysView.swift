@@ -1,27 +1,22 @@
 import SwiftUI
 
-/// Itinéraires : même construction que l'accueil (logo, panneau à trait jaune), trajet de A à B ou
-/// recherche par ligne ; ensuite l'heure et la recherche, sur toute la largeur.
+/// Itinéraires (ouverts depuis Recherche) : même construction que l'accueil (logo, panneau à trait jaune), trajet de
+/// A à B ; ensuite l'heure et la recherche, sur toute la largeur.
 struct JourneysView: View {
     @State private var model = JourneysModel()
-    @State private var lines = LineSearchModel()
-    @State private var lineMode = false
     @State private var pickingTime = false
     @State private var draftTime = Date()
     @State private var demoDone = false
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                LogoHeader()
+                LogoHeader(back: { dismiss() })
                 panel
-                if lineMode {
-                    LineResults(model: lines)
-                } else {
-                    suggestionsList
-                    whenBlock
-                    results
-                }
+                suggestionsList
+                whenBlock
+                results
                 Spacer().frame(height: 24)
             }
         }
@@ -29,21 +24,30 @@ struct JourneysView: View {
         .scrollDismissesKeyboard(.interactively)
         .background(C.bg.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
-        .onChange(of: lineMode) { _, on in if on { lines.load() } }
         .sheet(isPresented: $pickingTime) { timeSheet }
+        .onAppear(perform: takePending)
         .task { runDemo() }
     }
 
-    /// Captures du CI : -demoFrom / -demoTo (« lat,lon ») ou -demoLine
+    /// Trajet enregistré ou adresse touchés dans Recherche
+    private func takePending() {
+        let router = Router.shared
+        if let trip = router.pendingTrip {
+            model.use(trip)
+        } else if let place = router.pendingDestination {
+            model.goTo(place)
+            if LocationProvider.shared.hasPermission { model.myPosition(0) }
+        }
+        router.pendingTrip = nil
+        router.pendingDestination = nil
+    }
+
+    /// Captures du CI : -demoFrom / -demoTo (« lat,lon »)
     private func runDemo() {
         guard !demoDone else { return }
         demoDone = true
         let d = UserDefaults.standard
-        if let l = d.string(forKey: "demoLine") {
-            lineMode = true
-            lines.load()
-            lines.setQuery(l)
-        } else if let f = d.string(forKey: "demoFrom"), let to = d.string(forKey: "demoTo") {
+        if let f = d.string(forKey: "demoFrom"), let to = d.string(forKey: "demoTo") {
             model.set(from: Place(id: f, name: f), to: Place(id: to, name: to))
         }
     }
@@ -62,35 +66,23 @@ struct JourneysView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityAddTraits(.isHeader)
                     // Trajet enregistré : l'étoile à la même place que celle de l'arrêt sur l'accueil
-                    if !lineMode && model.from != nil && model.to != nil {
+                    if model.from != nil && model.to != nil {
                         IconButton(symbol: saved ? "starFilled" : "star", label: t(saved ? "journeys.unsaveTrip" : "journeys.saveTrip"), tint: saved ? C.yellow : C.text2) {
                             model.toggleSaved()
                         }
                     }
                 }
-                Segmented(options: [t("app.journeys.modeTrip"), t("app.journeys.modeLine")], selected: lineMode ? 1 : 0) { i in
-                    hideKeyboard()
-                    lineMode = i == 1
-                }
-                .padding(.top, 8).padding(.trailing, 10)
-                Spacer().frame(height: 10)
-                if lineMode {
-                    LinigoField(text: Binding(get: { lines.query }, set: { lines.setQuery($0) }), placeholder: t("app.journeys.linePlaceholder"))
-                        .padding(.trailing, 10)
-                    NetworkTabs(nets: FILTER_OPERATORS, selected: lines.networks) { lines.networks = $0 }
-                        .padding(.trailing, 10)
-                } else {
-                    HStack(spacing: 0) {
-                        VStack(spacing: 8) {
-                            placeField(0)
-                            placeField(1)
-                        }
-                        IconButton(symbol: "arrowUpDown", label: t("journeys.swap"), tint: C.text2) { model.swap() }
+                HStack(spacing: 0) {
+                    VStack(spacing: 8) {
+                        placeField(0)
+                        placeField(1)
                     }
-                    // Réseaux à prendre, comme le filtre de l'accueil
-                    NetworkTabs(nets: FILTER_OPERATORS, selected: model.networks) { model.setNetworks($0) }
-                        .padding(.trailing, 10)
+                    IconButton(symbol: "arrowUpDown", label: t("journeys.swap"), tint: C.text2) { model.swap() }
                 }
+                .padding(.top, 10)
+                // Réseaux à prendre, comme le filtre de l'accueil
+                NetworkTabs(nets: FILTER_OPERATORS, selected: model.networks) { model.setNetworks($0) }
+                    .padding(.trailing, 10)
             }
             .padding(.leading, 14).padding(.trailing, 4).padding(.top, 10).padding(.bottom, 14)
         }
@@ -235,6 +227,11 @@ struct JourneysView: View {
             ForEach(data.journeys) { j in
                 JourneyCard(j: j, open: model.expanded == j.id) {
                     withAnimation(.easeOut(duration: 0.2)) { model.expand(j.id) }
+                } guide: {
+                    // Résumé du trajet dans l'onglet Compagnon, qui lance le guidage
+                    guard let plan = CompanionPlan.forJourney(j, destination: model.toText.isEmpty ? data.to.name : model.toText) else { return }
+                    CompanionSession.shared.showPreview(plan)
+                    Router.shared.showCompanion()
                 }
             }
             if !model.arriveBy && data.nextDepartureAfter != nil {
@@ -258,7 +255,7 @@ private struct TimeChip: View {
                 Text(label).font(lf(15, on ? 700 : 500)).monospacedDigit().foregroundStyle(C.text)
             }
             .frame(maxWidth: .infinity, minHeight: 44)
-            .card(on ? C.violet.opacity(0.16) : C.surface, border: on ? C.violet : C.line)
+            .card(on ? C.violet.opacity(0.16) : C.surface, border: on ? C.violet : C.line, shape: shapeSm)
         }
         .buttonStyle(.plain)
     }
@@ -269,6 +266,7 @@ private struct JourneyCard: View {
     let j: Journey
     let open: Bool
     let toggle: () -> Void
+    let guide: () -> Void
 
     var body: some View {
         let rides = j.rides
@@ -286,6 +284,16 @@ private struct JourneyCard: View {
                             .strikethrough(cancelled)
                         Spacer()
                         Text(formatDuration(j.durationMinutes)).font(lf(17, 600)).monospacedDigit().foregroundStyle(C.text)
+                    }
+                    // Marche avant le premier véhicule : l'heure exacte à laquelle partir, et dans combien de temps
+                    if case .walk(let w)? = j.legs.first, (w.distanceMeters ?? 0) > 0 {
+                        let min = minutesUntil(w.departureTime)
+                        HStack(spacing: 6) {
+                            LucideIcon(name: "footprints", size: 15, tint: C.violet)
+                            Text([t("app.walk.leaveAt", ["time": formatTime(w.departureTime)]), min > 0 ? WalkText.delay(min) : nil]
+                                .compactMap { $0 }.joined(separator: " · "))
+                                .font(lf(14, 600)).foregroundStyle(C.violet)
+                        }
                     }
                     HStack(spacing: 0) {
                         ScrollView(.horizontal) {
@@ -311,6 +319,8 @@ private struct JourneyCard: View {
             if open {
                 Rectangle().fill(C.line).frame(height: 1)
                 VStack(alignment: .leading, spacing: 12) {
+                    // Mode compagnon : guidage à pied, montée, descente et correspondances
+                    if !cancelled { PrimaryButton(title: t("app.walk.startGuide"), icon: "navigation", action: guide) }
                     ForEach(Array(j.legs.enumerated()), id: \.offset) { _, leg in
                         switch leg {
                         case .ride(let r):
@@ -349,7 +359,7 @@ private struct StaySeated: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 10).padding(.vertical, 8)
-        .background(C.violet.opacity(0.12), in: square2)
+        .background(C.violet.opacity(0.12), in: shapeSm)
     }
 }
 
@@ -379,7 +389,7 @@ private struct ConnectionInfo: View {
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card(C.surface2)
+        .card(C.surface2, shape: shapeSm)
     }
 }
 
@@ -462,68 +472,6 @@ private struct CallLine: View {
             }
             Spacer(minLength: 0)
         }
-    }
-}
-
-/// Résultats de la recherche par ligne : le train trouvé par son numéro, puis les lignes de bus, tram, métro.
-private struct LineResults: View {
-    let model: LineSearchModel
-
-    var body: some View {
-        let train = model.train.flatMap { model.networks.isEmpty || model.networks.contains("sncb") ? $0 : nil }
-        let found = model.matches()
-        VStack(alignment: .leading, spacing: 0) {
-            Spacer().frame(height: 10)
-            if let tr = train?.train {
-                ResultRow(mode: tr.mode, line: tr.line, title: [tr.tripName, tr.headsign].compactMap { $0 }.joined(separator: " → "), subtitle: operatorName(tr.operator_)) {
-                    Router.shared.push(.course(ref: tr.ref, date: tr.serviceDate, stop: nil))
-                }
-            }
-            // Par position : deux lignes au même identifiant ne doivent pas se confondre
-            ForEach(Array(found.enumerated()), id: \.offset) { _, l in
-                ResultRow(
-                    mode: l.mode ?? Mode.bus, line: l.info,
-                    title: l.title,
-                    subtitle: l.network
-                ) {
-                    Router.shared.push(.line(slug: l.slug))
-                }
-            }
-            if model.query.trimmingCharacters(in: .whitespaces).isEmpty {
-                StateMessage(text: t("app.journeys.lineHint"))
-            } else if model.lines == nil && !model.linesError {
-                StateMessage(text: t("departures.updating"))
-            } else if train == nil && found.isEmpty {
-                StateMessage(text: t("search.noResult"))
-            }
-        }
-    }
-}
-
-private struct ResultRow: View {
-    let mode: String
-    let line: LineInfo
-    let title: String
-    let subtitle: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 10) {
-                ModeIcon(mode: mode)
-                LineBadge(line: line, small: true)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(T.body).foregroundStyle(C.text).lineLimit(2).multilineTextAlignment(.leading)
-                    if !subtitle.isEmpty { Text(subtitle).font(T.tiny).foregroundStyle(C.text2).lineLimit(1) }
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 24).padding(.vertical, 8)
-            .frame(minHeight: 60)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .overlay(alignment: .bottom) { Rectangle().fill(C.line).frame(height: 1).padding(.horizontal, 12) }
     }
 }
 

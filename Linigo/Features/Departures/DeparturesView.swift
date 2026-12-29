@@ -60,10 +60,10 @@ struct DeparturesView: View {
                     Text("Clé API absente : ajoutez le secret LINIGO_API_KEY au dépôt puis relancez le build.")
                         .font(T.small).foregroundStyle(C.cancel)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(12).background(C.cancel.opacity(0.15))
+                        .padding(12).background(C.cancel.opacity(0.15), in: shapeSm).padding(.horizontal, 12)
                 }
                 if fixedId == nil {
-                    LogoHeader()
+                    LogoHeader(settings: true)
                 }
                 geoProblem
                 stopPanel
@@ -107,7 +107,7 @@ struct DeparturesView: View {
                 Text(label).font(T.small).foregroundStyle(C.late).lineLimit(1)
             }
             .padding(.horizontal, 8).padding(.vertical, 5)
-            .card()
+            .card(shape: shapeSm)
             .padding(.bottom, 8)
         }
     }

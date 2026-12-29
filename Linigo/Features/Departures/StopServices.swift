@@ -173,7 +173,7 @@ struct StopServices: View {
         }
         .frame(maxWidth: .infinity, minHeight: 64)
         .padding(.horizontal, 2)
-        .background(C.surface2, in: square2)
+        .background(C.surface2, in: shapeSm)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(longLabel(kind))
     }

@@ -193,9 +193,16 @@ struct MapScreen: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(C.surface.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(C.line).frame(height: 1).offset(y: -1) }
+        // Coins du haut arrondis (18 pt, comme le site), le trait jaune suit l'arrondi
+        .background(C.surface)
+        .clipShape(panelShape)
+        .background(panelShape.fill(C.surface).ignoresSafeArea(edges: .bottom))
+        .overlay(panelShape.stroke(C.line, lineWidth: 1).ignoresSafeArea(edges: .bottom))
         .shadow(color: .black.opacity(0.3), radius: 16, y: -2)
+    }
+
+    private var panelShape: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(topLeadingRadius: 18, topTrailingRadius: 18, style: .continuous)
     }
 
     private func resize(_ s: Int) {
@@ -386,8 +393,8 @@ private struct StopPin: View {
         let fg = Color(hex: op?.textColor ?? 0x111111)
         LucideIcon(name: Lucide.mode(p.mode), size: selected ? 18 : 14, tint: fg, stroke: 2.4)
             .frame(width: selected ? 30 : 22, height: selected ? 30 : 22)
-            .background(bg, in: RoundedRectangle(cornerRadius: 3))
-            .overlay(RoundedRectangle(cornerRadius: 3).stroke(selected ? C.text : Color.black.opacity(0.35), lineWidth: selected ? 2 : 1))
+            .background(bg, in: shapeXs)
+            .overlay(shapeXs.stroke(selected ? C.text : Color.black.opacity(0.35), lineWidth: selected ? 2 : 1))
             .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())

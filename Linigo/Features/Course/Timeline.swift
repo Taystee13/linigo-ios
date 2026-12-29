@@ -9,6 +9,8 @@ struct StopsFocus: View {
     /// Mode compagnon : arrêt de descente choisi, et prochain arrêt suivi
     var alightIndex: Int? = nil
     var nextIndex: Int? = nil
+    /// Arrêt à montrer en premier, si ce n'est ni le mien ni le prochain (guidage : celui que le véhicule quitte)
+    var focusIndex: Int? = nil
     /// Véhicule sur la ligne (API) : à quai ou entre deux arrêts
     var progress: VehicleProgress? = nil
     /// Choix de la descente en cours : arrêts que l'on peut toucher
@@ -21,7 +23,7 @@ struct StopsFocus: View {
     }
 
     var body: some View {
-        let focus = Self.focus(stops, next: nextIndex)
+        let focus = focusIndex ?? Self.focus(stops, next: nextIndex)
         // La ligne de mon arrêt juste sous le fondu du haut
         let anchor = UnitPoint(x: 0.5, y: 0.04)
         ScrollViewReader { proxy in
@@ -328,7 +330,7 @@ struct SiblingsStrip: View {
             }
             .padding(.horizontal, 12).padding(.vertical, 8)
             .frame(minWidth: 76)
-            .background(isCurrent ? bg : C.surface2, in: square2)
+            .background(isCurrent ? bg : C.surface2, in: shapeSm)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(t("app.course.departureAt", ["time": time, "date": day]) + (cancelled ? ", " + t("departures.cancelled") : ""))

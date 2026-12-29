@@ -33,7 +33,8 @@
     "timetables": "Fahrpläne",
     "traffic": "Verkehrsinfo",
     "map": "Karte",
-    "lines": "Linien"
+    "lines": "Linien",
+    "search": "Suche"
   },
   "footer": {
     "api": "Offene API",
@@ -1052,6 +1053,57 @@
     "noTimes": "An diesem Tag keine Abfahrt.",
     "liveAtStop": "Nächste Abfahrten in Echtzeit",
     "nextPassage": "Nächste Abfahrt:",
-    "nextPassageAt": "Nächste Abfahrt um {time}"
+    "nextPassageAt": "Nächste Abfahrt um {time}",
+    "cancelledPassage": "Gestrichene Fahrt:",
+    "cancelledHere": "{count, plural, one {# gestrichene Abfahrt} other {# gestrichene Abfahrten}} an dieser Haltestelle",
+    "cancelledTrips": "{count, plural, one {# Fahrt gestrichen} other {# Fahrten gestrichen}}"
+  },
+  "unifiedSearch": {
+    "title": "Suchen",
+    "intro": "Ein Bahnhof, eine Haltestelle, eine Linie oder eine Adresse: Hier finden Sie alles, in allen belgischen Netzen.",
+    "label": "Haltestelle, Linie oder Adresse suchen",
+    "placeholder": "Bahnhof, Haltestelle, Linie (48, T1…) oder Adresse",
+    "clear": "Löschen",
+    "nearby": "In der Nähe",
+    "journey": "Verbindung planen",
+    "recent": "Letzte Suchen",
+    "group": {
+      "stops": "Haltestellen und Bahnhöfe",
+      "lines": "Linien",
+      "addresses": "Adressen und Orte"
+    },
+    "line": "Linie {name}",
+    "goThere": "Verbindung hierher",
+    "count": "{count, plural, =0 {Keine Ergebnisse} one {# Ergebnis} other {# Ergebnisse}}",
+    "none": "Keine Ergebnisse. Versuchen Sie einen anderen Namen oder eine Liniennummer.",
+    "error": "Die Suche ist fehlgeschlagen. Bitte gleich erneut versuchen.",
+    "loading": "Suche…",
+    "shortcuts": "Schnellzugriff",
+    "tile": {
+      "journey": {
+        "title": "Verbindung",
+        "text": "Von A nach B, mit allen Verkehrsmitteln"
+      },
+      "stops": {
+        "title": "Haltestellen in der Nähe",
+        "text": "Nächste Abfahrten bei Ihnen"
+      },
+      "lines": {
+        "title": "Linien",
+        "text": "Bus, Tram und Metro, Linie für Linie"
+      },
+      "timetables": {
+        "title": "Fahrpläne",
+        "text": "Fahrplan eines Bahnhofs oder einer Haltestelle"
+      },
+      "map": {
+        "title": "Karte",
+        "text": "Fahrzeuge live"
+      },
+      "traffic": {
+        "title": "Verkehrsinfo",
+        "text": "Bauarbeiten, Streiks und Störungen"
+      }
+    }
   }
 }

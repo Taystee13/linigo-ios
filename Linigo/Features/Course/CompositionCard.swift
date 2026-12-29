@@ -130,7 +130,7 @@ private struct Chip<Content: View>: View {
         HStack(spacing: 8) { content }
             .padding(.horizontal, 11)
             .frame(minHeight: 48)
-            .background(C.surface2, in: square2)
+            .background(C.surface2, in: shapeSm)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(label)
     }
@@ -230,9 +230,9 @@ struct OccupancyChip: View {
         }
         .padding(.horizontal, 11)
         .frame(minHeight: 48)
-        .background(C.surface2, in: square2)
-        .overlay(square2.stroke(expanded ? C.violet : .clear, lineWidth: 1))
-        .contentShape(square2)
+        .background(C.surface2, in: shapeSm)
+        .overlay(shapeSm.stroke(expanded ? C.violet : .clear, lineWidth: 1))
+        .contentShape(shapeSm)
     }
 }
 

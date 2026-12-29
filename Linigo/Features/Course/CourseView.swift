@@ -91,12 +91,21 @@ struct CourseView: View {
 
     private func content(_ d: TrainDetailResponse) -> some View {
         let following = companion.isFollowing(currentRef)
+        let riding = companion.riding(currentRef)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header(d)
                 Group {
-                    if companion.isFollowing(currentRef) {
-                        CompanionPanel(d: companion.detail ?? d)
+                    if following {
+                        VStack(spacing: 8) {
+                            // Étape en cours : encart de suivi ; étape à venir du trajet : le statut habituel
+                            if riding != nil {
+                                CompanionPanel(d: riding?.detail ?? d)
+                            } else {
+                                StatusCard(d: d, now: now, hasStop: stop != nil)
+                            }
+                            companionLink
+                        }
                     } else {
                         StatusCard(d: d, now: now, hasStop: stop != nil)
                     }
@@ -126,17 +135,20 @@ struct CourseView: View {
                 }
                 Spacer().frame(height: 12)
                 if picking && !following { pickBanner }
-                let shown = following ? (companion.detail ?? d) : d
+                let shown = riding?.detail ?? d
                 let board = d.stops.firstIndex { $0.isSelected } ?? -1
                 StopsFocus(
                     stops: shown.stops, mode: d.train.mode,
-                    alightIndex: following ? companion.alightIndex : nil,
-                    nextIndex: following ? companion.progress?.nextStop : nil,
-                    progress: d.progress == "arrived" || d.progress == "cancelled" ? nil : shown.vehicleProgress,
+                    alightIndex: riding?.alightIndex,
+                    nextIndex: riding?.progress?.nextStop,
+                    progress: d.progress == "arrived" || d.progress == "cancelled" ? nil : riding?.vehicle ?? shown.vehicleProgress,
                     pickable: { i, st in picking && !following && i > board && !st.isSkipped && st.noAlighting != true },
                     onPick: { i in
                         picking = false
-                        companion.start(ref: currentRef, date: currentDate ?? d.train.serviceDate, boardStopId: stop, alightIndex: i, detail: d)
+                        // Résumé du trajet dans l'onglet Compagnon, qui lance le guidage
+                        guard let plan = CompanionPlan.forCourse(d, board: max(0, board), alight: i, date: currentDate) else { return }
+                        companion.showPreview(plan)
+                        Router.shared.showCompanion()
                     }
                 )
                 OutlineButton(title: t("app.course.openMap"), icon: "map") { mapOpen = true }
@@ -177,7 +189,7 @@ struct CourseView: View {
                 .foregroundStyle(Color(api: d.train.line.textColor, fallback: C.text))
                 .padding(.horizontal, 10)
                 .frame(minWidth: 64, minHeight: 52, maxHeight: 52)
-                .background(Color(api: d.train.line.color, fallback: C.surface2), in: square2)
+                .background(Color(api: d.train.line.color, fallback: C.surface2), in: shapeSm)
             Destination(headsign: d.train.headsign)
                 .frame(height: 52)
             if d.progress != "arrived" && d.progress != "cancelled" || companion.isFollowing(currentRef) {
@@ -196,7 +208,10 @@ extension CourseView {
         let following = companion.isFollowing(currentRef)
         let active = following || picking
         return Button {
-            if following { return }
+            if following {
+                Router.shared.showCompanion()
+                return
+            }
             withAnimation(.easeOut(duration: 0.2)) { picking.toggle() }
         } label: {
             VStack(spacing: 4) {
@@ -208,7 +223,7 @@ extension CourseView {
             }
             .padding(.horizontal, 8)
             .frame(minWidth: 64, minHeight: 52, maxHeight: 52)
-            .background(active ? C.violet : C.violet.opacity(0.14), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .background(active ? C.violet : C.violet.opacity(0.14), in: shapeSm)
             .overlay(alignment: .topTrailing) {
                 if following {
                     Circle().fill(C.ok).frame(width: 9, height: 9)
@@ -223,6 +238,23 @@ extension CourseView {
         .accessibilityValue(following ? t("app.course.companionOn") : "")
     }
 
+    /// Le guidage complet est dans son onglet
+    fileprivate var companionLink: some View {
+        Button { Router.shared.showCompanion() } label: {
+            HStack(spacing: 8) {
+                LucideIcon(name: "navigation", size: 18, tint: C.violet)
+                Text(t("app.companion.openGuide")).font(lf(14, 700)).foregroundStyle(C.violet)
+                Spacer(minLength: 0)
+                LucideIcon(name: "chevronRight", size: 18, tint: C.violet)
+            }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 44)
+            .background(C.violet.opacity(0.12), in: shapeSm)
+            .contentShape(shapeSm)
+        }
+        .buttonStyle(.plain)
+    }
+
     /// Consigne discrète au-dessus de la liste pendant le choix de la descente
     fileprivate var pickBanner: some View {
         HStack(spacing: 8) {
@@ -232,7 +264,7 @@ extension CourseView {
             IconButton(symbol: "x", label: t("companion.cancel"), tint: C.text2, size: 18) { picking = false }
         }
         .padding(.leading, 12)
-        .background(C.violet.opacity(0.16), in: square2)
+        .background(C.violet.opacity(0.16), in: shapeSm)
         .padding(.horizontal, 12).padding(.bottom, 8)
     }
 }
@@ -349,8 +381,7 @@ private struct SameVehicleCard: View {
             Spacer().frame(height: 4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(C.surface)
-        .overlay(Rectangle().stroke(C.line, lineWidth: 1))
+        .card()
         .padding(.horizontal, 12).padding(.vertical, 4)
     }
 

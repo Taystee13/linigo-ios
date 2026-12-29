@@ -96,6 +96,10 @@ final class FeedbackReporter {
         case let .course(ref, date, stop): return join("course", [("date", date), ("ref", ref), ("stop", stop)])
         case let .stop(id, name): return join("stop", [("id", id), ("name", name)])
         case let .line(slug): return join("line", [("slug", slug)])
+        case .journeys: return "journeys"
+        case let .lines(query): return join("lines", [("q", query)])
+        case .traffic: return "traffic"
+        case .settings: return "settings"
         }
     }
 
@@ -223,7 +227,8 @@ struct FeedbackSheet: View {
                 HStack(alignment: .top, spacing: 12) {
                     Image(uiImage: shot).resizable().scaledToFit()
                         .frame(width: 96)
-                        .overlay(Rectangle().stroke(C.line, lineWidth: 1))
+                        .clipShape(shapeSm)
+                        .overlay(shapeSm.stroke(C.line, lineWidth: 1))
                         .opacity(withShot ? 1 : 0.35)
                         .accessibilityLabel(t("app.feedback.screenshot"))
                     VStack(alignment: .leading, spacing: 2) {
@@ -287,9 +292,9 @@ struct FeedbackSheet: View {
                 Text(label).font(lf(16, on ? 700 : 600)).foregroundStyle(C.text)
             }
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(on ? C.violet.opacity(0.14) : C.surface, in: square2)
-            .overlay(square2.stroke(on ? C.violet : C.line, lineWidth: on ? 2 : 1))
-            .contentShape(square2)
+            .background(on ? C.violet.opacity(0.14) : C.surface, in: shapeSm)
+            .overlay(shapeSm.stroke(on ? C.violet : C.line, lineWidth: on ? 2 : 1))
+            .contentShape(shapeSm)
         }
         .buttonStyle(.plain)
         .disabled(sending)

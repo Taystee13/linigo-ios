@@ -40,6 +40,8 @@ final class JourneysModel {
     var expanded: String?
 
     private var searchTask: Task<Void, Never>?
+    /// Ma position telle qu'envoyée à l'API (« lat,lon »), et sa précision en mètres
+    private var here: (id: String, at: LatLon, accuracy: Double)?
     private var suggestTask: Task<Void, Never>?
 
     func edit(_ field: Int?, _ text: String? = nil) {
@@ -103,6 +105,18 @@ final class JourneysModel {
         search()
     }
 
+    /// Itinéraire jusqu'à ce lieu ; le départ reste à choisir, sauf si l'écran donne ma position
+    func goTo(_ place: Place) {
+        from = nil
+        fromText = ""
+        to = place
+        toText = place.name
+        editing = nil
+        suggestions = []
+        data = nil
+        status = .idle
+    }
+
     /// Lieux donnés directement (captures du CI)
     func set(from f: Place, to t: Place) {
         from = f
@@ -126,14 +140,19 @@ final class JourneysModel {
                 geoDenied = true
                 return
             }
-            let name = t("journeys.myPosition")
-            let place = Place(id: coords(loc.coordinate.latitude, loc.coordinate.longitude), name: name)
+            let me = LatLon(lat: loc.coordinate.latitude, lon: loc.coordinate.longitude)
+            // Déjà dans une gare : on part d'elle, sans marche ; ailleurs, de la position
+            let near = try? await Api.shared.nearestStop(lat: me.lat, lon: me.lon)
+            let station = near.flatMap { AtStop.inStation(me, loc.horizontalAccuracy, $0) ? $0 : nil }
+            let id = coords(me.lat, me.lon)
+            here = (id, me, loc.horizontalAccuracy)
+            let place = station.map { Place(id: $0.id, name: $0.name) } ?? Place(id: id, name: t("journeys.myPosition"))
             if field == 0 {
                 from = place
-                fromText = name
+                fromText = place.name
             } else {
                 to = place
-                toText = name
+                toText = place.name
             }
             locating = false
             editing = nil
@@ -196,6 +215,9 @@ final class JourneysModel {
             do {
                 var r = try await Api.shared.journeys(from: from.id, to: to.id, departAfter: departAfter, arriveBefore: arriveBefore, operators: ops)
                 if Task.isCancelled { return }
+                if let here, here.id == from.id {
+                    r.journeys = r.journeys.map { AtStop.withoutWalk($0, here.at, here.accuracy) }
+                }
                 if let append, let old = data {
                     let all = append == "earlier" ? r.journeys + old.journeys : old.journeys + r.journeys
                     var seen = Set<String>()
@@ -213,73 +235,5 @@ final class JourneysModel {
                 }
             }
         }
-    }
-}
-
-/// Recherche par ligne : numéro de bus, tram ou métro (catalogue des lignes), ou numéro de train.
-@Observable
-@MainActor
-final class LineSearchModel {
-    var query = ""
-    var networks: Set<String> = []
-    var lines: [LineSummary]?
-    var linesError = false
-    var train: TrainDetailResponse?
-
-    private var trainTask: Task<Void, Never>?
-    private var loading = false
-
-    func load() {
-        guard lines == nil, !loading else { return }
-        loading = true
-        Task {
-            do {
-                lines = try await Api.shared.lines()
-                linesError = false
-            } catch {
-                linesError = lines == nil
-            }
-            loading = false
-        }
-    }
-
-    func setQuery(_ q: String) {
-        query = q
-        trainTask?.cancel()
-        let ref = q.filter { !$0.isWhitespace }
-        // Numéro de train : lettres facultatives (IC, S, L, P…) puis au moins trois chiffres
-        guard ref.range(of: "^[A-Za-z]{0,4}[0-9]{3,6}$", options: .regularExpression) != nil else {
-            train = nil
-            return
-        }
-        trainTask = Task {
-            try? await Task.sleep(nanoseconds: 350_000_000)
-            if Task.isCancelled { return }
-            let found = try? await Api.shared.train(ref, date: nil, stop: nil)
-            if Task.isCancelled { return }
-            train = (found?.train.operator_ != "tec" && found?.train.mode == Mode.train) ? found : nil
-        }
-    }
-
-    /// Lignes qui répondent : numéro exact d'abord, puis numéro qui commence pareil, puis nom ou direction.
-    func matches() -> [LineSummary] {
-        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
-        guard !q.isEmpty, let lines else { return [] }
-        let ranked: [(Int, LineSummary)] = lines.compactMap { l in
-            guard networks.isEmpty || networks.contains(l.operator_) else { return nil }
-            let n = l.shortName.lowercased()
-            // « 82 » trouve aussi l'E82 : numéro sans ses lettres (express, rapide…)
-            let digits = String(n.drop(while: { $0.isLetter }))
-            if n == q || digits == q { return (0, l) }
-            if n.hasPrefix(q) || digits.hasPrefix(q) { return (1, l) }
-            if (l.longName ?? "").lowercased().contains(q) || (l.directions ?? []).contains(where: { $0.headsign.lowercased().contains(q) }) { return (2, l) }
-            return nil
-        }
-        return ranked.sorted { a, b in
-            if a.0 != b.0 { return a.0 < b.0 }
-            if a.1.shortName.count != b.1.shortName.count { return a.1.shortName.count < b.1.shortName.count }
-            return (a.1.trips ?? 0) > (b.1.trips ?? 0)
-        }
-        .prefix(60).map { $0.1 }
     }
 }

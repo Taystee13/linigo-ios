@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Réglages (SettingsScreen.kt d'Android), onglet de la barre du bas. Même construction que l'accueil et les
+/// Réglages (SettingsScreen.kt d'Android), ouverts par le bouton en haut à droite. Même construction que l'accueil et les
 /// itinéraires : logo, panneau à trait jaune avec le titre, puis des encarts groupés (thème, accueil, langue,
 /// historique et assistant, à propos).
 struct SettingsView: View {
@@ -10,13 +10,14 @@ struct SettingsView: View {
     @State private var homeFavoriteMode = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openURL) private var openURL
+    @Environment(\.dismiss) private var dismiss
 
     private var anim: Animation? { reduceMotion ? nil : .snappy(duration: 0.25) }
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                LogoHeader()
+                LogoHeader(back: { dismiss() })
                 YellowPanel {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(t("app.nav.settings"))
@@ -43,13 +44,13 @@ struct SettingsView: View {
                             Store.shared.clearRecent()
                             withAnimation(anim) { cleared = true }
                         }
-                        .disabled(cleared || Store.shared.recent.isEmpty)
+                        .disabled(cleared || Store.shared.recent.isEmpty && Store.shared.searches.isEmpty)
                         RowDivider()
                         SettingsRow(
                             icon: "sparkles", title: t("app.settings.setupAgain"),
                             subtitle: t("app.settings.setupDescription"), trailing: "chevronRight"
                         ) {
-                            Router.shared.tab = 0
+                            Router.shared.home()
                             settings.rerunSetup()
                         }
                     }
@@ -277,9 +278,9 @@ private struct ChoiceTile: View {
             }
             .padding(8)
             .frame(maxWidth: .infinity, minHeight: 72)
-            .background(selected ? C.violet.opacity(0.14) : C.surface2, in: square2)
-            .overlay(square2.stroke(selected ? C.violet : .clear, lineWidth: 2))
-            .contentShape(square2)
+            .background(selected ? C.violet.opacity(0.14) : C.surface2, in: shapeSm)
+            .overlay(shapeSm.stroke(selected ? C.violet : .clear, lineWidth: 2))
+            .contentShape(shapeSm)
         }
         .buttonStyle(PressableRowStyle())
         .accessibilityElement(children: .ignore)

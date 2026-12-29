@@ -84,8 +84,7 @@ private struct LineCard<Content: View>: View {
         VStack(alignment: .leading, spacing: 4) { content }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(C.surface)
-            .overlay(Rectangle().strokeBorder(C.line, lineWidth: 1))
+            .card()
             .padding(.horizontal, 12).padding(.vertical, 6)
     }
 }

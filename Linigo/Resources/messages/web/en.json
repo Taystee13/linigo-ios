@@ -33,7 +33,8 @@
     "timetables": "Timetables",
     "traffic": "Service updates",
     "map": "Map",
-    "lines": "Lines"
+    "lines": "Lines",
+    "search": "Search"
   },
   "footer": {
     "api": "Public API",
@@ -1052,6 +1053,57 @@
     "noTimes": "No departures on that day.",
     "liveAtStop": "Next departures in real time",
     "nextPassage": "Next departure:",
-    "nextPassageAt": "Next departure at {time}"
+    "nextPassageAt": "Next departure at {time}",
+    "cancelledPassage": "Cancelled trip:",
+    "cancelledHere": "{count, plural, one {# cancelled departure} other {# cancelled departures}} at this stop",
+    "cancelledTrips": "{count, plural, one {# trip cancelled} other {# trips cancelled}}"
+  },
+  "unifiedSearch": {
+    "title": "Search",
+    "intro": "A station, a stop, a line or an address: find it all here, across every Belgian network.",
+    "label": "Search for a stop, a line or an address",
+    "placeholder": "Station, stop, line (48, T1…) or address",
+    "clear": "Clear",
+    "nearby": "Near me",
+    "journey": "Plan a journey",
+    "recent": "Recent searches",
+    "group": {
+      "stops": "Stops and stations",
+      "lines": "Lines",
+      "addresses": "Addresses and places"
+    },
+    "line": "Line {name}",
+    "goThere": "journey to here",
+    "count": "{count, plural, =0 {No results} one {# result} other {# results}}",
+    "none": "No results. Try another name or a line number.",
+    "error": "Search failed. Please try again in a moment.",
+    "loading": "Searching…",
+    "shortcuts": "Shortcuts",
+    "tile": {
+      "journey": {
+        "title": "Journey",
+        "text": "From A to B, on every network"
+      },
+      "stops": {
+        "title": "Stops near me",
+        "text": "Next departures around you"
+      },
+      "lines": {
+        "title": "Lines",
+        "text": "Bus, tram and metro, line by line"
+      },
+      "timetables": {
+        "title": "Timetables",
+        "text": "Timetables for a station or stop"
+      },
+      "map": {
+        "title": "Map",
+        "text": "Vehicles live"
+      },
+      "traffic": {
+        "title": "Traffic info",
+        "text": "Works, strikes and disruptions"
+      }
+    }
   }
 }
